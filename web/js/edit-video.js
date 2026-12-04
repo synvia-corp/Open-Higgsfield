@@ -331,7 +331,8 @@ function evGenerate() {
   var model = document.getElementById("evModel").value;
   var body = {
     model: model,
-    input_video_url: EV.videoUrl
+    input_video_url: EV.videoUrl,
+    studio_tool: "edit_video"
   };
   if (prompt) body.prompt = stToolRefPrompt(prompt, model, EV.photos.length, 1 + EV.videos.length);
   var evAudio = document.getElementById("evAudio");
