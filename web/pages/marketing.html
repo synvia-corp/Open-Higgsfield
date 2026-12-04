@@ -516,36 +516,45 @@
   <span class="mkt-badge">MARKETING STUDIO</span>
   <div class="mkt-fan" id="mkFan"></div>
   <h1 class="mkt-h1">Turn any product<span>into ready to post content</span></h1>
+  <div class="mk-wrap">
+  <div class="mkt-seg mk-modes" id="mkMode"><button type="button" data-k="image" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 5-5a3 3 0 0 1 4 0l3 3 1-1a3 3 0 0 1 4 0"/></svg><span>Image</span></button><button type="button" data-k="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="13" rx="3.5"/><path d="m16 11 5-3v9l-5-3"/><circle cx="8" cy="11" r="1.5"/></svg><span>Video</span></button></div>
   <div class="mkt-comp" id="mkComp">
-    <div class="mkt-refs" id="mkRefs"></div>
-    <textarea id="mkBrief" maxlength="4000" placeholder="Describe what you want to create..."></textarea>
-    <div class="mkt-row">
-      <button class="mkt-chip sq" id="mkPlus" title="Attach reference images (up to 3)">+</button>
-      <input type="file" id="mkRefFile" accept="image/*" multiple style="display:none">
-      <button class="mkt-chip" id="mkChipStyle"></button>
-      <button class="mkt-chip" id="mkChipProduct"></button>
-      <button class="mkt-chip" id="mkChipAvatar"></button>
-      <span class="grow"></span>
-      <div class="mkt-seg" id="mkMode"><button data-k="image" class="on">Image</button><button data-k="video">Video</button></div>
-    </div>
-    <div class="studio-row" id="mkRow2">
-      <div class="studio-pick studio-pick-wrap">
-        <button class="studio-pickbtn" id="mkChipModel" type="button"><span id="mkModelLbl">Loading models…</span></button>
-        <div class="studio-dd" id="mkDD">
+    <div class="mk-main">
+      <div class="mk-top">
+        <div class="mk-text">
+          <div class="mkt-refs" id="mkRefs"></div>
+          <textarea id="mkBrief" maxlength="4000" placeholder="Describe the picture you want (optional)"></textarea>
+        </div>
+        <div class="mk-extra">
+          <div class="studio-pick studio-pick-wrap">
+            <button class="studio-pickbtn" id="mkChipModel" type="button" title="Model"><span id="mkModelLbl">Loading models…</span></button>
+            <div class="studio-dd" id="mkDD">
           <div class="studio-dd-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mkDDq" placeholder="Search models" autocomplete="off"></div>
           <div class="studio-dd-list" id="mkDDL"></div>
         </div>
         <div class="studio-dd-flyout" id="mkFlyout"></div>
+          </div>
+          <label class="studio-toggle" id="mkSpeechWrap" style="display:none" title="Spoken dialogue / voiceover"><span>Dialogue</span><input type="checkbox" id="mkSpeech" checked><i class="sw"></i></label>
+        </div>
       </div>
-      <select id="mkAspect" style="width:auto"></select>
-      <span class="studio-imgsel"><select id="mkN" style="width:auto"></select><span class="studio-imgsel-cap">Quantity</span></span>
-      <select id="mkDur" style="width:auto;display:none"></select>
-      <select id="mkRes" style="width:auto;display:none"></select>
-      <label class="studio-toggle" id="mkSpeechWrap" style="display:none" title="Spoken dialogue / voiceover"><span>Dialogue</span><input type="checkbox" id="mkSpeech" checked><i class="sw"></i></label>
-      <span class="studio-est-price" id="mkCost"></span>
-      <button class="btn btn-accent studio-gen" id="mkGen" type="button" title="Generate" aria-label="Generate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      <div class="mkt-row" id="mkRow2">
+        <button class="mkt-chip sq" id="mkPlus" type="button" title="Attach reference images (up to 3)">+</button>
+        <input type="file" id="mkRefFile" accept="image/*" multiple style="display:none">
+        <button class="mkt-chip" id="mkChipStyle" type="button"></button>
+        <span class="mk-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><select id="mkHook" class="mk-video" title="How the video opens"></select></span>
+        <span class="mk-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><select id="mkSetting" class="mk-video" title="Where it takes place"></select></span>
+        <span class="mk-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><select id="mkAspect" title="Aspect ratio"></select></span>
+        <span class="mk-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><select id="mkDur" style="display:none" title="Length"></select></span>
+        <span class="mk-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></svg><select id="mkRes" style="display:none"></select></span>
+        <span class="mk-step" title="How many"><button type="button" id="mkLess" aria-label="Fewer">−</button><b id="mkCount">1/4</b><button type="button" id="mkMore" aria-label="More">+</button></span>
+        <select id="mkN" hidden></select>
+      </div>
     </div>
+    <button class="mkt-chip" id="mkChipAvatar" type="button"></button>
+    <button class="mkt-chip" id="mkChipProduct" type="button"></button>
+    <button class="studio-gen" id="mkGen" type="button"><span>Generate</span><span class="studio-est-price" id="mkCost"></span></button>
   </div>
+</div>
   <div class="mkt-err" id="mkErr"></div>
   <div class="mkt-note" id="mkNote"></div>
   <div class="mkt-sec">
@@ -2179,6 +2188,8 @@ function refThumbs(ta, getItems, watch, opts) {
         count: S.count,
         duration: S.dur,
         speech: S.speech,
+        hook: $("mkHook").value,
+        setting: $("mkSetting").value,
         extra_image_keys: S.refs.map(function(r) {
           return r.key;
         })
@@ -2237,5 +2248,7 @@ function refThumbs(ta, getItems, watch, opts) {
   });
 })();
 </script>
+<link rel="stylesheet" href="/marketing.css"/>
+<script src="/marketing.js"></script>
 </body>
 </html>

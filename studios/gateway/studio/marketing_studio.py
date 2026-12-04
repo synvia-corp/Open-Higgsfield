@@ -9,6 +9,7 @@ from typing import Any, Optional
 from fastapi import BackgroundTasks, Request
 
 from auth import store as auth_store
+from gateway import marketing_extras
 from gateway import ads_store, marketing_store
 from gateway.server._shared import _extract_media_urls
 from gateway.server.images import images_unified
@@ -203,6 +204,16 @@ def _clean_options(body: dict) -> dict:
             "count": max(1, min(MAX_COUNT, count))}
 
 
+@router.get("/studio/api/marketing/extras")
+def marketing_video_options():
+    return {"hooks": marketing_extras.HOOKS, "settings": marketing_extras.SETTINGS}
+
+
+def _with_extras(brief: str, kind: str, body: dict) -> str:
+    extra = marketing_extras.direction(body.get("hook"), body.get("setting")) if kind == "video" else ""
+    return "\n".join(part for part in (brief, extra) if part)
+
+
 @router.get("/studio/api/marketing/styles")
 def marketing_styles(request: Request):
     if not _gate(request):
@@ -394,7 +405,7 @@ async def marketing_generate(request: Request):
             product_id=product["id"] if product else None, avatar_id=avatar["id"] if avatar else None,
             aspect_ratio=aspect))
     api_user = auth_store.get_or_create_studio_key(user["id"], org_id)
-    ctx = {"kind": kind, "style": style, "brief": tagged_brief, "product": product, "avatar": avatar, "ref_urls": ref_urls,
+    ctx = {"kind": kind, "style": style, "brief": _with_extras(tagged_brief, kind, body), "product": product, "avatar": avatar, "ref_urls": ref_urls,
            "duration": o["duration"], "duration_secs": plan["duration_secs"], "aspect": aspect,
            "speech": bool(body.get("speech", True)), "provider": provider, "resolution": plan["resolution"]}
     _spawn(_run_batch([r["id"] for r in rows], api_user, ctx))

@@ -22,3 +22,12 @@ html[data-st-kind="video"] .st-vtabs.in-card button{font-size:12.5px}
 .pls-photo-tabs,.fsw-face-examples-lbl,.fsw-face-examples,.pls-modal-thumb{display:none}
 .pls-style-tile{aspect-ratio:auto!important;height:52px;position:relative}
 .pls-style-summary img{display:none}
+/* Ads: keep Generate on the line with the settings. The model name gives up width first. */
+.studio-row:has(>#adsSend){gap:8px;align-items:stretch}
+.studio-row>#adsSend{min-width:0;height:auto;align-self:stretch;min-height:34px;padding:0 20px;border-radius:12px;margin-left:auto}
+.studio-row:has(>#adsSend)>.studio-est-price{align-self:center;white-space:nowrap}
+@media(min-width:901px){
+.studio-row:has(>#adsSend)>.studio-pick.studio-pick-wrap{flex:1 1 0;min-width:130px;max-width:max-content}
+.studio-row:has(>#adsSend)>.studio-pick-wrap .studio-pickbtn{width:100%;min-width:0}
+.studio-row:has(>#adsSend)>.studio-pick-wrap .studio-pickbtn>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
