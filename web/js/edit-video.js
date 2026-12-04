@@ -1,25 +1,51 @@
 var EV = {
-  videoUrl: null
+  videoUrl: null,
+  photos: [],
+  videos: [],
+  busy: 0,
+  models: {}
 };
 
 refThumbs(document.getElementById("evPrompt"), function() {
-  return EV.videoUrl ? [ {
+  var items = EV.videoUrl ? [ {
     tag: "Video1",
     url: EV.videoUrl,
     kind: "video",
     loose: true
   } ] : [];
-}, document.getElementById("evDrop"), {
+  items = items.concat(EV.videos.map(function(u, i) {
+    return {
+      tag: "Video" + (i + 2),
+      url: u,
+      kind: "video",
+      loose: true
+    };
+  }));
+  return items.concat(EV.photos.map(function(u, i) {
+    return {
+      tag: "Image" + (i + 1),
+      url: u,
+      kind: "image",
+      loose: true
+    };
+  }));
+}, document.getElementById("evPhotos").parentNode, {
   menu: true
 });
 
 function evLoadModels() {
   var sel = document.getElementById("evModel");
   if (!sel || sel.options.length) return;
-  fetch("/studio/api/edit-video/models").then(function(r) {
+  fetch("/studio/api/edit-video/models?photos=1").then(function(r) {
     return r.json();
   }).then(function(d) {
-    var groups = {};
+    var groups = {}, famPhotos = {}, famMixed = {}, famVideos = {};
+    (d.models || []).forEach(function(m) {
+      EV.models[m.slug] = m;
+      if (m.family in famPhotos && !famPhotos[m.family] !== !m.photos) famMixed[m.family] = true;
+      famPhotos[m.family] = Math.max(famPhotos[m.family] || 0, m.photos);
+      famVideos[m.family] = Math.max(famVideos[m.family] || 0, m.video_refs || 0);
+    });
     (d.models || []).forEach(function(m) {
       var g = groups[m.family];
       if (!g) {
@@ -27,22 +53,167 @@ function evLoadModels() {
         g.label = m.family;
         sel.appendChild(g);
       }
+      var host = m.provider + (famMixed[m.family] && !m.photos ? " (text only)" : "");
       var o = document.createElement("option");
       o.value = m.slug;
-      o.textContent = m.family + " · " + m.provider;
-      o.setAttribute("data-name", m.provider);
+      o.textContent = m.family + " · " + host;
+      o.setAttribute("data-name", host);
       if (m.res && m.res.length) {
         o.setAttribute("data-res", m.res.join(","));
         if (m.default_res) o.setAttribute("data-defres", m.default_res);
       }
       if (m.price) o.setAttribute("data-price", m.price);
       if (m.audio) o.setAttribute("data-audio", "1");
-      if (m.max_clip_secs) o.setAttribute("data-meta", "clip ≤ " + m.max_clip_secs + "s");
+      var meta = [ famPhotos[m.family] ? "photo" : "text only" ];
+      if (famVideos[m.family]) meta.push("video ref");
+      if (m.max_clip_secs) meta.push("clip ≤ " + m.max_clip_secs + "s");
+      o.setAttribute("data-meta", meta.join(" · "));
       g.appendChild(o);
     });
     stMiniPicker("evModel");
     evModelChanged();
   }).catch(function() {});
+}
+
+function evCur() {
+  return EV.models[document.getElementById("evModel").value] || {
+    photos: 0,
+    video_refs: 0,
+    uses_prompt: true
+  };
+}
+
+function evTakes(m, nPhotos, nVideos) {
+  return m.photos >= nPhotos && (m.video_refs || 0) >= nVideos;
+}
+
+function evHostFor(nPhotos, nVideos) {
+  var sel = document.getElementById("evModel"), cur = evCur();
+  if (evTakes(cur, nPhotos, nVideos)) return sel.selectedIndex;
+  for (var i = 0; i < sel.options.length; i++) {
+    var m = EV.models[sel.options[i].value];
+    if (m.family === cur.family && evTakes(m, nPhotos, nVideos)) return i;
+  }
+  return -1;
+}
+
+function evFitHost() {
+  var sel = document.getElementById("evModel");
+  if (!EV.photos.length && !EV.videos.length) return;
+  var i = evHostFor(EV.photos.length, EV.videos.length);
+  if (i >= 0 && i !== sel.selectedIndex) {
+    sel.selectedIndex = i;
+    stMiniPickerRefresh("evModel");
+    if (window.tlSyncModel) tlSyncModel();
+  }
+}
+
+function evPhotoProblem() {
+  var cur = evCur(), n = EV.photos.length, v = EV.videos.length;
+  if (n > cur.photos) return cur.photos ? "This model takes up to {n} photo(s). Remove some or pick another model.".replace("{n}", cur.photos) : "This model takes no photos. Remove them or pick another model.";
+  if (v > (cur.video_refs || 0)) return cur.video_refs ? "This model takes up to {n} reference video(s). Remove some or pick another model.".replace("{n}", cur.video_refs) : "This model takes no reference videos. Remove them or pick another model.";
+  return "";
+}
+
+function evThumb(box, list, i, tag) {
+  var d = document.createElement("div");
+  d.className = "ev-photo";
+  var im = document.createElement(tag);
+  if (tag === "video") {
+    im.muted = true;
+    im.playsInline = true;
+    im.preload = "metadata";
+  } else {
+    im.alt = "";
+  }
+  im.src = list[i];
+  var x = document.createElement("span");
+  x.className = "ev-x";
+  x.innerHTML = "&times;";
+  x.onclick = function() {
+    list.splice(i, 1);
+    evRefreshPhotos();
+  };
+  d.appendChild(im);
+  d.appendChild(x);
+  box.appendChild(d);
+}
+
+function evAddTile(box, id, label, fileId) {
+  var add = document.createElement("div");
+  add.className = "ev-photo-add";
+  add.id = id;
+  add.textContent = label;
+  add.onclick = function() {
+    document.getElementById(fileId).click();
+  };
+  box.appendChild(add);
+}
+
+function evRefreshPhotos() {
+  var cur = evCur(), box = document.getElementById("evPhotos");
+  box.innerHTML = "";
+  EV.photos.forEach(function(u, i) {
+    evThumb(box, EV.photos, i, "img");
+  });
+  EV.videos.forEach(function(u, i) {
+    evThumb(box, EV.videos, i, "video");
+  });
+  if (evHostFor(EV.photos.length + 1, EV.videos.length) >= 0) evAddTile(box, "evPhotoAdd", "+ Reference photo", "evPhotoFile");
+  if (evHostFor(EV.photos.length, EV.videos.length + 1) >= 0) evAddTile(box, "evVideoAdd", "+ Reference video", "evVideoRefFile");
+  var note = evPhotoProblem();
+  if (!note && !cur.photos && !cur.video_refs) note = "This model edits from text only.";
+  if (!note && !cur.uses_prompt) note = "This model uses only the photo and ignores the text.";
+  document.getElementById("evNote").textContent = note;
+  document.getElementById("evPrompt").setAttribute("placeholder", cur.photos ? 'Describe the change — e.g. "replace the cat with the dog in the photo"' : 'Describe the change you want — e.g. "make it snow" or "change the background to a beach"');
+  evMaybeEnable();
+}
+
+function evMaybeEnable() {
+  document.getElementById("evGenBtn").disabled = !(EV.videoUrl && !EV.busy && !evPhotoProblem());
+}
+
+function evShowErr(msg) {
+  var e = document.getElementById("evErr");
+  e.textContent = msg;
+  e.classList.toggle("show", !!msg);
+}
+
+function evUploadRefs(input, list, limitFor) {
+  var files = Array.prototype.slice.call(input.files || []);
+  input.value = "";
+  files.forEach(function(file) {
+    if (limitFor(list.length + EV.busy + 1) < 0) return;
+    EV.busy++;
+    evMaybeEnable();
+    stToolUpload(file, document.getElementById("evPhotos")).then(function(res) {
+      EV.busy--;
+      if (!res.ok) {
+        evMaybeEnable();
+        evShowErr(res.d.error && res.d.error.message || "Upload failed.");
+        return;
+      }
+      evShowErr("");
+      list.push(res.d.url);
+      evModelChanged();
+    }).catch(function() {
+      EV.busy--;
+      evMaybeEnable();
+      evShowErr("Network error — try again.");
+    });
+  });
+}
+
+function evUploadPhotos(input) {
+  evUploadRefs(input, EV.photos, function(n) {
+    return evHostFor(n, EV.videos.length);
+  });
+}
+
+function evUploadVideoRefs(input) {
+  evUploadRefs(input, EV.videos, function(n) {
+    return evHostFor(EV.photos.length, n);
+  });
 }
 
 document.addEventListener("DOMContentLoaded", evLoadModels);
@@ -53,6 +224,8 @@ document.addEventListener("DOMContentLoaded", evLoadModels);
 })();
 
 function evModelChanged() {
+  evFitHost();
+  evRefreshPhotos();
   var sel = document.getElementById("evModel"), r = document.getElementById("evResolution");
   var o = sel.options[sel.selectedIndex], list = o && o.getAttribute("data-res");
   document.getElementById("evAudio").style.display = o && o.getAttribute("data-audio") ? "inline-flex" : "none";
@@ -92,7 +265,7 @@ function evUpload(input) {
     prev.src = res.d.url;
     prev.style.display = "";
     document.getElementById("evDrop").classList.add("filled");
-    document.getElementById("evGenBtn").disabled = false;
+    evMaybeEnable();
   }).catch(function() {});
 }
 
@@ -101,14 +274,21 @@ function evGenerate() {
   errEl.textContent = "";
   errEl.classList.remove("show");
   if (!EV.videoUrl) {
-    errEl.textContent = "Upload a video first.";
-    errEl.classList.add("show");
+    evShowErr("Upload a video first.");
     return;
   }
-  var prompt = document.getElementById("evPrompt").value.trim();
-  if (!prompt) {
-    errEl.textContent = "Describe the change you want.";
-    errEl.classList.add("show");
+  var cur = evCur(), problem = evPhotoProblem();
+  if (problem) {
+    evShowErr(problem);
+    return;
+  }
+  if (cur.needs_photo && !EV.photos.length) {
+    evShowErr("Add a reference photo.");
+    return;
+  }
+  var prompt = cur.uses_prompt ? document.getElementById("evPrompt").value.trim() : "";
+  if (!prompt && cur.uses_prompt && !cur.needs_photo) {
+    evShowErr("Describe the change you want.");
     return;
   }
   var btn = document.getElementById("evGenBtn");
@@ -116,23 +296,39 @@ function evGenerate() {
   var model = document.getElementById("evModel").value;
   var body = {
     model: model,
-    prompt: stToolRefPrompt(prompt, model, 0, 1),
     input_video_url: EV.videoUrl
   };
+  if (prompt) body.prompt = stToolRefPrompt(prompt, model, EV.photos.length, 1 + EV.videos.length);
   var evAudio = document.getElementById("evAudio");
   if (evAudio.style.display !== "none") body.generate_audio = stAudioIsOn(evAudio);
   var evRes = document.getElementById("evResolution");
   if (evRes.style.display !== "none" && evRes.value) body.resolution = evRes.value;
-  if (/seedance-2[.-]5/i.test(body.model)) {
+  var refs = EV.photos.map(function(u) {
+    return {
+      type: "image_url",
+      image_url: {
+        url: u
+      }
+    };
+  }).concat(EV.videos.map(function(u) {
+    return {
+      type: "video_url",
+      video_url: {
+        url: u
+      }
+    };
+  }));
+  if (cur.via_refs) {
     delete body.input_video_url;
-    body.input_references = [ {
+    refs.unshift({
       type: "video_url",
       video_url: {
         url: EV.videoUrl
       }
-    } ];
+    });
     body.task_type = "edit";
   }
+  if (refs.length) body.input_references = refs;
   fetch("/studio/api/generate/video", {
     method: "POST",
     headers: {

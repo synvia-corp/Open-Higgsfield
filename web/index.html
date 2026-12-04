@@ -447,8 +447,12 @@
         <span class="st-vtile-play">&#9654;</span>
         <span class="st-vtile-lbl" onclick="event.stopPropagation();document.getElementById('evFile').click()">Change</span>
       </div>
+      <div class="ev-photos" id="evPhotos"></div>
+      <div class="ev-note" id="evNote"></div>
     </div>
     <input type="file" id="evFile" accept="video/*" style="display:none" onchange="evUpload(this)"/>
+    <input type="file" id="evPhotoFile" accept="image/*" multiple style="display:none" onchange="evUploadPhotos(this)"/>
+    <input type="file" id="evVideoRefFile" accept="video/*" multiple style="display:none" onchange="evUploadVideoRefs(this)"/>
     <div class="st-promptbox" data-label="Prompt"><textarea class="studio-prompt" id="evPrompt" placeholder="Describe the change you want — e.g. &quot;make it snow&quot; or &quot;change the background to a beach&quot;"></textarea><div class="st-chips" id="evChips"></div></div>
     <div class="studio-row">
       <label class="st-tile wide"><span class="st-tl">Model</span><select id="evModel" onchange="evModelChanged()"></select></label>
