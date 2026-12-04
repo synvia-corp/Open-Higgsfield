@@ -1,0 +1,24 @@
+/* Only the tabs this app has. */
+#stElementsBtn,#assetsTabElements,#stTileMenu [onclick*="'elements'"],
+[onclick="stOpenElementPicker()"],a[href^="/logs"],a[href^="/community"]{display:none!important}
+html[data-st-kind="video"] .st-vtabs.in-card{gap:10px}
+html[data-st-kind="video"] .st-vtabs.in-card button{font-size:12.5px}
+/* making your own voice-changer voice needs an account on the hosted site */
+.vc-new,[data-f="mine"],[data-f="community"]{display:none!important}
+.oh-voice{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
+.oh-voice b{min-width:140px}
+/* Settings */
+.oh-settings{max-width:560px;margin:0 auto;padding:32px 20px}
+.oh-settings h1{font-size:24px;margin:0 0 18px}
+.oh-settings .card{padding:22px}
+.oh-settings label{display:block;font-size:12.5px;font-weight:600;margin:0 0 6px;color:var(--text-muted)}
+.oh-settings input,.oh-settings select{width:100%;padding:10px 12px;margin-bottom:14px;border-radius:var(--radius-sm);border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);font-size:13px}
+.oh-settings p{margin:0 0 14px;color:var(--text-muted);font-size:13px}
+.oh-settings .oh-why{background:var(--accent-soft);color:var(--text);border-radius:var(--radius-sm);padding:10px 14px}
+.oh-settings .oh-actions{display:flex;gap:8px;align-items:center}
+.oh-settings .oh-error{color:var(--danger);font-size:12.5px;margin-top:10px;min-height:18px}
+.oh-settings [hidden]{display:none!important}
+/* no bundled sample photos, faces or song covers: hide what would be empty */
+.pls-photo-tabs,.fsw-face-examples-lbl,.fsw-face-examples,.pls-modal-thumb{display:none}
+.pls-style-tile{aspect-ratio:auto!important;height:52px;position:relative}
+.pls-style-summary img{display:none}

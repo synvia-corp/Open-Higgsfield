@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""Open Higgsfield: a local AI image and video studio. Run `python app.py` and open http://localhost:8787."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+import re
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Optional
+from urllib.parse import urlparse
+
+from fastapi import FastAPI, Form, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+
+import audio_routes
+import library
+from common import current, error, json_body, need_key, seen_keys
+from providers import DEFAULT, PROVIDERS, Provider, ProviderError
+import studios_app
+from saving import collect_video, keep, publish_local
+
+HOST = os.environ.get("HOST", "127.0.0.1")
+PORT = int(os.environ.get("PORT", "8787"))
+LOOPBACK = HOST in ("127.0.0.1", "localhost", "::1")
+WEB = Path(__file__).parent / "web"
+YEAR = 365 * 24 * 3600
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+POLL_SECONDS = float(os.environ.get("POLL_SECONDS", "15"))
+log = logging.getLogger("open-higgsfield")
+
+# what calls a model (and costs money): without a key the page is sent to Settings
+NEEDS_KEY = re.compile(
+    r"^POST /studio/api/(generate/(image|video)|generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
+    r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
+    r"|^GET /studio/api/shorts/voice-preview$")
+
+# ── videos ───────────────────────────────────────────────────────────────────────────────
+async def collector() -> None:
+    while True:
+        await asyncio.sleep(POLL_SECONDS)
+        for creation in library.pending_jobs():
+            provider = PROVIDERS.get(creation["provider"])
+            key = seen_keys.get(creation["provider"]) or (provider and os.environ.get(provider.key_env))
+            if not provider or not key:
+                continue
+            try:
+                await collect_video(provider, key, creation["job_id"])
+            except Exception as exc:  # noqa: BLE001 — one job must not stop the others
+                log.warning("could not check a video job: %s", exc)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    library.init()
+    studios_app.init(f"http://127.0.0.1:{PORT}")
+    task = asyncio.create_task(collector())
+    yield
+    task.cancel()
+
+
+app = FastAPI(title="Open Higgsfield", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    """Other websites open in the same browser must not be able to use your key or read your library."""
+    host = request.headers.get("host", "")
+    if LOOPBACK and not re.fullmatch(r"(127\.0\.0\.1|localhost|\[::1\])(:\d+)?", host):
+        return error(403, "Forbidden host")
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
+        return error(403, "Cross-origin request refused")
+    if NEEDS_KEY.match(f"{request.method} {request.url.path}") and not current(request)[1]:
+        return JSONResponse(status_code=401, content={"error": {
+            "message": "Add your API key in Settings first.", "code": "api_key_required"}})
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    return response
+
+
+@app.exception_handler(ProviderError)
+async def provider_error(_: Request, exc: ProviderError):
+    return error(exc.status if 400 <= exc.status < 600 else 502, exc.message)
+
+
+@app.exception_handler(library.LibraryError)
+async def library_error(_: Request, exc: library.LibraryError):
+    return error(exc.status, exc.message)
+
+
+# ── key ──────────────────────────────────────────────────────────────────────────────────
+@app.get("/studio/api/providers")
+async def providers(request: Request):
+    provider, key = current(request)
+    return {"current": provider.id, "has_key": bool(key), "key_hint": key[-4:] if key else "",
+            "from_env": bool(key) and not request.cookies.get(f"oh_key_{provider.id}"), "providers": [
+        {"id": p.id, "name": p.name, "key_url": p.key_url, "placeholder": p.key_placeholder} for p in PROVIDERS.values()]}
+
+
+@app.post("/studio/api/key")
+async def set_key(request: Request):
+    body = await json_body(request)
+    provider = PROVIDERS.get(str(body.get("provider") or DEFAULT))
+    key = str(body.get("key") or "").strip()
+    if not provider or not re.fullmatch(r"[\x21-\x7e]{8,300}", key):
+        return error(400, "Paste your API key.")
+    await provider.check_key(key)
+    response = JSONResponse({"ok": True})
+    for name, value in (("oh_provider", provider.id), (f"oh_key_{provider.id}", key)):
+        response.set_cookie(name, value, max_age=YEAR, httponly=True, samesite="strict")
+    return response
+
+
+@app.delete("/studio/api/key")
+async def forget_key(request: Request):
+    provider, _ = current(request)
+    seen_keys.pop(provider.id, None)
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(f"oh_key_{provider.id}")
+    return response
+
+
+# ── models ───────────────────────────────────────────────────────────────────────────────
+@app.get("/studio/api/catalog")
+async def catalog(request: Request, kind: str = "video"):
+    return {"models": current(request)[0].catalog(kind)}
+
+
+@app.get("/studio/api/task-pin-caps")
+async def task_pin_caps(request: Request):
+    return current(request)[0].options()
+
+
+@app.get("/studio/api/{tool}-video/models")
+async def tool_models(request: Request, tool: str):
+    return {"models": current(request)[0].tool_models(tool)}
+
+
+@app.get("/studio/api/act/examples")
+async def act_examples():
+    return {"examples": []}
+
+
+@app.get("/studio/api/elements")
+async def elements():
+    return {"elements": []}
+
+
+@app.get("/studio/api/estimate")
+async def estimate(request: Request):
+    provider, key = current(request)
+    if not key:
+        return {"available": False}
+    try:
+        return await provider.estimate(key, dict(request.query_params))
+    except ProviderError:
+        return {"available": False}
+
+
+# ── generating ───────────────────────────────────────────────────────────────────────────
+TOOL_ONLY = ("input_video_url", "input_audio_url", "scale_factor", "character_orientation")
+
+
+def reuse_params(mode: str, body: dict) -> Optional[dict]:
+    """What the "Reuse" button puts back into the composer."""
+    if not body.get("model") or any(body.get(k) for k in TOOL_ONLY):
+        return None
+
+    def refs(kind: str) -> list:
+        return [r[kind]["url"] for r in body.get("input_references") or []
+                if isinstance(r, dict) and r.get("type") == kind and r.get(kind, {}).get("url")]
+
+    out = {k: body.get(k) for k in ("model", "aspect_ratio", "resolution", "prompt_extend")}
+    out["image_refs"] = refs("image_url")
+    if mode == "images":
+        return {**out, **{k: body.get(k) for k in ("n", "quality", "size", "output_format", "background")}}
+    out.update({k: body.get(k) for k in ("duration_secs", "task_type", "seed", "generate_audio", "start_image_url",
+                                         "end_image_url")})
+    out.update(auto_upscale=bool(body.get("auto_upscale")), draft=bool(body.get("draft")),
+               video_refs=refs("video_url"), audio_refs=refs("audio_url"),
+               start_image=out.pop("start_image_url"), end_image=out.pop("end_image_url"))
+    return out
+
+
+# The Remix panel's models. Some are shared with Motion Control (which sends the photo as the start frame) and with
+# Edit Video (told apart by the sentence the Remix panel always sends first).
+REMIX_MODELS = ("higgsfield/genjutsu-motion-transfer", "higgsfield/genjutsu-light-motion-transfer",
+                "higgsfield/genjutsu-object-swap", "atlascloud/wan-2.2-animate-mix-std",
+                "atlascloud/wan-2.2-animate-mix-pro", "wavespeed/seedance-2.0-edit")
+REMIX_PROMPT = "Replace the person or object in the video with the one in the reference image."
+
+
+def is_remix(body: dict) -> bool:
+    model = str(body.get("model") or "")
+    if model not in REMIX_MODELS or body.get("start_image_url") or not body.get("input_video_url"):
+        return False
+    return model != "wavespeed/seedance-2.0-edit" or str(body.get("prompt") or "").startswith(REMIX_PROMPT)
+
+
+def tool_of(provider: Provider, mode: str, body: dict) -> str:
+    """Which tool tab's list a creation belongs to ("" = only the main gallery)."""
+    model = str(body.get("model") or "")
+    if mode == "images":
+        return "upscale_image" if model == "fal/clarity-upscaler" else ""
+
+    def listed(tool: str) -> bool:
+        return any(row.get("slug") == model for row in provider.tool_models(tool))
+
+    has_video = bool(body.get("input_video_url")) or any(
+        isinstance(r, dict) and r.get("type") == "video_url" for r in body.get("input_references") or [])
+    if is_remix(body):
+        return "remix"
+    if listed("upscale"):
+        return "upscale_video"
+    if body.get("task_type") == "extend" or (listed("extend") and body.get("input_video_url")):
+        return "extend_video"
+    if re.search(r"motion-control|animate-(move|mix)", model):
+        return "motion_control"
+    if body.get("task_type") == "edit" or (listed("edit") and has_video):
+        return "edit_video"
+    return ""
+
+
+@app.post("/studio/api/generate/image")
+async def generate_image(request: Request):
+    provider, key = need_key(request)
+    body = await json_body(request)
+    creation = library.add_creation(provider=provider.id, mode="images", body=body, running=True,
+                                    params=reuse_params("images", body), tool=tool_of(provider, "images", body))
+    try:
+        outputs = await provider.generate_image(key, await publish_local(provider, key, body, {}))
+        urls = [await keep(o, "png") for o in outputs]
+    except ProviderError as exc:
+        library.finish_creation(creation, error=exc.message, status=exc.status)
+        raise
+    except Exception:
+        library.finish_creation(creation, error="Generation failed")
+        raise
+    library.finish_creation(creation, media=urls)
+    return {"data": [{"url": u} for u in urls]}
+
+
+@app.post("/studio/api/generate/video")
+async def generate_video(request: Request):
+    provider, key = need_key(request)
+    body = await json_body(request)
+    record = {"provider": provider.id, "mode": "video", "body": body, "params": reuse_params("video", body),
+              "tool": tool_of(provider, "video", body)}
+    try:
+        job_id = await provider.start_video(key, await publish_local(provider, key, body, {}))
+    except ProviderError as exc:
+        library.add_creation(**record, status=exc.status, error=exc.message)
+        raise
+    library.add_creation(**record, job_id=job_id)
+    return {"id": job_id, "status": "queued"}
+
+
+@app.get("/studio/api/generate/video/{job_id:path}")
+async def video_status(request: Request, job_id: str):
+    provider, key = need_key(request)
+    creation = library.creation_by_job(provider.id, job_id)
+    if not creation:
+        return error(404, "That video is not in your library")
+    return await collect_video(provider, key, job_id)
+
+
+# ── lip sync and face swap ───────────────────────────────────────────────────────────────
+async def start_tool_job(provider: Provider, key: str, start, tool: str, body: dict, prompt: str) -> dict:
+    record = {"provider": provider.id, "mode": "video", "body": {"model": body["model"], "prompt": prompt},
+              "params": None, "tool": tool}
+    try:
+        job_id = await start(key, await publish_local(provider, key, body, {}))
+    except ProviderError as exc:
+        library.add_creation(**record, status=exc.status, error=exc.message)
+        raise
+    library.add_creation(**record, job_id=job_id)
+    return {"id": job_id, "status": "queued"}
+
+
+@app.post("/studio/api/generate/lipsync")
+async def generate_lipsync(request: Request):
+    provider, key = need_key(request)
+    body = await json_body(request)
+    if not body.get("model"):
+        return error(400, "Pick a model.")
+    return await start_tool_job(provider, key, provider.lipsync, "lip_sync", body, str(body.get("prompt") or ""))
+
+
+@app.get("/studio/api/face-swap/examples")
+async def face_swap_examples():
+    return {"videos": [], "faces": []}
+
+
+@app.post("/studio/api/generate/face-swap")
+async def generate_face_swap(request: Request):
+    provider, key = need_key(request)
+    body = await json_body(request)
+    if body.get("source_face_consent") is not True:
+        return error(400, "Confirm you have the right to use this face.")
+    body.setdefault("model", "segmind/hyperswap-video-faceswap")
+    return await start_tool_job(provider, key, provider.face_swap, "face_swap", body, "Face swap")
+
+
+@app.get("/studio/api/generate/lipsync/{job_id:path}")
+@app.get("/studio/api/generate/face-swap/{job_id:path}")
+async def tool_job_status(request: Request, job_id: str):
+    return await video_status(request, job_id)
+
+
+# ── library ──────────────────────────────────────────────────────────────────────────────
+@app.get("/studio/api/history")
+async def history(limit: int = 60, offset: int = 0, tool: str = "", kind: str = "", q: str = ""):
+    rows = library.list_creations(limit=max(1, min(limit, 200)), offset=max(0, offset), tool=tool, kind=kind, query=q)
+    return {"items": [{
+        "trace_id": r["id"], "request_id": None, "ts": r["ts"], "mode": r["mode"], "model": r["model"],
+        "status": r["status"], "media_urls": r["media"], "video_id": r["job_id"], "running": bool(r["running"]),
+        "prompt": r["prompt"], "error": r["error"], "params": r["params"], "from_studio": True, "sensitive": False,
+    } for r in rows]}
+
+
+@app.get("/studio/api/history/running")
+async def history_running():
+    return {"ids": library.running_ids()}
+
+
+@app.post("/studio/api/uploads")
+async def upload(file: UploadFile, drive: Optional[bool] = Form(None), folder_id: str = Form("")):
+    content_type = (file.content_type or "").split(";")[0].strip().lower()
+    guessed = library.TYPES.get(Path(file.filename or "").suffix.lstrip(".").lower())
+    if content_type not in library.EXTENSIONS:
+        content_type = guessed or content_type
+    if content_type not in library.EXTENSIONS:       # a fixed list: nothing a browser would run (no SVG, no HTML)
+        return error(400, "Add an image, video or audio file.")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        return error(400, "Files can be at most 200 MB.")
+    url = library.save_file(content, content_type)
+    media_type = content_type.split("/")[0]
+    library.add_upload(url, media_type, file.filename, drive is True, folder_id or None)
+    return {"url": url, "media_type": media_type}
+
+
+@app.get("/studio/api/uploads")
+async def list_uploads(limit: int = 60, offset: int = 0, drive: bool = False, folder: str = "", q: str = ""):
+    return {"items": library.list_uploads(limit=max(1, min(limit, 200)), offset=max(0, offset), drive=drive,
+                                          folder=folder, query=q)}
+
+
+@app.patch("/studio/api/uploads/{upload_id}")
+async def move_upload(request: Request, upload_id: int):
+    library.move_upload(upload_id, (await json_body(request)).get("folder_id") or None)
+    return {"ok": True}
+
+
+@app.delete("/studio/api/uploads/{upload_id}")
+async def delete_upload(upload_id: int):
+    library.delete_upload(upload_id)
+    return {"ok": True}
+
+
+@app.get("/studio/api/folders")
+async def list_folders():
+    return {"folders": library.list_folders()}
+
+
+@app.post("/studio/api/folders")
+async def create_folder(request: Request):
+    body = await json_body(request)
+    return library.create_folder(body.get("name"), body.get("parent_id"))
+
+
+@app.patch("/studio/api/folders/{folder_id}")
+async def update_folder(request: Request, folder_id: str):
+    return library.update_folder(folder_id, await json_body(request))
+
+
+@app.delete("/studio/api/folders/{folder_id}")
+async def delete_folder(folder_id: str):
+    library.delete_folder(folder_id)
+    return {"ok": True}
+
+
+@app.get("/files/{name}")
+async def files(name: str):
+    path = library.file_path(name)
+    if not path:
+        return error(404, "Not found")
+    return FileResponse(path, media_type=library.content_type_of(path),
+                        headers={"Content-Security-Policy": "sandbox", "Cache-Control": "private, max-age=31536000"})
+
+
+app.include_router(audio_routes.router)
+app.include_router(studios_app.router)
+
+
+# ── pages ────────────────────────────────────────────────────────────────────────────────
+def page(name: str) -> FileResponse:
+    return FileResponse(WEB / name, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/settings")
+async def settings_page():
+    return page("pages/settings.html")
+
+
+@app.get("/")
+async def root():
+    return RedirectResponse("/studio")
+
+
+@app.get("/studio")
+@app.get("/studio/assets")
+@app.get("/studio/tools/{tool}")
+async def studio(tool: str = ""):
+    return page("index.html")
+
+
+@app.get("/studio/agent")
+@app.get("/studio/agent/{session_id}")
+async def agent_page(session_id: str = ""):
+    return page("pages/agent.html")
+
+
+@app.get("/ads-studio")
+async def ads_page():
+    return page("pages/ads.html")
+
+
+@app.get("/marketing-studio")
+async def marketing_page():
+    return page("pages/marketing.html")
+
+
+@app.get("/shorts-studio")
+async def shorts_page():
+    return page("pages/shorts.html")
+
+
+@app.get("/faceless-studio")
+@app.get("/faceless-studio/{channel_id:int}")
+async def faceless_page(channel_id: int = 0):
+    return page("pages/faceless.html")
+
+
+@app.get("/samples/shorts-preset-{number:int}.mp4")
+async def shorts_preview(number: int):
+    """Preset preview clips are large, so they are played from VideoRouter instead of being shipped with the app."""
+    return RedirectResponse(f"https://videorouter.sh/samples/shorts-preset-{number}.mp4")
+
+
+@app.get("/{path:path}")
+async def static(path: str):
+    target = (WEB / path).resolve()
+    if WEB.resolve() not in target.parents or not target.is_file():
+        return error(404, "Not found")
+    return FileResponse(target)
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    print(f"Open Higgsfield is running at http://{'localhost' if HOST == '0.0.0.0' else HOST}:{PORT}")
+    uvicorn.run(app, host=HOST, port=PORT, log_level="warning")

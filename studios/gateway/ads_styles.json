@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "note": "Ads Studio creative styles. `direction` is handed verbatim to the prompt assistant (and the no-assistant template). Edit text here; ids are stable API values.",
+  "styles": [
+    {
+      "id": "singing-ads",
+      "label": "Singing ads",
+      "kind": "video",
+      "glyph": "🎤",
+      "colors": [
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "blurb": "A character sings the product's jingle straight to camera.",
+      "direction": "A feel-good musical ad. A warm, charismatic person (the person in the reference image if one is supplied, otherwise a natural-looking presenter) sings a short, catchy ORIGINAL jingle straight to camera: two rhyming lines of under ten words each, built around the product's name or its single main benefit. Setting: a bright, naturally lit real-world place that suits the product (kitchen, street, studio, store), with friends or bystanders clapping and smiling in soft focus behind. Editing: cuts land on the beat — medium close-up on the singer, a quick insert of the product in hand, a wide shot with background energy, then a final close hero shot of the product. Tone: joyful, high-energy, sincere; never parody or mockery. Put the sung lyrics in quotes. Audio: the singer's voice with light natural room sound only; no backing track, no recognisable melody. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "micro-drama",
+      "label": "Micro drama",
+      "kind": "video",
+      "glyph": "🎭",
+      "colors": [
+        "#7c3aed",
+        "#be123c"
+      ],
+      "blurb": "A tiny emotional story where the product is the turning point.",
+      "direction": "A vertical micro-drama in the style of short-form soap series. Structure in four beats scaled to the clip length: (1) a relatable problem shown in one image — a tired parent, a missed deadline, a quiet argument; (2) an emotional reaction shot, tight on the face; (3) the turning point, where the product appears naturally in the scene, not as a pitch; (4) a relieved or surprised payoff and a clear hero shot of the product. Look: realistic acting, handheld camera with slight push-ins, shallow depth of field, motivated practical lighting, a slightly desaturated cinematic grade. Include one short line of natural dialogue, in quotes, at the turning point. Keep the story grounded and human; no villains, no violence, no medical or financial claims. Audio: natural room tone and dialogue only. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "cartoon-story",
+      "label": "Cartoon story",
+      "kind": "video",
+      "glyph": "🎨",
+      "colors": [
+        "#06b6d4",
+        "#22c55e"
+      ],
+      "blurb": "Bright 3D-animated characters tell a feel-good product story.",
+      "direction": "A polished 3D-animated feature-film look: expressive cartoon characters with big readable emotions, saturated candy colours, soft global illumination, rounded stylised sets and clean motion. Tell one simple story with a beginning, a funny physical-comedy middle and a happy ending: a small character has a small problem, the product solves it in a delightful way, everyone celebrates. The product (or a faithful cartoon version of it, with its real colours and logo shape) is the hero prop and is clearly visible in the final shot. Camera: lively but readable — gentle tracking shots, a playful low-angle reveal, no fast shaky moves. Include one or two short spoken lines in quotes in warm, friendly character voices. Family-friendly. Audio: character voices and light foley only. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "cinematic-story",
+      "label": "Cinematic story",
+      "kind": "video",
+      "glyph": "🎬",
+      "colors": [
+        "#334155",
+        "#0f172a"
+      ],
+      "blurb": "Epic, moody, film-grade brand storytelling.",
+      "direction": "Film-grade cinematic brand storytelling. Anamorphic widescreen feel with subtle lens flare and shallow focus, volumetric light and atmosphere (mist, dust, rain), a rich teal-and-warm-highlight colour grade. Slow, deliberate camera moves — a long dolly-in, a crane rise, a slow orbit — over a short mythic build: a lone figure or an object in a vast, beautiful space, tension rising, then a dramatic reveal of the product as the hero. Restraint matters: few cuts, big images, no clutter, no on-screen text except at most the product name in the last frame. One line of low, confident voice-over in quotes is optional. Audio: deep ambient sound design — wind, room tone, a low swell — with no melody and no recognisable music. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "claymation-story",
+      "label": "Claymation story",
+      "kind": "video",
+      "glyph": "🧸",
+      "colors": [
+        "#f97316",
+        "#facc15"
+      ],
+      "blurb": "Handmade stop-motion clay characters and sets.",
+      "direction": "Handmade claymation stop-motion. Characters and props are modelled in clay with visible fingerprints and tool marks; motion is deliberately a little jittery, as if shot at 12 frames per second. Miniature tabletop sets built from cardboard, fabric and tiny props, warm practical lighting with soft shadows, a shallow depth of field like a macro lens. A small, charming story: a clay character is busy with a task, the product (sculpted in clay but unmistakably the real product — correct colours, shape and logo placement) helps in a surprising way, and the scene ends on a satisfied pause. Cute, gentle humour; no dialogue is needed. Audio: only soft natural ambient sounds of the set — clicks, scrapes, a kettle, a door — no music and no speech. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "talking-object",
+      "label": "Talking object",
+      "kind": "video",
+      "glyph": "🗣️",
+      "colors": [
+        "#a855f7",
+        "#ec4899"
+      ],
+      "blurb": "The product itself comes alive and talks.",
+      "direction": "The product itself (or a closely related everyday object) comes alive: it gets an expressive face with big lively eyes and a mouth, and speaks straight to the viewer in a charming, funny voice with accurate lip-sync. Keep the product's real packaging, colours and logo clearly visible and undistorted — the face is added to it, not instead of it. Setting: a real-looking everyday location shot in natural light so the animated face contrasts with the real world. Beats: it notices the viewer, makes one self-aware joke, states the single benefit that matters, and ends on a confident pose. Put the spoken lines in quotes (at most two short sentences). Camera: steady, eye-level, with a slight push-in. Audio: the character's voice and natural ambience only. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "inside-the-body",
+      "label": "Inside the body",
+      "kind": "video",
+      "glyph": "🫀",
+      "colors": [
+        "#dc2626",
+        "#7f1d1d"
+      ],
+      "blurb": "Playful animated journey inside the body showing what the product does.",
+      "direction": "A playful, glossy 3D-animated tour inside the human body that visualises, in simple friendly metaphors, what the product does. Cute anthropomorphic cells or molecules ride through vessels, organs or tissue like a roller coaster; warm translucent materials, soft glowing light and gentle depth of field. Make it fun and educational, never gory or frightening: no open wounds, surgery, needles or realistic organs in distress. Do not make medical claims, cure claims or before/after promises; show a feeling (energised, refreshed, calm), not a treatment. Include a short friendly narrator line in quotes, and end by returning outside the body to a clear hero shot of the product. Audio: narrator voice and playful whooshes only. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "doll-story",
+      "label": "Doll story",
+      "kind": "video",
+      "glyph": "🪆",
+      "colors": [
+        "#f472b6",
+        "#a78bfa"
+      ],
+      "blurb": "Collectible-doll characters in a pastel miniature world.",
+      "direction": "Collectible vinyl-doll characters living in a pastel, candy-coloured miniature world, shot like high-end toy photography: macro lens, very shallow depth of field, soft diffused light, glossy plastic highlights and tiny hand-made props. A sweet, simple story with two or three doll characters: they discover the product (scaled to the dolls' world but with its real colours, shape and logo), react with delight, and share it. Gentle, deliberate doll-like movement; sparkling bokeh in the background; the palette stays soft pinks, mints and lilacs with one accent colour taken from the product. At most one short, sweet line of dialogue in quotes. Audio: soft ambient sound, tiny foley taps and the doll voices only. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "crochet-story",
+      "label": "Crochet story",
+      "kind": "video",
+      "glyph": "🧶",
+      "colors": [
+        "#1d4ed8",
+        "#7c3aed"
+      ],
+      "blurb": "Everything is knitted — a cozy handmade yarn world.",
+      "direction": "A cozy world made entirely of crochet and knitted yarn: visible stitches, fuzzy fibres, felt appliqué and button eyes on every character and prop. Gentle stop-motion movement on a slightly low frame rate, warm soft light, a shallow depth of field like a macro lens, a calm colour palette of wool tones with one accent colour taken from the product. A tiny adventure: a yarn character sets out, the product (re-made as a yarn version of itself, keeping its recognisable colours, shape and logo placement) helps along the way, and the scene ends in a warm, satisfied pose. No dialogue is needed; if there is a line, keep it to one short sentence in quotes. Audio: only soft natural ambient sounds — a gentle rustle, a click of needles — no music and no speech. Audio: only original sound — never reference, hum or imitate an existing song, artist, jingle or brand; nothing that could trip a music-copyright filter."
+    },
+    {
+      "id": "static-ad",
+      "label": "Static ad",
+      "kind": "image",
+      "glyph": "🖼️",
+      "colors": [
+        "#38bdf8",
+        "#f5d0a9"
+      ],
+      "blurb": "A clean, scroll-stopping product poster with a headline.",
+      "direction": "A polished, scroll-stopping static advertisement in the style of premium commercial photography. Composition: the product is the clear hero, large and sharply lit, placed on a tactile, on-brand set (stone, fabric, wood, water or a clean colour block) with a simple, uncluttered background and generous negative space for the text. Text: one punchy headline of six words or fewer, set in clean sans-serif type, high contrast against its background and spelled exactly as given in quotes; at most three tiny benefit callouts with small icons; optionally a small call-to-action button shape. No other text, no fake logos, no price or discount claims unless the advertiser supplied them. Lighting: soft key light with natural contact shadows and a subtle rim light; true-to-life product colours; crisp edges. Reproduce the product exactly as in the reference image — shape, colours, label and logo."
+    },
+    {
+      "id": "lifestyle-shot",
+      "label": "Lifestyle shot",
+      "kind": "image",
+      "glyph": "☀️",
+      "colors": [
+        "#fbbf24",
+        "#fb7185"
+      ],
+      "blurb": "The product in a real-life moment, editorial photography.",
+      "direction": "An authentic lifestyle photograph in an editorial style: the product being used naturally in a real moment of someone's day (the person in the reference image if one is supplied, otherwise a natural-looking person whose face is not the focus). Golden, natural light from a window or low sun, a shallow depth of field, a candid, slightly off-centre composition, a believable lived-in setting with a few natural props, warm and honest colour. The product must be clearly visible and recognisable — correct shape, colours, label and logo — but never posed like a catalogue shot. No text overlay, no watermarks, no graphic elements. Hands, fingers and faces must look natural and anatomically correct."
+    },
+    {
+      "id": "ugc-selfie",
+      "label": "UGC selfie",
+      "kind": "image",
+      "glyph": "🤳",
+      "colors": [
+        "#10b981",
+        "#3b82f6"
+      ],
+      "blurb": "A creator-style selfie holding the product, phone-camera look.",
+      "direction": "A creator-style user-generated selfie photo, the kind posted on social media: a real-looking person (the person in the reference image if one is supplied) holds the product up close to their face or chest, smiling or reacting naturally. Shot on a phone front camera: slightly wide lens, natural imperfect available light, a casual real-life background (bathroom, bedroom, car, kitchen), mild grain and a hint of motion softness. Skin must look real — visible texture, no airbrushed plastic look; hands and fingers anatomically correct. The product label and logo must be sharp, readable and exactly like the reference image. No overlaid text, stickers or watermarks; an authentic, un-staged feel."
+    }
+  ]
+}

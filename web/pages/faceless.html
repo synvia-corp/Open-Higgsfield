@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="creator" data-shell="creator">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Open Higgsfield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script>(function(){try{var t=localStorage.getItem('llmr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="/base.css"/>
+<link rel="stylesheet" href="/shell.css"/>
+</head>
+<body data-page="faceless">
+<aside id="sb">
+  <a class="rail-logo" href="/studio" title="Open Higgsfield"><img src="/assets/logo.png" alt=""/></a>
+  <a class="rail-btn" href="/studio/assets" id="ohAssets" title="Assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Assets</span></a>
+  <div class="rail-spacer"></div>
+  <button type="button" class="rail-avatar" id="ohMenuBtn" onclick="ohToggleMenu(event)" aria-label="Menu" aria-haspopup="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  </button>
+</aside>
+<div class="umenu" id="ohMenu" role="menu">
+  <button type="button" class="um-item" onclick="ohToggleTheme()"><span>Toggle theme</span></button>
+  <a class="um-item" href="/settings"><span>Settings</span></a>
+</div>
+<main>
+<div class="topbar">
+  <a class="vn-brand" href="/studio">Open Higgsfield</a>
+  <nav class="vnav" id="vnav">
+    <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
+    <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
+    <a class="vn-item" data-kind="audio" href="/studio?kind=audio" onclick="ohGo(event,'audio')">Audio</a>
+    <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
+    <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
+  </nav>
+</div>
+<main>
+<div class="content"><style>.fl{color:var(--text);position:relative;max-width:1180px;margin:0 auto;padding:6px 4px 40px}
+.fl *{box-sizing:border-box}
+.fl button{font-family:inherit;cursor:pointer}
+.fl-badge{display:flex;width:max-content;margin:10px auto 0;align-items:center;gap:7px;border:1px solid var(--border-2);border-radius:999px;
+  padding:5px 13px;font-weight:600;font-size:13px;background:var(--surface);color:var(--text)}
+.fl-badge svg{width:15px;height:15px}
+.fl-h1{font-family:"Archivo Narrow","Arial Narrow",Impact,sans-serif;font-stretch:condensed;text-transform:uppercase;text-align:center;
+  font-size:clamp(28px,3.6vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.02;margin:16px 0 22px;color:var(--text)}
+.fl-wrap{max-width:860px;margin:0 auto}
+.fl-cats{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 12px;scroll-snap-type:x proximity;scrollbar-width:none}
+.fl-cats::-webkit-scrollbar{display:none}
+.fl-cat{flex:0 0 calc(25% - 8px);min-width:140px;height:64px;border-radius:12px;border:2px solid transparent;position:relative;overflow:hidden;
+  scroll-snap-align:start;padding:0;color:#fff;transition:transform .15s,border-color .15s;opacity:.8}
+.fl-cat:hover{opacity:1}
+.fl-cat.on{border-color:var(--accent);opacity:1;box-shadow:var(--ring)}
+.fl-cat .art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;padding-bottom:8px}
+.fl-cat .lbl{position:absolute;left:7px;bottom:6px;background:rgba(0,0,0,.38);backdrop-filter:blur(6px);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.fl-comp{background:var(--surface-2);border:1px solid var(--border-2);border-radius:30px;padding:16px 18px 14px;
+  box-shadow:0 0 0 5px var(--surface-3),var(--shadow-lg);transition:border-color .12s,box-shadow .12s}
+.fl-comp:focus-within{border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft),var(--shadow-lg)}
+.fl-comp textarea{width:100%;min-height:78px;resize:none;background:transparent;border:0;outline:0;box-shadow:none;color:var(--text);font:inherit;font-size:17px;line-height:1.45}
+.fl-comp textarea::placeholder{color:var(--text-faint)}
+.fl-bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fl-grow{flex:1}
+.fl-pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:14px;border:1px solid transparent;background:var(--surface-3);color:var(--text);font-size:15px;font-weight:500;max-width:260px}
+.fl-pill:hover{background:var(--border)}
+.fl-pill svg{width:18px;height:18px;flex:none;opacity:.85}
+.fl-pill.on{background:var(--accent-soft);border-color:var(--accent)}
+.fl-pill .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-pill .x{opacity:.65;font-size:15px;margin-left:2px}
+.fl-next{flex:none;width:52px;height:46px;border-radius:15px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-fg);font-size:22px;font-weight:800;
+  box-shadow:0 5px 0 var(--accent-2),0 10px 24px var(--accent-soft);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center}
+.fl-next:active{transform:translateY(2px);box-shadow:0 3px 0 var(--accent-2)}
+.fl-next:disabled{opacity:.55;cursor:wait}
+.fl-comp{position:relative}
+.fl-pop{position:absolute;right:70px;bottom:78px;z-index:30;background:var(--surface);border:1px solid var(--border-2);border-radius:16px;padding:14px;width:290px;box-shadow:var(--shadow-lg);display:none}
+.fl-pop.open{display:block}
+.fl-pop h5{margin:0 0 7px;font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.fl-seg{display:flex;gap:6px;margin-bottom:12px}
+.fl-seg:last-child{margin-bottom:0}
+.fl-seg button{flex:1;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:13px;font-weight:500}
+.fl-seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.fl-err{color:var(--danger);font-size:13px;margin:8px 4px 0}
+.fl-err:empty{display:none}
+.fl-sec{max-width:780px;margin:34px auto 0}
+.fl-sec h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);margin:0 0 10px;font-weight:600}
+.fl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fl-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;transition:border-color .12s}
+.fl-card:hover{border-color:var(--border-2)}
+.fl-card .th{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;overflow:hidden}
+.fl-card .th img{width:100%;height:100%;object-fit:cover;display:block}
+.fl-card .bd{padding:9px 12px 11px}
+.fl-card .nm{font-weight:600;font-size:13.5px;margin-bottom:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-card .mt{font-size:12px;color:var(--text-muted)}
+.fl-card .del{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#eee;font-size:11px;line-height:1;opacity:0}
+.fl-card:hover .del{opacity:1}
+.fl-empty{color:var(--text-muted);font-size:13.5px;padding:22px;text-align:center;border:1px dashed var(--border-2);border-radius:var(--radius)}
+.fl-head{display:flex;gap:14px;align-items:center;max-width:980px;margin:0 auto}
+.fl-av{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:27px}
+.fl-ttl{font-family:"Archivo Narrow","Arial Narrow",Impact,sans-serif;font-stretch:condensed;text-transform:uppercase;font-size:26px;font-weight:800;
+  letter-spacing:-.01em;line-height:1.1;display:flex;align-items:center;gap:8px}
+.fl-ttl input{font:inherit;text-transform:inherit;letter-spacing:inherit;background:var(--surface-2);color:var(--text);border:1px solid var(--border-2);border-radius:8px;padding:0 8px;outline:0;max-width:340px}
+.fl-ib{width:24px;height:24px;border-radius:50%;border:1px solid var(--border-2);background:var(--surface);color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.fl-ib:hover{color:var(--accent)}
+.fl-ip{margin-top:3px;font-size:13px;color:var(--text-muted);max-width:640px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fl-ip small{color:var(--text-faint);margin-right:6px}
+.fl-body{display:grid;grid-template-columns:1fr 210px;gap:24px;margin:22px auto 0;max-width:980px;align-items:start}
+@media(max-width:860px){.fl-body{grid-template-columns:1fr}}
+.fl-h2{font-family:"Archivo Narrow","Arial Narrow",Impact,sans-serif;font-stretch:condensed;text-transform:uppercase;font-size:20px;font-weight:800;margin:0 0 12px}
+.fl-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.fl-topic textarea{width:100%;background:transparent;border:0;outline:0;resize:none;color:var(--text);font:inherit;font-size:17px;line-height:1.35;min-height:50px}
+.fl-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.fl-tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font-size:12.5px}
+.fl-tag select{appearance:none;-webkit-appearance:none;padding:0;width:auto;background:transparent;border:0;color:inherit;font:inherit;outline:0;cursor:pointer}
+.fl-tag select option{background:var(--surface-2);color:var(--text)}
+.fl-tag svg{width:13px;height:13px;opacity:.7}
+.fl-opts{display:flex;flex-direction:column;gap:6px}
+.fl-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:14px;cursor:pointer;text-align:left;color:var(--text)}
+.fl-opt:hover{border-color:var(--border-2)}
+.fl-opt.on{background:var(--accent-soft);border-color:var(--accent)}
+.fl-chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--text-faint);flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--accent-fg)}
+.fl-opt.on .fl-chk,.fl-voice.on .fl-chk{background:var(--accent);border-color:var(--accent)}
+.fl-gen{display:flex;justify-content:flex-end;margin-top:8px}
+.fl-link{background:none;border:0;color:var(--text-muted);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.fl-link:hover{color:var(--text)}
+.fl-link:disabled{opacity:.5;cursor:wait}
+.fl-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fl-style{border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--surface);outline:1px solid var(--border);padding:0;text-align:left;color:var(--text)}
+.fl-style .art{height:62px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.fl-style .tx{padding:7px 9px 9px}
+.fl-style b{display:block;font-size:12.5px}
+.fl-style span{font-size:11px;color:var(--text-muted);line-height:1.3;display:block;margin-top:1px}
+.fl-style.on{border-color:var(--accent);box-shadow:var(--ring)}
+.fl-voices{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow-y:auto}
+.fl-voice{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 8px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--text);text-align:left;font-size:14px}
+.fl-voice.on{background:var(--accent-soft);border-color:var(--accent)}
+.fl-voice .pl{width:26px;height:26px;border-radius:50%;border:0;background:var(--surface-3);color:var(--text);font-size:9px;flex:none;display:flex;align-items:center;justify-content:center}
+.fl-voice .pl:hover{background:var(--accent);color:var(--accent-fg)}
+.fl-voice .nm{flex:1;min-width:0}
+.fl-voice .nm small{margin-left:6px;color:var(--text-faint);font-size:11px}
+.fl-rail{position:sticky;top:16px}
+.fl-st{display:flex;gap:10px;align-items:center;padding:0 0 16px;position:relative;background:none;border:0;color:var(--text);text-align:left;width:100%}
+.fl-st:not(:last-of-type)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:1.5px;background:var(--border-2)}
+.fl-st .ci{width:28px;height:28px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;color:var(--text-muted);z-index:1}
+.fl-st small{display:block;color:var(--text-faint);font-size:11px;line-height:1.2}
+.fl-st b{font-weight:500;font-size:13.5px}
+.fl-st.on .ci{background:var(--accent);color:var(--accent-fg);box-shadow:var(--ring)}
+.fl-st.done .ci{background:var(--accent-soft);color:var(--accent)}
+.fl-st:disabled{opacity:.5;cursor:default}
+.fl-nav{display:flex;gap:8px;margin-top:6px}
+.fl-back{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface);color:var(--text-muted);font-size:15px;flex:none}
+.fl-go,.fl-btn{height:38px;padding:0 16px;border-radius:10px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-fg);font-size:13.5px;font-weight:600;flex:1}
+.fl-go:disabled{opacity:.6;cursor:wait}
+.fl-btn{flex:none;height:34px;padding:0 14px;font-size:13px}
+.fl-btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--border-2)}
+.fl-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.fl-prog{position:absolute;inset:0;background:rgba(10,10,12,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px;text-align:center;color:#eee}
+.fl-prog .bar{width:76%;height:5px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.fl-prog .bar i{display:block;height:100%;background:var(--accent);transition:width .6s}
+.fl-prog .st{font-size:12px}
+.fl-prog .st small{display:block;color:#aaa;font-size:11px}
+.fl-fail{position:absolute;inset:0;background:rgba(40,12,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px;text-align:center;font-size:11.5px;color:#fecaca}
+.fl-play{position:absolute;right:7px;bottom:7px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px}
+.fl-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.fl-ov.open{display:flex}
+.fl-md{background:var(--surface);border:1px solid var(--border-2);border-radius:var(--radius-lg);padding:18px;width:min(400px,100%);color:var(--text);box-shadow:var(--shadow-lg);max-height:92vh;overflow-y:auto}
+.fl-md.wide{width:min(720px,100%)}
+.fl-md h4{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.fl-md h4 svg{width:16px;height:16px}
+.fl-md .x{margin-left:auto;width:28px;height:28px;border-radius:50%;border:0;background:var(--surface-3);color:var(--text-muted);font-size:12px}
+.fl-md input[type=text]{width:100%;height:42px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);font:inherit;font-size:14px;padding:0 12px;outline:0;margin:14px 0 10px}
+.fl-md input[type=text]:focus{border-color:var(--accent);box-shadow:var(--ring)}
+.fl-md .row{display:flex;gap:8px}
+.fl-md .row button{flex:1;height:40px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text)}
+.fl-md .row button.pri{background:var(--contrast-bg);color:var(--contrast-fg);border:0}
+.fl-md .row button:disabled{opacity:.6;cursor:wait}
+.fl-md .note{color:var(--text-muted);font-size:12.5px;margin:-2px 2px 10px;min-height:0}
+.fl-md video{width:100%;max-height:46vh;border-radius:10px;background:#000;margin-top:12px}
+.fl-sc{margin-top:10px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;font-size:12.5px;color:var(--text-muted);line-height:1.45}
+.fl-sc div b{color:var(--accent);margin-right:6px}
+.fl-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--surface-2);color:var(--text);border:1px solid var(--border-2);border-radius:10px;padding:9px 16px;z-index:500;display:none;font-size:13px;box-shadow:var(--shadow-lg)}
+</style>
+<div class="fl" id="fl">
+  <div class="fl-in">
+    <div id="flLanding">
+      <div class="fl-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v7a8 8 0 0 1-16 0z"/><path d="M8.5 10.5h.01M15.5 10.5h.01"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/></svg>Faceless Studio</div>
+      <h1 class="fl-h1">Create your<br>faceless channel</h1>
+      <div class="fl-wrap">
+        <div class="fl-cats" id="flCats"></div>
+        <div class="fl-comp">
+          <textarea id="flPrompt" maxlength="2000" placeholder="Channel with daily history"></textarea>
+          <div class="fl-bar2">
+            <button class="fl-pill" id="flRefBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="t">Reference</span></button>
+            <button class="fl-pill" id="flUpBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span class="t">Upload script</span></button>
+            <input type="file" id="flUpFile" accept=".txt,.md,.srt,.text,text/plain" style="display:none">
+            <button class="fl-pill" id="flStyleBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1-.7-1.5-.7-2.4 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></svg><span class="t">Style</span></button>
+            <button class="fl-pill" id="flVoiceBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg><span class="t">Voice</span></button>
+            <button class="fl-pill" id="flFmtBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><span class="t">16:9 · 30 sec</span></button>
+            <span class="fl-grow"></span>
+            <button class="fl-next studio-gen" id="flNext" title="Next">&#8593;</button>
+          </div>
+          <div class="fl-pop" id="flPop">
+            <h5>Aspect ratio</h5><div class="fl-seg" id="flSegAsp"></div>
+            <h5>Resolution</h5><div class="fl-seg" id="flSegRes"></div>
+            <h5>Video length</h5><div class="fl-seg" id="flSegDur"></div>
+          </div>
+        </div>
+        <div class="fl-err" id="flErr"></div>
+      </div>
+      <div class="fl-sec" id="flMine" style="display:none"><h3>Your channels</h3><div class="fl-grid" id="flChList"></div></div>
+    </div>
+    <div id="flChannel" style="display:none">
+      <div class="fl-head">
+        <div class="fl-av" id="flAv"></div>
+        <div style="min-width:0">
+          <div class="fl-ttl"><span id="flName"></span><button class="fl-ib" id="flRename" title="Rename channel">&#9998;</button></div>
+          <div class="fl-ip"><small>Initial prompt</small><span id="flIp"></span></div>
+        </div>
+      </div>
+      <div id="flWizard" class="fl-body">
+        <div>
+          <h2 class="fl-h2" id="flStepTitle"></h2>
+          <div id="flStepBody"></div>
+          <div class="fl-err" id="flErr2"></div>
+        </div>
+        <div class="fl-rail">
+          <button class="fl-st" data-s="1"><span class="ci">&#9998;</span><span><small>Step 1</small><b>Select script</b></span></button>
+          <button class="fl-st" data-s="2"><span class="ci">&#10022;</span><span><small>Step 2</small><b>Select video style</b></span></button>
+          <button class="fl-st" data-s="3"><span class="ci">&#9835;</span><span><small>Step 3</small><b>Select narrator voice</b></span></button>
+          <div class="fl-nav"><button class="fl-back" id="flBack" title="Back">&#8592;</button><button class="fl-go studio-gen" id="flGo">Next</button></div>
+        </div>
+      </div>
+      <div id="flEpisodes" style="display:none;margin:24px auto 0;max-width:980px">
+        <div class="fl-bar"><h3 style="margin:0;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint)">Episodes</h3>
+          <div><button class="fl-btn ghost" id="flAllCh" style="margin-right:6px">All channels</button><button class="fl-btn studio-gen" id="flNewEp">+ New episode</button></div></div>
+        <div class="fl-grid" id="flEpList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="fl-ov" id="flOvRef"><div class="fl-md">
+  <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Add link<button class="x" id="flRefX">&#10005;</button></h4>
+  <input type="text" id="flRefUrl" placeholder="youtube.com/@channel" autocomplete="off">
+  <div class="note" id="flRefNote"></div>
+  <div class="row"><button id="flRefCancel">Cancel</button><button class="pri" id="flRefSubmit">Submit</button></div>
+</div></div>
+<div class="fl-ov" id="flOvPick"><div class="fl-md wide"><h4><span id="flPickTitle"></span><button class="x" id="flPickX">&#10005;</button></h4><div id="flPickBody" style="margin-top:14px"></div></div></div>
+<div class="fl-ov" id="flOvEp"><div class="fl-md wide" id="flEpMd"></div></div>
+<div class="fl-toast" id="flToast"></div>
+</div>
+</main>
+<div class="vsm-ov" id="studiosOv" onclick="llmrToggleStudios(event)"></div><div class="vsm-panel" id="studiosPanel" style="display:none"><div class="vsm-head"><svg viewBox="0 0 24 24"><path d="M12 1.5c.7 5.4 2.8 8.3 10.5 10.5-7.7 2.2-9.8 5.1-10.5 10.5-.7-5.4-2.8-8.3-10.5-10.5C9.2 9.8 11.3 6.9 12 1.5z"/></svg><h3>Studios</h3></div><div class="vsm-grid" id="spGrid"><a href="/ads-studio" class="vsm-card" id="nav-ads-studio"><span class="vsm-tile" style="--h:282"><span class="vsm-c" style="--img:url(/assets/studios/ads-1.jpg);left:9%;top:9%;width:25%;height:62%;transform:rotate(-7deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-2.jpg);left:37.5%;top:6%;width:25%;height:62%"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-3.jpg);left:66%;top:9%;width:25%;height:62%;transform:rotate(7deg)"></span><span class="vsm-pill" style="bottom:8%">✳ Launch ad campaign<i>→</i></span></span><span class="vsm-name">Ads Studio</span></a><a href="/marketing-studio" class="vsm-card" id="nav-marketing-studio"><span class="vsm-tile" style="--h:252"><span class="vsm-pill" style="top:9%">✦ Turn a product into content<i>→</i></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-1.jpg);left:7%;top:38%;width:26%;height:66%;transform:rotate(-4deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-2.jpg);left:37%;top:34%;width:26%;height:70%"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-3.jpg);left:67%;top:38%;width:26%;height:66%;transform:rotate(4deg)"></span></span><span class="vsm-name">Marketing Studio</span></a><a href="/shorts-studio" class="vsm-card" id="nav-shorts-studio"><span class="vsm-tile" style="--h:196"><span class="vsm-word" style="--h:262;left:0;right:0;text-align:center;top:8%;font-size:min(24px,11.6cqw);letter-spacing:.01em">Shorts</span><span class="vsm-c" style="--img:url(/assets/studios/shorts-1.jpg);left:12%;top:46%;width:22%;height:70%;transform:rotate(-5deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-2.jpg);left:39%;top:42%;width:22%;height:74%"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-3.jpg);left:66%;top:46%;width:22%;height:70%;transform:rotate(5deg)"></span></span><span class="vsm-name">Shorts Studio</span></a><a href="/faceless-studio" class="vsm-card" id="nav-faceless-studio"><span class="vsm-tile" style="--h:214"><span class="vsm-c" style="--img:url(/assets/studios/faceless-1.jpg);left:8%;top:14%;width:25%;height:78%"><span class="vsm-cap">wondering</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-2.jpg);left:37.5%;top:9%;width:25%;height:86%"><span class="vsm-cap">Honestly,</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-3.jpg);left:67%;top:14%;width:25%;height:78%"><span class="vsm-cap">and then…</span></span></span><span class="vsm-name">Faceless Studio</span></a></div></div><div class="km-panel" id="km-image" data-kind="image" style="--n:3"><div class="km-cards"><a class="km-card" href="/studio?kind=image&amp;tab=text_to_image" onclick="llmrKmGo(event,'image','text_to_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-pill" style="left:8%;top:12%;width:84%;height:22%;"></i><i class="ka ka-dot" style="left:12%;top:19%;width:5%;height:8%;"></i><i class="ka ka-dot" style="left:83%;top:16%;width:8%;height:14%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:29.5%;top:44%;width:21%;height:44%;border-color:var(--accent);"></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:51%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-1.jpg);left:72.5%;top:44%;width:21%;height:44%;"></i></span><span class="km-name">Create Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=edit_image" onclick="llmrKmGo(event,'image','edit_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:7%;top:10%;width:50%;height:80%;"></i><i class="ka ka-sel" style="left:20%;top:28%;width:24%;height:50%;"></i><i class="ka ka-svg" style="left:58%;top:38%;width:8%;height:22%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:68%;top:10%;width:25%;height:80%;filter:hue-rotate(150deg) saturate(1.3);"></i><i class="ka ka-svg" style="left:83%;top:12%;width:8%;height:16%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/></svg></i></span><span class="km-name">Edit Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=upscale_image" onclick="llmrKmGo(event,'image','upscale_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:10%;width:60%;height:80%;"></i><i class="ka ka-badge" style="left:55%;top:14%;width:0%;height:0%;width:auto;height:auto;">4K</i><i class="ka ka-p" style="left:56%;top:40%;width:36%;height:50%;border-radius:50%;--img:url(/assets/studios/faceless-2.jpg);background-size:420%;background-position:32% 24%;border:2px solid var(--accent);"></i></span><span class="km-name">Upscale Image</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-image"></div></div></div></div><div class="km-panel" id="km-video" data-kind="video" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=video&amp;tab=text_to_video" onclick="llmrKmGo(event,'video','text_to_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:12%;top:10%;width:76%;height:64%;"></i><i class="ka ka-play" style="left:43%;top:27%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:84%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:12%;top:84%;width:34%;height:4%;"></i><i class="ka ka-dot" style="left:44%;top:80%;width:6%;height:11%;"></i></span><span class="km-name">Create Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=edit_video" onclick="llmrKmGo(event,'video','edit_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:12%;top:8%;width:76%;height:62%;"></i><i class="ka ka-svg" style="left:76%;top:12%;width:9%;height:18%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></i><i class="ka ka-play" style="left:43%;top:25%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:80%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:34%;top:80%;width:26%;height:4%;"></i><i class="ka ka-dot" style="left:34%;top:76%;width:5%;height:11%;"></i><i class="ka ka-dot" style="left:58%;top:76%;width:5%;height:11%;"></i></span><span class="km-name">Edit Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=motion_control" onclick="llmrKmGo(event,'video','motion_control',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:7%;top:16%;width:24%;height:62%;"></i><i class="ka ka-svg" style="left:34%;top:32%;width:12%;height:28%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-2.jpg);left:50%;top:12%;width:43%;height:66%;"></i><i class="ka ka-play" style="left:66%;top:33%;width:12%;height:24%;"></i><i class="ka ka-line" style="left:50%;top:86%;width:43%;height:4%;"></i><i class="ka ka-line on" style="left:50%;top:86%;width:22%;height:4%;"></i></span><span class="km-name">Motion Control</span></a><a class="km-card" href="/studio?kind=video&amp;tab=remix" onclick="llmrKmGo(event,'video','remix',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:14%;width:46%;height:62%;transform:rotate(-5deg);"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-1.jpg);left:40%;top:22%;width:46%;height:62%;transform:rotate(5deg);border-color:var(--accent);"></i><i class="ka ka-svg" style="left:42%;top:6%;width:14%;height:24%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></i><i class="ka ka-play" style="left:58%;top:42%;width:12%;height:22%;"></i></span><span class="km-name">Remix</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Features</div><div class="km-feat"><a class="km-item" href="/studio?kind=video&amp;tab=extend_video" onclick="llmrKmGo(event,'video','extend_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14m0 0-5-5m5 5-5 5"/><path d="M21 5v14"/></svg><span>Extend Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=upscale_video" onclick="llmrKmGo(event,'video','upscale_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Upscale Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=lip_sync" onclick="llmrKmGo(event,'video','lip_sync',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg><span>Lip Sync</span></a><a class="km-item" href="/studio/tools/face-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15 6.5a4 4 0 0 1 0 5M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Face Swap</span></a></div></div><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-video"></div></div></div></div><div class="km-panel" id="km-audio" data-kind="audio" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=audio&amp;tab=tts" onclick="llmrKmGo(event,'audio','tts',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-line" style="left:10%;top:14%;width:80%;height:4%;"></i><i class="ka ka-line on" style="left:10%;top:27%;width:62%;height:4%;"></i><i class="ka ka-line" style="left:10%;top:40%;width:74%;height:4%;"></i><i class="ka ka-play" style="left:10%;top:58%;width:14%;height:26%;"></i><i class="ka" style="left:29%;top:58%;width:62%;height:26%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar" style="height:85%"></i><i class="ka-bar" style="height:50%"></i><i class="ka-bar" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i></i></span><span class="km-name">Text to Speech</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=voicechange" onclick="llmrKmGo(event,'audio','voicechange',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:6%;top:22%;width:22%;height:52%;border-radius:9px;"></i><i class="ka" style="left:32%;top:30%;width:36%;height:36%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:72%;top:22%;width:22%;height:52%;border-radius:9px;border:2px solid var(--accent);"></i></span><span class="km-name">Voice Change</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=translate" onclick="llmrKmGo(event,'audio','translate',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka" style="left:8%;top:14%;width:84%;height:38%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:35%"></i><i class="ka-bar" style="height:85%"></i></i><i class="ka ka-chip" style="left:9%;top:68%;width:0%;height:0%;width:auto;height:auto;">DE</i><i class="ka ka-chip" style="left:26%;top:68%;width:0%;height:0%;width:auto;height:auto;">ES</i><i class="ka ka-chip on" style="left:42%;top:68%;width:0%;height:0%;width:auto;height:auto;">IT</i><i class="ka ka-chip" style="left:58%;top:68%;width:0%;height:0%;width:auto;height:auto;">KO</i><i class="ka ka-chip" style="left:75%;top:68%;width:0%;height:0%;width:auto;height:auto;">PT</i></span><span class="km-name">Translate</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=music" onclick="llmrKmGo(event,'audio','music',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-pill" style="left:7%;top:10%;width:22%;height:13%;border-color:var(--accent);"></i><i class="ka ka-pill" style="left:32%;top:10%;width:22%;height:13%;"></i><i class="ka ka-svg" style="left:80%;top:8%;width:12%;height:20%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="ka" style="left:7%;top:42%;width:86%;height:46%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i></i></span><span class="km-name">Music</span></a></div></div>
+<script src="/chrome.js"></script>
+<script src="/menus.js"></script>
+<script>(function() {
+  "use strict";
+  var $ = function(id) {
+    return document.getElementById(id);
+  };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  }
+  var F = {
+    opts: null,
+    cat: "education",
+    refUrl: "",
+    refTitle: "",
+    refNote: "",
+    scriptText: "",
+    scriptName: "",
+    channels: [],
+    ch: null,
+    eps: [],
+    step: 1,
+    topics: [],
+    sel: {
+      topic: "",
+      useUpload: false,
+      style: "",
+      voice: null,
+      aspect: "16:9",
+      dur: 30
+    },
+    poll: null,
+    audio: null,
+    busy: false
+  };
+  var BASE = "/faceless-studio";
+  F.land = {
+    style: "",
+    voice: null,
+    aspect: "16:9",
+    res: "720p",
+    dur: 30
+  };
+  function api(path, opts) {
+    opts = opts || {};
+    if (opts.json !== undefined) {
+      opts.method = opts.method || "POST";
+      opts.headers = {
+        "Content-Type": "application/json"
+      };
+      opts.body = JSON.stringify(opts.json);
+    }
+    return fetch(path, opts).then(function(r) {
+      return r.json().catch(function() {
+        return {};
+      }).then(function(d) {
+        if (!r.ok) {
+          var e = new Error(d.error && d.error.message || "Request failed (" + r.status + ")");
+          e.status = r.status;
+          throw e;
+        }
+        return d;
+      });
+    });
+  }
+  function toast(m) {
+    var t = $("flToast");
+    t.textContent = m;
+    t.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() {
+      t.style.display = "none";
+    }, 3500);
+  }
+  function showErr(id, m) {
+    $(id).textContent = m || "";
+  }
+  function catOf(id) {
+    return F.opts.categories.filter(function(c) {
+      return c.id === id;
+    })[0] || F.opts.categories[0];
+  }
+  function styleOf(id) {
+    return F.opts.styles.filter(function(s) {
+      return s.id === id;
+    })[0] || null;
+  }
+  function grad(c) {
+    return "linear-gradient(135deg," + c[0] + "," + c[1] + ")";
+  }
+  function go(path, replace) {
+    if (location.pathname !== path) {
+      history[replace ? "replaceState" : "pushState"]({}, "", path);
+    }
+    route();
+  }
+  function route() {
+    stopPoll();
+    var m = location.pathname.replace(/\/+$/, "").match(/^\/faceless-studio\/(\d+)$/);
+    if (m) {
+      openChannel(parseInt(m[1], 10));
+    } else {
+      showLanding();
+    }
+  }
+  window.addEventListener("popstate", route);
+  function showLanding() {
+    $("flChannel").style.display = "none";
+    $("flLanding").style.display = "";
+    renderCats();
+    renderChips();
+    loadChannels();
+  }
+  function renderCats() {
+    var c = catOf(F.cat);
+    if (F.opts && $("flStyleBtn")) renderChips();
+    $("flCats").innerHTML = F.opts.categories.map(function(x) {
+      return '<button class="fl-cat' + (x.id === F.cat ? " on" : "") + '" data-c="' + esc(x.id) + '" style="background:' + grad(x.colors) + '"><span class="art">' + x.glyph + '</span><span class="lbl">' + esc(x.label) + "</span></button>";
+    }).join("");
+    $("flPrompt").placeholder = c.placeholder;
+    Array.prototype.forEach.call($("flCats").querySelectorAll(".fl-cat"), function(b) {
+      b.onclick = function() {
+        F.cat = b.getAttribute("data-c");
+        renderCats();
+      };
+    });
+    var rb = $("flRefBtn"), ub = $("flUpBtn");
+    rb.classList.toggle("on", !!F.refUrl);
+    rb.innerHTML = F.refUrl ? '<span class="t">' + esc(F.refTitle || F.refUrl) + '</span><span class="x" id="flRefClear">&#10005;</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="t">Reference</span>';
+    ub.classList.toggle("on", !!F.scriptText);
+    ub.innerHTML = F.scriptText ? '<span class="t">' + esc(F.scriptName || "script") + '</span><span class="x" id="flUpClear">&#10005;</span>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><span class="t">Upload script</span>';
+    var rc = $("flRefClear");
+    if (rc) rc.onclick = function(e) {
+      e.stopPropagation();
+      F.refUrl = F.refTitle = F.refNote = "";
+      renderCats();
+    };
+    var uc = $("flUpClear");
+    if (uc) uc.onclick = function(e) {
+      e.stopPropagation();
+      F.scriptText = F.scriptName = "";
+      renderCats();
+    };
+  }
+  function loadChannels() {
+    api("/studio/api/faceless/channels").then(function(d) {
+      F.channels = d.channels;
+      var box = $("flChList");
+      $("flMine").style.display = F.channels.length ? "" : "none";
+      box.innerHTML = F.channels.map(function(c) {
+        var cat = catOf(c.category);
+        var th = c.poster_url ? '<img src="' + esc(c.poster_url) + '" alt="">' : cat.glyph;
+        return '<div class="fl-card" data-id="' + c.id + '"><div class="th" style="background:' + grad(cat.colors) + '">' + th + '</div><div class="bd"><div class="nm">' + esc(c.name) + '</div><div class="mt">' + esc(cat.label) + " · " + (c.episodes || 0) + " episode" + (c.episodes === 1 ? "" : "s") + '</div></div><button class="del" data-del="' + c.id + '" title="Delete channel">&#10005;</button></div>';
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll(".fl-card"), function(el) {
+        el.onclick = function() {
+          go(BASE + "/" + el.getAttribute("data-id"));
+        };
+      });
+      Array.prototype.forEach.call(box.querySelectorAll(".del"), function(el) {
+        el.onclick = function(e) {
+          e.stopPropagation();
+          if (!confirm("Delete this channel? Its episodes will no longer be listed.")) return;
+          api("/studio/api/faceless/channels/" + el.getAttribute("data-del"), {
+            method: "DELETE"
+          }).then(loadChannels).catch(function(x) {
+            toast(x.message);
+          });
+        };
+      });
+    }).catch(function(e) {
+      toast(e.message);
+    });
+  }
+  function durLbl(v) {
+    return v >= 60 ? v / 60 + " min" : v + " sec";
+  }
+  function renderChips() {
+    var st = styleOf(F.land.style || catOf(F.cat).style);
+    $("flStyleBtn").classList.toggle("on", !!F.land.style);
+    $("flStyleBtn").querySelector(".t").textContent = F.land.style ? st.label : "Style";
+    $("flVoiceBtn").classList.toggle("on", !!F.land.voice);
+    $("flVoiceBtn").querySelector(".t").textContent = F.land.voice ? F.land.voice.label : "Voice";
+    $("flFmtBtn").querySelector(".t").textContent = F.land.aspect + " · " + F.land.res + " · " + durLbl(F.land.dur);
+    $("flSegAsp").innerHTML = F.opts.aspects.map(function(a) {
+      return '<button data-a="' + a + '"' + (a === F.land.aspect ? ' class="on"' : "") + ">" + a + "</button>";
+    }).join("");
+    $("flSegRes").innerHTML = F.opts.resolutions.map(function(r) {
+      return '<button data-r="' + r + '"' + (r === F.land.res ? ' class="on"' : "") + ">" + r + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("flSegRes").querySelectorAll("button"), function(b) {
+      b.onclick = function() {
+        F.land.res = b.getAttribute("data-r");
+        renderChips();
+      };
+    });
+    $("flSegDur").innerHTML = F.opts.durations.map(function(d) {
+      return '<button data-d="' + d + '"' + (d === F.land.dur ? ' class="on"' : "") + ">" + durLbl(d) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("flSegAsp").querySelectorAll("button"), function(b) {
+      b.onclick = function() {
+        F.land.aspect = b.getAttribute("data-a");
+        renderChips();
+      };
+    });
+    Array.prototype.forEach.call($("flSegDur").querySelectorAll("button"), function(b) {
+      b.onclick = function() {
+        F.land.dur = parseInt(b.getAttribute("data-d"), 10);
+        renderChips();
+      };
+    });
+  }
+  function openPick(title, fill) {
+    $("flPickTitle").textContent = title;
+    fill($("flPickBody"));
+    $("flOvPick").classList.add("open");
+  }
+  function closePick() {
+    $("flOvPick").classList.remove("open");
+    if (F.audio) {
+      F.audio.pause();
+    }
+  }
+  $("flPickX").onclick = closePick;
+  $("flOvPick").onclick = function(e) {
+    if (e.target === this) closePick();
+  };
+  $("flStyleBtn").onclick = function() {
+    openPick("Choose a video style", function(box) {
+      stylesInto(box, F.land.style || catOf(F.cat).style, function(id) {
+        F.land.style = id;
+        renderChips();
+      });
+    });
+  };
+  $("flVoiceBtn").onclick = function() {
+    openPick("Choose your narrator", function(box) {
+      voicesInto(box, F.land.voice, function(v) {
+        F.land.voice = v;
+        renderChips();
+      });
+    });
+  };
+  $("flFmtBtn").onclick = function(e) {
+    e.stopPropagation();
+    $("flPop").classList.toggle("open");
+  };
+  $("flPop").onclick = function(e) {
+    e.stopPropagation();
+  };
+  document.addEventListener("click", function() {
+    $("flPop").classList.remove("open");
+  });
+  function openRef() {
+    $("flRefUrl").value = F.refUrl;
+    $("flRefNote").textContent = "";
+    $("flOvRef").classList.add("open");
+    setTimeout(function() {
+      $("flRefUrl").focus();
+    }, 30);
+  }
+  function closeRef() {
+    $("flOvRef").classList.remove("open");
+  }
+  $("flRefBtn").onclick = function(e) {
+    if (e.target.id === "flRefClear") return;
+    openRef();
+  };
+  $("flRefX").onclick = closeRef;
+  $("flRefCancel").onclick = closeRef;
+  $("flOvRef").onclick = function(e) {
+    if (e.target === this) closeRef();
+  };
+  $("flRefSubmit").onclick = function() {
+    var url = $("flRefUrl").value.trim();
+    if (!url) {
+      $("flRefNote").textContent = "Enter a channel or page link.";
+      return;
+    }
+    var b = this;
+    b.disabled = true;
+    $("flRefNote").textContent = "Reading link…";
+    api("/studio/api/faceless/reference", {
+      json: {
+        url: url
+      }
+    }).then(function(d) {
+      F.refUrl = d.url;
+      F.refTitle = d.title || d.url;
+      F.refNote = ((d.title || "") + (d.description ? " — " + d.description : "")).trim();
+      closeRef();
+      renderCats();
+    }).catch(function(e) {
+      $("flRefNote").textContent = e.message;
+    }).then(function() {
+      b.disabled = false;
+    });
+  };
+  $("flRefUrl").onkeydown = function(e) {
+    if (e.key === "Enter") $("flRefSubmit").click();
+  };
+  $("flUpBtn").onclick = function(e) {
+    if (e.target.id === "flUpClear") return;
+    $("flUpFile").click();
+  };
+  $("flUpFile").onchange = function() {
+    var f = this.files[0];
+    this.value = "";
+    if (!f) return;
+    if (f.size > 4e5) {
+      showErr("flErr", "That file is too large — upload a text script under 400 KB.");
+      return;
+    }
+    var r = new FileReader;
+    r.onload = function() {
+      var t = String(r.result || "").trim();
+      if (t.length < 20) {
+        showErr("flErr", "That file looks empty.");
+        return;
+      }
+      F.scriptText = t;
+      F.scriptName = f.name;
+      showErr("flErr", t.length > 2e4 ? "Long script — only the first 20,000 characters will be used." : "");
+      renderCats();
+    };
+    r.readAsText(f);
+  };
+  $("flNext").onclick = function() {
+    if (F.busy) return;
+    var prompt = $("flPrompt").value.trim();
+    if (!prompt && !F.scriptText && !F.refUrl) {
+      showErr("flErr", "Describe your channel, add a reference link, or upload a script.");
+      return;
+    }
+    showErr("flErr", "");
+    F.busy = true;
+    var b = this;
+    b.disabled = true;
+    b.innerHTML = "&hellip;";
+    api("/studio/api/faceless/channels", {
+      json: {
+        category: F.cat,
+        style_id: F.land.style || undefined,
+        voice: F.land.voice || undefined,
+        aspect_ratio: F.land.aspect,
+        resolution: F.land.res,
+        duration_secs: F.land.dur,
+        prompt: prompt,
+        reference_url: F.refUrl,
+        reference_note: F.refNote,
+        script_text: F.scriptText
+      }
+    }).then(function(c) {
+      F.refUrl = F.refTitle = F.refNote = F.scriptText = F.scriptName = "";
+      $("flPrompt").value = "";
+      go(BASE + "/" + c.id);
+    }).catch(function(e) {
+      if (e.status !== 402) showErr("flErr", e.message);
+    }).then(function() {
+      F.busy = false;
+      b.disabled = false;
+      b.innerHTML = "&#8593;";
+    });
+  };
+  function openChannel(id) {
+    $("flLanding").style.display = "none";
+    $("flChannel").style.display = "";
+    Promise.all([ api("/studio/api/faceless/channels/" + id), api("/studio/api/faceless/channels/" + id + "/episodes") ]).then(function(r) {
+      F.ch = r[0];
+      F.eps = r[1].episodes;
+      var cat = catOf(F.ch.category);
+      $("flAv").style.background = grad(cat.colors);
+      $("flAv").textContent = cat.glyph;
+      $("flName").textContent = F.ch.name;
+      $("flIp").textContent = F.ch.prompt || F.ch.reference_url || (F.ch.has_script ? "Uploaded script" : "");
+      F.topics = F.ch.topics.slice();
+      F.sel = {
+        topic: F.ch.has_script ? "" : F.topics[0] || "",
+        useUpload: !!F.ch.has_script,
+        style: F.ch.style_id,
+        aspect: F.ch.aspect_ratio,
+        res: F.ch.resolution || "720p",
+        dur: F.ch.duration_secs,
+        voice: F.ch.voice.voice ? {
+          model: F.ch.voice.model,
+          voice: F.ch.voice.voice,
+          label: F.ch.voice.label
+        } : F.opts.default_voice
+      };
+      F.step = 1;
+      if (F.eps.length) showEpisodes(); else showWizard();
+    }).catch(function(e) {
+      toast(e.message);
+      go(BASE, true);
+    });
+  }
+  $("flRename").onclick = function() {
+    var el = $("flName"), cur = F.ch.name;
+    el.innerHTML = '<input type="text" maxlength="80" value="' + esc(cur) + '">';
+    var inp = el.firstChild;
+    inp.focus();
+    inp.select();
+    var done = false;
+    function save() {
+      if (done) return;
+      done = true;
+      var v = inp.value.trim();
+      if (!v || v === cur) {
+        el.textContent = cur;
+        return;
+      }
+      api("/studio/api/faceless/channels/" + F.ch.id, {
+        method: "PATCH",
+        json: {
+          name: v
+        }
+      }).then(function(c) {
+        F.ch.name = c.name;
+        el.textContent = c.name;
+      }).catch(function(e) {
+        el.textContent = cur;
+        toast(e.message);
+      });
+    }
+    inp.onblur = save;
+    inp.onkeydown = function(e) {
+      if (e.key === "Enter") save();
+      if (e.key === "Escape") {
+        inp.value = cur;
+        save();
+      }
+    };
+  };
+  $("flAllCh").onclick = function() {
+    go(BASE);
+  };
+  $("flNewEp").onclick = function() {
+    F.step = 1;
+    F.sel.topic = F.topics[0] || "";
+    F.sel.useUpload = false;
+    showWizard();
+  };
+  function showWizard() {
+    stopPoll();
+    $("flEpisodes").style.display = "none";
+    $("flWizard").style.display = "";
+    renderStep();
+  }
+  function renderStep() {
+    showErr("flErr2", "");
+    Array.prototype.forEach.call(document.querySelectorAll(".fl-st"), function(b) {
+      var s = parseInt(b.getAttribute("data-s"), 10);
+      b.className = "fl-st" + (s === F.step ? " on" : s < F.step ? " done" : "");
+      b.disabled = s > F.step;
+      b.querySelector(".ci").innerHTML = s < F.step ? "&#10003;" : [ "&#9998;", "&#10022;", "&#9835;" ][s - 1];
+    });
+    $("flBack").style.visibility = F.step > 1 || F.eps.length ? "visible" : "hidden";
+    $("flGo").textContent = F.step === 3 ? "Create video" : "Next";
+    var first = !F.eps.length;
+    if (F.step === 1) {
+      $("flStepTitle").textContent = first ? "Choose topic of the first episode" : "Choose topic of the next episode";
+      renderTopics();
+    } else if (F.step === 2) {
+      $("flStepTitle").textContent = "Choose a video style";
+      renderStyles();
+    } else {
+      $("flStepTitle").textContent = "Choose your narrator";
+      renderVoices();
+    }
+  }
+  function opt(list, cur, fmt) {
+    return list.map(function(v) {
+      return '<option value="' + v + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + fmt(v) + "</option>";
+    }).join("");
+  }
+  function renderTopics() {
+    var s = F.sel, scriptRow = F.ch.has_script ? '<button class="fl-opt' + (s.useUpload ? " on" : "") + '" data-up="1"><span class="fl-chk">' + (s.useUpload ? "&#10003;" : "") + '</span><span>&#128196; Your uploaded script — <span style="color:var(--text-muted)">' + esc(F.ch.script_preview.slice(0, 90)) + "…</span></span></button>" : "";
+    var shown = s.useUpload ? F.ch.script_preview + "…" : s.topic;
+    $("flStepBody").innerHTML = '<div class="fl-panel fl-topic"><textarea id="flTopic" maxlength="300" rows="2" placeholder="Type your own topic, or pick one below"' + (s.useUpload ? " disabled" : "") + ">" + esc(shown) + "</textarea>" + '<div class="fl-tags">' + '<span class="fl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/></svg><select id="flAsp">' + opt(F.opts.aspects, s.aspect, function(v) {
+      return v;
+    }) + "</select></span>" + '<span class="fl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15V9l3 6V9M14 9h3M14 12h2.5M14 15h3"/></svg><select id="flRes">' + opt(F.opts.resolutions, s.res, function(v) {
+      return v;
+    }) + "</select></span>" + '<span class="fl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><select id="flDur">' + opt(F.opts.durations, s.dur, function(v) {
+      return v >= 60 ? v / 60 + " min" : v + " sec";
+    }) + "</select></span>" + '<span class="fl-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1-.7-1.5-.7-2.4 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></svg>' + esc((styleOf(s.style) || {
+      label: "Style"
+    }).label) + "</span></div></div>" + '<div class="fl-panel" style="margin-top:18px"><div class="fl-opts">' + scriptRow + F.topics.map(function(t, i) {
+      var on = !s.useUpload && s.topic === t;
+      return '<button class="fl-opt' + (on ? " on" : "") + '" data-t="' + i + '"><span class="fl-chk">' + (on ? "&#10003;" : "") + "</span><span>" + esc(t) + "</span></button>";
+    }).join("") + '</div><div class="fl-gen"><button class="fl-link" id="flRegen">&#8635; Generate new</button></div></div>';
+    Array.prototype.forEach.call($("flStepBody").querySelectorAll("[data-t]"), function(b) {
+      b.onclick = function() {
+        s.useUpload = false;
+        s.topic = F.topics[parseInt(b.getAttribute("data-t"), 10)];
+        renderTopics();
+      };
+    });
+    var up = $("flStepBody").querySelector("[data-up]");
+    if (up) up.onclick = function() {
+      s.useUpload = true;
+      renderTopics();
+    };
+    $("flTopic").oninput = function() {
+      s.topic = this.value;
+    };
+    $("flAsp").onchange = function() {
+      s.aspect = this.value;
+    };
+    $("flRes").onchange = function() {
+      s.res = this.value;
+    };
+    $("flDur").onchange = function() {
+      s.dur = parseInt(this.value, 10);
+    };
+    $("flRegen").onclick = function() {
+      var b = this;
+      b.disabled = true;
+      b.textContent = "Thinking…";
+      api("/studio/api/faceless/channels/" + F.ch.id + "/topics", {
+        method: "POST",
+        json: {}
+      }).then(function(d) {
+        F.topics = d.topics;
+        if (!s.useUpload) s.topic = F.topics[0];
+        renderTopics();
+      }).catch(function(e) {
+        if (e.status !== 402) showErr("flErr2", e.message);
+        b.disabled = false;
+        b.innerHTML = "&#8635; Generate new";
+      });
+    };
+  }
+  function stylesInto(box, cur, onPick) {
+    box.innerHTML = '<div class="fl-styles">' + F.opts.styles.map(function(st) {
+      return '<button class="fl-style' + (st.id === cur ? " on" : "") + '" data-s="' + esc(st.id) + '"><div class="art" style="background:' + grad(st.colors) + '">' + st.glyph + '</div><div class="tx"><b>' + esc(st.label) + "</b><span>" + esc(st.blurb) + "</span></div></button>";
+    }).join("") + "</div>";
+    Array.prototype.forEach.call(box.querySelectorAll(".fl-style"), function(b) {
+      b.onclick = function() {
+        onPick(b.getAttribute("data-s"));
+        stylesInto(box, b.getAttribute("data-s"), onPick);
+      };
+    });
+  }
+  function voicesInto(box, cur, onPick) {
+    cur = cur || F.opts.default_voice;
+    box.innerHTML = '<div class="fl-voices">' + F.opts.voices.map(function(v, i) {
+      var on = v.model === cur.model && v.voice === cur.voice;
+      return '<div class="fl-voice' + (on ? " on" : "") + '" data-i="' + i + '" role="button" tabindex="0"><button class="pl" data-p="' + i + '" title="Preview"' + (v.preview_url ? "" : ' disabled style="opacity:.35"') + '>&#9654;</button><span class="nm">' + esc(v.label) + "<small>" + (v.source === "mine" ? "Your voice" : "") + '</small></span><span class="fl-chk">' + (on ? "&#10003;" : "") + "</span></div>";
+    }).join("") + "</div>";
+    Array.prototype.forEach.call(box.querySelectorAll(".fl-voice"), function(el) {
+      el.onclick = function(e) {
+        var v = F.opts.voices[parseInt(el.getAttribute("data-i"), 10)];
+        if (e.target.closest && e.target.closest(".pl")) {
+          preview(v);
+          return;
+        }
+        var pick = {
+          model: v.model,
+          voice: v.voice,
+          label: v.label
+        };
+        onPick(pick);
+        voicesInto(box, pick, onPick);
+      };
+    });
+  }
+  function renderStyles() {
+    stylesInto($("flStepBody"), F.sel.style, function(id) {
+      F.sel.style = id;
+    });
+  }
+  function renderVoices() {
+    voicesInto($("flStepBody"), F.sel.voice, function(v) {
+      F.sel.voice = v;
+    });
+  }
+  function preview(v) {
+    if (!v.preview_url) return;
+    if (F.audio) {
+      F.audio.pause();
+    }
+    F.audio = new Audio(v.preview_url);
+    F.audio.play().catch(function() {
+      toast("Preview unavailable");
+    });
+  }
+  $("flBack").onclick = function() {
+    if (F.step > 1) {
+      F.step--;
+      renderStep();
+    } else {
+      showEpisodes();
+    }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".fl-st"), function(b) {
+    b.onclick = function() {
+      var s = parseInt(b.getAttribute("data-s"), 10);
+      if (s <= F.step) {
+        F.step = s;
+        renderStep();
+      }
+    };
+  });
+  $("flGo").onclick = function() {
+    if (F.step === 1) {
+      if (!F.sel.useUpload && !F.sel.topic.trim()) {
+        showErr("flErr2", "Pick or write a topic first.");
+        return;
+      }
+      F.step = 2;
+      renderStep();
+      return;
+    }
+    if (F.step === 2) {
+      if (!F.sel.style) {
+        showErr("flErr2", "Pick a video style.");
+        return;
+      }
+      F.step = 3;
+      renderStep();
+      return;
+    }
+    var b = this;
+    b.disabled = true;
+    b.textContent = "Starting…";
+    var s = F.sel;
+    api("/studio/api/faceless/channels/" + F.ch.id + "/episodes", {
+      json: {
+        topic: s.topic,
+        use_upload: s.useUpload,
+        style_id: s.style,
+        voice: s.voice,
+        aspect_ratio: s.aspect,
+        resolution: s.res,
+        duration_secs: s.dur
+      }
+    }).then(function(ep) {
+      F.eps.unshift(ep);
+      showEpisodes();
+      toast("Your episode is being produced — this takes a few minutes.");
+    }).catch(function(e) {
+      if (e.status !== 402) showErr("flErr2", e.message);
+    }).then(function() {
+      b.disabled = false;
+      b.textContent = F.step === 3 ? "Create video" : "Next";
+    });
+  };
+  function stopPoll() {
+    if (F.poll) {
+      clearInterval(F.poll);
+      F.poll = null;
+    }
+  }
+  function showEpisodes() {
+    $("flWizard").style.display = "none";
+    $("flEpisodes").style.display = "";
+    renderEpisodes();
+    stopPoll();
+    F.poll = setInterval(refreshEpisodes, 4e3);
+  }
+  function refreshEpisodes() {
+    if (!F.ch) return;
+    api("/studio/api/faceless/channels/" + F.ch.id + "/episodes").then(function(d) {
+      F.eps = d.episodes;
+      renderEpisodes();
+      if (!F.eps.some(function(e) {
+        return e.status === "pending";
+      })) stopPoll();
+    }).catch(function() {});
+  }
+  var STAGES = {
+    queued: "Queued",
+    script: "Writing the script",
+    images: "Illustrating scenes",
+    voice: "Recording narration",
+    assemble: "Assembling the video",
+    done: "Done"
+  };
+  function renderEpisodes() {
+    var cat = catOf(F.ch.category), box = $("flEpList");
+    if (!F.eps.length) {
+      box.innerHTML = '<div class="fl-empty">No episodes yet — create the first one.</div>';
+      return;
+    }
+    box.innerHTML = F.eps.map(function(e) {
+      var th = "", ov = "";
+      if (e.status === "completed") {
+        th = (e.poster_url ? '<img src="' + esc(e.poster_url) + '" alt="">' : cat.glyph) + '<span class="fl-play">&#9654;</span>';
+      } else if (e.status === "failed") {
+        th = cat.glyph;
+        ov = '<div class="fl-fail"><b>Couldn’t finish</b><span>' + esc(e.error || "Something went wrong") + "</span></div>";
+      } else {
+        th = cat.glyph;
+        ov = '<div class="fl-prog"><div class="bar"><i style="width:' + e.progress + '%"></i></div><div class="st">' + esc(STAGES[e.stage] || "Working") + "<small>" + e.progress + "%</small></div></div>";
+      }
+      var meta = e.status === "completed" ? Math.round(e.video_secs || 0) + "s · " + e.aspect_ratio + " · " + (e.resolution || "720p") : e.status === "failed" ? "Failed" : "In production";
+      return '<div class="fl-card fl-ep" data-id="' + e.id + '"><div class="th" style="background:' + grad(cat.colors) + '">' + th + ov + '</div><div class="bd"><div class="nm">' + esc(e.title) + '</div><div class="mt">' + meta + "</div></div></div>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll(".fl-ep"), function(el) {
+      el.onclick = function() {
+        openEp(parseInt(el.getAttribute("data-id"), 10));
+      };
+    });
+  }
+  function openEp(id) {
+    var e = F.eps.filter(function(x) {
+      return x.id === id;
+    })[0];
+    if (!e || e.status !== "completed") return;
+    var md = $("flEpMd");
+    md.innerHTML = "<h4>" + esc(e.title) + '<button class="x" id="flEpX">&#10005;</button></h4><video src="' + esc(e.video_url) + '" controls autoplay playsinline></video><div class="fl-sc" id="flSc"></div>' + '<div class="row" style="display:flex;gap:10px;margin-top:14px"><a class="fl-btn" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(e.video_url) + '" target="_blank" rel="noopener">Download</a></div>';
+    $("flOvEp").classList.add("open");
+    function close() {
+      $("flOvEp").classList.remove("open");
+      md.innerHTML = "";
+    }
+    $("flEpX").onclick = close;
+    $("flOvEp").onclick = function(ev) {
+      if (ev.target === this) close();
+    };
+    api("/studio/api/faceless/episodes/" + id).then(function(d) {
+      $("flSc").innerHTML = d.scenes.map(function(s, i) {
+        return "<div><b>" + (i + 1) + "</b>" + esc(s.narration) + "</div>";
+      }).join("");
+    }).catch(function() {});
+  }
+  api("/studio/api/faceless/options").then(function(o) {
+    F.opts = o;
+    route();
+  }).catch(function(e) {
+    toast(e.message);
+  });
+})();
+</script>
+</body>
+</html>

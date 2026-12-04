@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="creator" data-shell="creator">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Open Higgsfield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script>(function(){try{var t=localStorage.getItem('llmr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="/app.css"/>
+<link rel="stylesheet" href="/shell.css"/>
+</head>
+<body>
+<aside id="sb">
+  <a class="rail-logo" href="/studio" title="Open Higgsfield"><img src="/assets/logo.png" alt=""/></a>
+  <a class="rail-btn" href="/studio/assets" id="ohAssets" title="Assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Assets</span></a>
+  <div class="rail-spacer"></div>
+  <button type="button" class="rail-avatar" id="ohMenuBtn" onclick="ohToggleMenu(event)" aria-label="Menu" aria-haspopup="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  </button>
+</aside>
+<div class="umenu" id="ohMenu" role="menu">
+  <button type="button" class="um-item" onclick="ohToggleTheme()"><span>Toggle theme</span></button>
+  <a class="um-item" href="/settings"><span>Settings</span></a>
+</div>
+<main>
+<div class="topbar">
+  <a class="vn-brand" href="/studio">Open Higgsfield</a>
+  <nav class="vnav" id="vnav">
+    <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
+    <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
+    <a class="vn-item" data-kind="audio" href="/studio?kind=audio" onclick="ohGo(event,'audio')">Audio</a>
+    <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
+    <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
+  </nav>
+</div>
+<div class="content">
+
+<div class="studio-kindnav" id="studioKindNav">
+  <button id="kindImage" onclick="stSetKind('image')">Image</button>
+  <button id="kindVideo" onclick="stSetKind('video')">Video</button>
+  <button id="kindAudio" onclick="stSetKind('voicestudio')">Audio</button>
+</div>
+<div class="studio-groups" id="studioGroupRow" style="display:none"></div>
+<div class="studio-modes" id="studioSubtabRow"></div>
+<div class="st-vtabs" id="stVTabs"></div>
+<div class="st-hub" id="stEditHub">
+  <div class="st-mhero"><div class="st-mname" style="margin-top:44px">Editing tools</div><div class="st-msub">Change, restyle, reframe or transform a video</div></div>
+  <div class="st-hublist" id="stHubList"></div>
+</div>
+<div id="stGenView">
+<div class="st-hero" id="stHero">
+  <div class="st-hero-cards"><span style="--img:url(/assets/studios/faceless-1.jpg)"></span><span style="--img:url(/assets/studios/ads-2.jpg)"></span><span style="--img:url(/assets/studios/faceless-2.jpg)"></span><span style="--img:url(/assets/studios/shorts-3.jpg)"></span></div>
+  <h2>Start creating with<br><em>any image model</em></h2>
+  <p>Describe a scene, character, mood, or style — and watch it come to life</p>
+</div>
+<div class="card studio-card">
+  <div class="st-mhero" id="stMHero"><button type="button" class="st-change" onclick="event.stopPropagation();stToggleDD()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button>
+    <div class="st-mname" id="stMHName">—</div><div class="st-msub" id="stMHSub"></div></div>
+  <div class="st-promptbox" data-label="Prompt" style="position:relative">
+    <textarea class="studio-prompt" id="stPrompt" placeholder="Describe what you want to create…"
+      oninput="stPromptInput(this)" onkeydown="stPromptKeydown(event)"></textarea>
+    <div class="st-mention-pop" id="stMentionPop"></div>
+    <div class="st-chips" id="stChips"><button type="button" class="st-chip" id="stElementsBtn" style="display:none" onclick="stOpenElementPicker()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>Elements</button></div>
+  </div>
+  <div class="st-choose" id="stChoose" style="display:none">
+    <button type="button" id="stChooseStart" class="st-start" onclick="stTileClick('start',this)"><span class="st-opt">Optional</span><span class="st-ci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7"/><path d="M16 5h6M19 2v6"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-4.5-4.5L6 21"/></svg></span><span class="st-lbl">Start frame</span><span class="st-trm" onclick="stTileRemove('stChooseStart',event)">×</span></button>
+    <button type="button" id="stChooseEnd" class="st-end" style="display:none" onclick="stTileClick('end',this)"><span class="st-opt">Optional</span><span class="st-ci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7"/><path d="M16 5h6M19 2v6"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-4.5-4.5L6 21"/></svg></span><span class="st-lbl">End frame</span><span class="st-trm" onclick="stTileRemove('stChooseEnd',event)">×</span></button>
+    <button type="button" id="stChooseRef" class="st-ref" onclick="stTileClick('ref',this)"><span class="st-opt">Optional</span><span class="st-ci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="st-lbl">Add reference media</span><span class="st-optsub">Optional</span><span class="st-trm" onclick="stTileRemove('stChooseRef',event)">×</span></button>
+    <div class="el-menu" id="stTileMenu">
+      <div class="it" onclick="stTileMenuPick('upload')">Upload</div>
+      <div class="it" onclick="stTileMenuPick('history')">Select from History</div>
+      <div class="it" onclick="stTileMenuPick('elements')">Add from Element Library</div>
+    </div>
+  </div>
+  <button type="button" class="st-textonly" id="stTextOnly" style="display:none" onclick="stSetSubtab('video','text_to_video')">&times; Text only</button>
+  <div class="studio-refs" id="stRefs" style="display:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px" id="stStartSlot">
+      <div style="position:relative" id="stAddRefWrap">
+        <div class="studio-addref" id="stAddRef" onclick="stToggleRefMenu()">+</div>
+        <div class="el-menu" id="stRefMenu">
+          <div class="it" onclick="stCloseRefMenu();document.getElementById('stFile').click()">Upload</div>
+          <div class="it" onclick="stOpenHistoryPicker()">Select from History</div>
+          <div class="it" onclick="stOpenElementPicker()">Add from Element Library</div>
+        </div>
+      </div>
+      <span id="stStartCap" style="display:none;font-size:10px;color:var(--text-muted)">Start frame</span>
+    </div>
+    <div style="display:none;flex-direction:column;align-items:center;gap:4px" id="stEndRefWrap">
+      <div class="studio-addref" id="stAddEndRef" onclick="document.getElementById('stEndFile').click()">+</div>
+      <span style="font-size:10px;color:var(--text-muted)">End frame</span>
+    </div>
+  </div>
+  <div id="stEndFrameNote" style="display:none;color:#dc2626;font-size:11.5px;margin:2px 0 0">Some models do not support an end frame.</div>
+  <div id="stRefVideoNote" style="display:none;color:#dc2626;font-size:11.5px;margin:2px 0 0">With Task type on Auto, this host decides the length and aspect ratio itself, so the final price may differ from the estimate. Pick Reference (or Extend) under Task type, on a host that supports it, to choose them yourself.</div>
+  <div id="stRefHostNote" style="display:none;color:#dc2626;font-size:11.5px;margin:2px 0 0"></div>
+  <div id="stSeedOpts" style="display:none;margin:6px 0 2px;font-size:12.5px;color:var(--text-muted)">
+    <div id="stTaskRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <span style="font-weight:600;color:var(--text)">Task type</span>
+      <span id="stTaskChips" style="display:inline-flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm st-task-chip" data-t="auto" onclick="stSetTaskType('auto')">Auto</button>
+        <button type="button" class="btn btn-sm st-task-chip" data-t="reference" onclick="stSetTaskType('reference')">Reference</button>
+        <button type="button" class="btn btn-sm st-task-chip" data-t="edit" onclick="stSetTaskType('edit')">Video Edit</button>
+        <button type="button" class="btn btn-sm st-task-chip" data-t="extend" onclick="stSetTaskType('extend')">Extend</button>
+      </span>
+      <span id="stTaskHint" style="flex-basis:100%;font-size:11.5px"></span>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <label id="stDraftWrap" style="display:none;cursor:pointer" title="Render a cheap 480p preview first; finalize the ones you like at 1080p from your creations.">
+        <input type="checkbox" id="stDraft" onchange="stOnSeedOptChange(this)"/> Draft mode (480p preview)</label>
+      <label id="stUpscaleWrap" style="cursor:pointer" title="Renders at your chosen resolution, then AI-upscales one tier up (480p→720p, 720p→1080p, 1080p→1440p).">
+        <input type="checkbox" id="stAutoUpscale" onchange="stOnSeedOptChange(this)"/> Auto upscale</label>
+    </div>
+  </div>
+  <input type="file" id="stFile" accept="image/*,video/*,audio/*,.wav,.wave,.mp3,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf,.mp4,.mov,.m4v,.webm" style="display:none" onchange="stUpload(this)"/>
+  <input type="file" id="stEndFile" accept="image/*" style="display:none" onchange="stUploadEnd(this)"/>
+  <div class="studio-row">
+    <div class="studio-pick studio-pick-wrap">
+      <button class="studio-pickbtn" id="stModelBtn" onclick="stToggleDD()"><span class="st-tl">Model</span><span id="stModelLbl">—</span></button>
+      <div class="studio-dd" id="stModelDD">
+        <div class="studio-dd-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Search models" oninput="stFilterDD(this.value)"/></div>
+        <div class="studio-dd-list" id="stModelList"></div>
+      </div>
+      <div class="studio-dd-flyout" id="stModelFlyout"></div>
+    </div>
+    <label class="st-tile st-ic st-ic-ratio" title="Aspect"><span class="st-tl">Aspect</span><select id="stAspect" style="width:auto" onchange="ST.aspectWanted=this.value;stRemember('aspect',this.value);stUpdateEstimate()">
+      <option value="16:9">16:9</option><option value="9:16">9:16</option>
+      <option value="1:1">1:1</option><option value="4:3">4:3</option><option value="3:4">3:4</option>
+      <option value="21:9" id="stAspect219" hidden disabled>21:9</option>
+    </select></label>
+<span class="studio-imgsel" style="display:none">    <select id="stImgRes" style="width:auto;display:none" title="Image resolution (output size)" onchange="ST.imgResWanted=this.value;stRemember('imgRes',this.value);stUpdateEstimate()"></select><span class="studio-imgsel-cap">Resolution</span></span>
+    <span class="studio-imgsel st-ic st-ic-quality" style="display:none"><select id="stImgQuality" style="width:auto;display:none" title="Image quality: higher = more detail, slower and costs more" onchange="ST.imgQualityWanted=this.value;stRemember('imgQuality',this.value);stUpdateEstimate()"></select><span class="studio-imgsel-cap">Quality</span></span>
+    <span class="studio-imgsel" style="display:none"><select id="stImgFormat" style="width:auto;display:none" title="File format of the generated image" onchange="ST.imgFormatWanted=this.value;stSyncAlphaFormat();stRemember('imgFormat',this.value)"></select><span class="studio-imgsel-cap">Format</span></span>
+    <span class="studio-imgsel st-ic st-ic-bg" style="display:none"><select id="stImgBg" style="width:auto;display:none" title="Image background" onchange="ST.imgBgWanted=this.value;stSyncAlphaFormat();stRemember('imgBg',this.value)"></select><span class="studio-imgsel-cap">Background</span></span>
+    <span class="studio-imgsel" id="stNWrap" title="Quantity"><select id="stN" style="width:auto" onchange="stRemember('n',this.value);stUpdateEstimate()"><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="studio-imgsel-cap">Quantity</span></span>
+    <label class="st-tile"><span class="st-tl">Length</span><select id="stDuration" style="width:auto" onchange="ST.durWanted=this.value;stRemember('duration',this.value);stUpdateEstimate()">
+      <option value="4">4s</option><option value="6">6s</option><option value="8" selected>8s</option><option value="10">10s</option>
+      <option value="12">12s</option><option value="15">15s</option><option value="20">20s</option><option value="30">30s</option>
+    </select></label>
+    <label class="st-tile"><span class="st-tl">Resolution</span><select id="stResolution" style="width:auto" onchange="ST.resWanted=this.value;stRemember('resolution',this.value);stUpdateEstimate()">
+      <option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option>
+    </select></label>
+    <button type="button" id="stAudio" class="studio-audio" aria-pressed="true" style="display:none" title="Sound: generate audio with the video" onclick="stToggleAudio(this);stRemember('audio',stAudioIsOn(this));stUpdateEstimate()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span class="on">On</span><span class="off">Off</span></button>
+    <span id="stSeedRow" class="studio-seed" style="display:none" title="Fixes the random starting point: the same seed with the same prompt and settings gives a similar clip, so you can change one thing at a time. Leave empty for a random seed. Generating more than one clip uses seed, seed+1, …">
+      <span class="studio-seed-lbl">Seed</span>
+      <input type="number" id="stSeed" min="0" max="2147483647" step="1" placeholder="Random" oninput="stOnSeedChange()"/>
+      <button type="button" class="studio-seed-btn" id="stSeedClear" style="display:none" onclick="stClearSeed()" title="Clear seed">&times;</button>
+      <button type="button" class="studio-seed-btn" onclick="stRandomSeed()" title="Random seed">&#127922;</button>
+    </span>
+    <label id="stPeWrap" class="studio-toggle" style="display:none" title="Lets the model rewrite and expand your prompt with more detail before generating. Off = your prompt is used exactly as written.">
+      <span>Enhance prompt</span><input type="checkbox" id="stPe" onchange="stRemember('pe',this.checked);stUpdateEstimate()"/><i class="sw"></i>
+    </label>
+    <span id="stDurLockNote" style="display:none;font-size:12px;color:var(--text-muted)"></span>
+    <span id="stDurCapNote" style="display:none;font-size:12px;color:var(--text-muted)"></span>
+    <span class="studio-est-price" id="stOutSize" style="font-weight:500;color:var(--text-muted)" title="Output size in pixels"></span>
+    <span class="studio-est-price" id="stEstPrice" style="margin-left:12px"></span>
+    <button class="btn btn-accent studio-gen" id="stGenBtn" onclick="stGenerate()" title="Generate" aria-label="Generate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="studio-gen-txt">Generate</span><span class="studio-gen-price" id="stGenPrice"></span></button>
+  </div>
+  <div class="studio-err" id="stErr"></div>
+</div>
+<div id="stManualOutput">
+<div class="st-rtabs"><button type="button" data-t="history" onclick="stSetRTab('history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="stSetRTab('how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+<div class="st-how" id="stHow">
+  <h2>Generate a video</h2>
+  <p class="st-how-sub">Pick a model, describe the shot, and it renders into your workspace.</p>
+  <div class="st-how-steps">
+    <div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7"/><path d="M16 5h6M19 2v6"/><circle cx="9" cy="10" r="1.6"/><path d="m20 16-4.5-4.5L6 21"/></svg></span></div>
+      <h3>Add a frame</h3><p>Upload a start frame or reference, or start from text alone.</p></div>
+    <div class="st-how-step"><div class="st-how-art st-how-models"><span style="--img:url(/assets/studios/faceless-1.jpg)"><b>Seedance 2.5</b></span><span style="--img:url(/assets/studios/shorts-2.jpg)"><b>Kling 4.0</b></span><span style="--img:url(/assets/studios/ads-3.jpg)"><b>Veo 3.1</b></span></div>
+      <h3>Pick a model</h3><p>Choose the model, length, aspect ratio and resolution.</p></div>
+    <div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/faceless-3.jpg)"></div>
+      <h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div>
+  </div>
+</div>
+<div class="section-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+  <span>Your creations</span>
+  <span class="st-tools">
+  <span class="st-pop-wrap"><button type="button" class="btn btn-sm st-tool-btn" id="stFilterBtn" onclick="stTogglePop(event,'stFilterPop')" aria-haspopup="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Filter</span></button>
+    <div class="st-pop" id="stFilterPop"><button type="button" data-v="all" class="on" onclick="stSetFilter('all')">All</button><button type="button" data-v="image" onclick="stSetFilter('image')">Images</button><button type="button" data-v="video" onclick="stSetFilter('video')">Videos</button></div></span>
+  <span class="st-pop-wrap"><button type="button" class="btn btn-sm st-tool-btn" id="stViewBtn" onclick="stTogglePop(event,'stViewPop')" aria-haspopup="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>View</span></button>
+    <div class="st-pop" id="stViewPop"><button type="button" data-v="large" onclick="stSetView('large')">Large</button><button type="button" data-v="medium" class="on" onclick="stSetView('medium')">Medium</button><button type="button" data-v="small" onclick="stSetView('small')">Small</button></div></span>
+  <button class="btn btn-sm" id="stRefreshAllBtn" onclick="stRefreshAllPending()" title="Check every still-rendering job now" style="text-transform:none;letter-spacing:normal;font-weight:500">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;margin-right:4px"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>Refresh
+  </button>
+  </span>
+</div>
+<div class="studio-gallery" id="stGallery" data-filter="all" data-view="medium"></div>
+<div class="empty" id="stEmpty" style="display:none">
+  <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 12 3l8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+  <h3>Nothing yet</h3>
+  <p>Generate your first image or video above — it&#x27;ll show up here.</p>
+</div>
+<div class="pager" id="stPager" style="display:none">
+  <button class="btn btn-sm" id="stPrevBtn" onclick="stChangePage(-1)">Prev</button>
+  <span id="stPageLbl">Page 1</span>
+  <button class="btn btn-sm" id="stNextBtn" onclick="stChangePage(1)">Next</button>
+</div>
+</div>
+</div>
+<div id="stElementsView" style="display:none">
+  <div class="studio-seg" style="margin-bottom:22px">
+    <button id="assetsTabCreatives" class="active" onclick="stSetAssetsTab('creatives')">Creatives</button>
+    <button id="assetsTabUploads" onclick="stSetAssetsTab('uploads')">My Drive</button>
+    <button id="assetsTabElements" onclick="stSetAssetsTab('elements')">Elements <span id="elCountLbl"></span></button>
+    <button id="assetsTabVoices" onclick="stSetAssetsTab('voices')">Voices <span id="voicesCountLbl"></span></button>
+  </div>
+  <div id="assetsCreativesView">
+    <input type="search" class="assets-search" id="creativesSearch" maxlength="200" autocomplete="off"
+      placeholder="Search prompts or model names" aria-label="Search prompts or model names"
+      oninput="stAssetsSearch(this, stSearchCreatives, event)" oncompositionend="stAssetsSearch(this, stSearchCreatives)">
+    <div class="studio-gallery" id="assetsCreativesGallery"></div>
+    <div class="empty" id="assetsCreativesEmpty" style="display:none">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 12 3l8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+      <h3>Nothing yet</h3>
+      <p>Generate an image or video and it&#x27;ll show up here.</p>
+    </div>
+    <div class="empty" id="assetsCreativesNoMatch" style="display:none">
+      <h3>Nothing matches your search</h3>
+    </div>
+    <div class="pager" id="assetsCreativesPager" style="display:none">
+      <button class="btn btn-sm" id="assetsCreativesPrevBtn" onclick="stChangeCreativesPage(-1)">Prev</button>
+      <span id="assetsCreativesPageLbl">Page 1</span>
+      <button class="btn btn-sm" id="assetsCreativesNextBtn" onclick="stChangeCreativesPage(1)">Next</button>
+    </div>
+  </div>
+  <div id="assetsUploadsView" style="display:none">
+    <div class="drive-bar">
+      <input type="search" class="assets-search" id="driveSearch" maxlength="200" autocomplete="off"
+        placeholder="Search all files and folders" aria-label="Search all files and folders"
+        oninput="stAssetsSearch(this, stSearchDrive, event)" oncompositionend="stAssetsSearch(this, stSearchDrive)">
+      <button class="btn btn-sm" onclick="stDriveNewFolder()">New folder</button>
+      <button class="btn btn-sm btn-primary" id="driveUploadBtn" onclick="document.getElementById('driveFile').click()">Upload</button>
+      <input type="file" id="driveFile" multiple accept="image/*,video/*,audio/*" style="display:none" onchange="stDriveUpload(this)">
+    </div>
+    <div class="drive-path" id="driveCrumbs"></div>
+    <div id="assetsStorageLbl" style="font-size:12px;color:var(--text-3,#888);margin:0 0 8px"></div>
+    <div class="drive-msg" id="driveMsg" role="status"></div>
+    <div class="drive-folders" id="driveFolders"></div>
+    <div class="studio-gallery" id="assetsUploadsGallery"></div>
+    <div class="empty" id="assetsUploadsEmpty" style="display:none">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 12 3l8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+      <h3>No files yet</h3>
+      <p>Files you upload here also show in the desktop app (20 GB per account). Files you add while generating aren&#x27;t listed and are deleted after 24 hours.</p>
+    </div>
+    <div class="empty" id="driveFolderEmpty" style="display:none">
+      <h3>This folder is empty</h3>
+      <p>Files that haven&#x27;t been uploaded show only on the computer that has them.</p>
+    </div>
+    <div class="empty" id="driveNoMatch" style="display:none">
+      <h3>Nothing matches your search</h3>
+    </div>
+    <div class="pager" id="assetsUploadsPager" style="display:none">
+      <button class="btn btn-sm" id="assetsUploadsPrevBtn" onclick="stChangeUploadsPage(-1)">Prev</button>
+      <span id="assetsUploadsPageLbl">Page 1</span>
+      <button class="btn btn-sm" id="assetsUploadsNextBtn" onclick="stChangeUploadsPage(1)">Next</button>
+    </div>
+  </div>
+  <div id="assetsElementsSubView" style="display:none">
+    <div class="el-gallery" id="elGallery"></div>
+    <div class="pager" id="assetsElementsPager" style="display:none">
+      <button class="btn btn-sm" id="assetsElementsPrevBtn" onclick="stChangeElementsPage(-1)">Prev</button>
+      <span id="assetsElementsPageLbl">Page 1</span>
+      <button class="btn btn-sm" id="assetsElementsNextBtn" onclick="stChangeElementsPage(1)">Next</button>
+    </div>
+  </div>
+  <div class="el-picker-overlay" id="avmOverlay" style="align-items:center" onclick="if(event.target===this) avmClose()">
+    <div class="el-picker" style="max-width:440px">
+      <h3>Add voice</h3>
+      <label for="avmName" style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">Name</label>
+      <input type="text" id="avmName" maxlength="20" placeholder="Give this voice a name" style="width:100%;margin-bottom:12px"/>
+      <div class="studio-seg" style="margin-bottom:14px">
+        <button id="avmTabUpload" class="active" onclick="avmSetMode('upload')">Upload file</button>
+        <button id="avmTabRecord" onclick="avmSetMode('record')">Record</button>
+      </div>
+      <div id="avmPanelUpload">
+        <input type="file" id="avmFile" accept="audio/*,.wav,.wave,.mp3,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" style="display:none" onchange="avmPickFile(this)"/>
+        <button class="btn" onclick="document.getElementById('avmFile').click()" id="avmChooseBtn">Choose audio file…</button>
+      </div>
+      <div id="avmPanelRecord" style="display:none">
+        <button class="btn" id="avmRecBtn" onclick="avmToggleRecord()">● Start recording</button>
+      </div>
+      <div id="avmPreview" style="display:none;margin-top:14px">
+        <audio id="avmAudio" controls style="width:100%"></audio>
+        <div style="font-size:12px;color:var(--text-muted);margin:6px 0 0">Listen to it first, then save.</div>
+      </div>
+      <div id="avmErr" style="font-size:12px;color:var(--danger);margin-top:8px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button class="btn" onclick="avmClose()">Cancel</button>
+        <button class="btn btn-accent" id="avmSaveBtn" onclick="avmSave()" disabled>Save voice</button>
+      </div>
+    </div>
+  </div>
+  <div id="assetsVoicesSubView" style="display:none">
+    <div class="voice-gallery" id="voicesGallery"></div>
+    <div id="assetsVoiceErr" style="font-size:12px;color:var(--danger);margin-top:10px"></div>
+    <div class="empty" id="assetsVoicesEmpty" style="display:none">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 12 3l8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+      <h3>No voices yet</h3>
+      <p>Upload an audio sample here (free) — it can be attached to a character and sent to Seedance as a voice reference. Voices recorded in a tool&#x27;s voice picker (e.g. Pet Lip Sync) also show up here.</p>
+    </div>
+    <div class="pager" id="assetsVoicesPager" style="display:none">
+      <button class="btn btn-sm" id="assetsVoicesPrevBtn" onclick="stChangeVoicesPage(-1)">Prev</button>
+      <span id="assetsVoicesPageLbl">Page 1</span>
+      <button class="btn btn-sm" id="assetsVoicesNextBtn" onclick="stChangeVoicesPage(1)">Next</button>
+    </div>
+  </div>
+</div>
+<div id="stPetLipSyncView" style="display:none">
+  <div class="studio-seg" id="plsGenericToggle" style="margin-bottom:16px">
+    <button id="plsToggleHuman" onclick="plsToggleGeneric(true)">Human</button>
+    <button id="plsTogglePet" onclick="plsToggleGeneric(false)">Pet</button>
+  </div>
+  <div class="pls-layout">
+    <div class="pls-photo-col">
+      <div class="pls-photo-add" onclick="document.getElementById('plsPhotoFile').click()">
+        <span class="plus">+</span><span>Photo</span>
+      </div>
+      <input type="file" id="plsPhotoFile" accept="image/*" style="display:none" onchange="plsUploadPhoto(this)"/>
+      <div class="pls-photo-tabs">
+        <button id="plsPhotoTabAll" class="active" onclick="plsSetPhotoTab('all')">All</button>
+        <button id="plsPhotoTabMine" onclick="plsSetPhotoTab('mine')">Mine</button>
+      </div>
+      <div class="pls-photo-strip" id="plsPhotoStrip"></div>
+    </div>
+    <div class="pls-preview-col" id="plsPreviewCol">
+      <div class="pls-preview-empty" id="plsPreviewEmpty">Choose a photo to get started</div>
+      <img id="plsPreviewImg" style="display:none"/>
+      <div class="pls-sel-badge" id="plsSelBadge" style="display:none"></div>
+    </div>
+    <div class="pls-panel-col">
+      <h3 id="plsHeading">Want Pet to Sing or Say</h3>
+      <div class="studio-seg" style="margin-bottom:16px">
+        <button id="plsTabSong" class="active" onclick="plsSetTab('song')">Song</button>
+        <button id="plsTabText" onclick="plsSetTab('text')">Text</button>
+        <button id="plsTabAudio" onclick="plsSetTab('audio')">Audio</button>
+      </div>
+      <div id="plsSongPane">
+        <div class="pls-style-summary" id="plsStyleSummary" style="display:none;margin-bottom:10px"></div>
+        <div class="pls-style-grid" id="plsStyleGrid"></div>
+      </div>
+      <div id="plsTextPane" style="display:none">
+        <textarea class="pls-text" id="plsText" maxlength="500" placeholder="Type or paste text here"></textarea>
+        <button class="pls-voice-row" id="plsVoiceBtn" onclick="plsOpenVoiceModal()">
+          <span class="pls-voice-row-lbl">Voice</span>
+          <span class="pls-voice-row-val"><span id="plsVoiceLbl">Alloy</span><span class="pls-voice-row-chev">&rsaquo;</span></span>
+        </button>
+      </div>
+      <div id="plsAudioPane" style="display:none">
+        <div class="pls-audio-drop" onclick="document.getElementById('plsAudioFile').click()">
+          Upload Audio<span class="fn" id="plsAudioFileLbl">MP3, WAV, M4A</span>
+        </div>
+        <input type="file" id="plsAudioFile" accept="audio/*,.wav,.wave,.mp3,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" style="display:none" onchange="plsUploadAudio(this)"/>
+        <button class="btn pls-record-btn" id="plsRecordBtn" onclick="plsToggleRecord()">
+          <span class="pls-record-dot"></span><span id="plsRecordLbl">🎙 Record</span></button>
+      </div>
+      <div id="plsPromptWrap" style="display:none;margin-bottom:12px">
+        <textarea class="pls-text" id="plsPrompt" maxlength="1000" style="min-height:70px"
+          placeholder="Optional prompt: scene, camera movement, gestures (e.g. slow push-in, she smiles and gestures while speaking)"></textarea>
+      </div>
+      <select id="plsModel" onchange="plsModelChanged()" style="width:100%;margin-bottom:12px"></select>
+      <div class="studio-err" id="plsErr"></div>
+      <button class="btn btn-accent studio-gen pls-gen" id="plsGenBtn" onclick="plsGenerate()">Generate</button>
+      <div id="plsEstPrice" style="margin-top:8px;font-size:12.5px;color:var(--text-muted);min-height:16px"></div>
+    </div>
+  </div>
+  <div class="pls-picker-modal-overlay" id="plsSongModal" onclick="if(event.target===this) plsCloseSongModal()">
+    <div class="pls-picker-modal">
+      <div class="pls-picker-modal-hd">
+        <h3>Select a Song</h3>
+        <span class="x" onclick="plsCloseSongModal()">&times;</span>
+      </div>
+      <input type="text" class="pls-song-modal-search" id="plsSongSearch"
+             placeholder="Search for songs..." oninput="plsRenderSongModalGrid()"/>
+      <div class="pls-song-modal-grid" id="plsSongModalGrid"></div>
+      <button class="btn btn-accent pls-picker-modal-confirm" id="plsSongModalConfirm"
+              onclick="plsConfirmSongModal()">Confirm</button>
+    </div>
+  </div>
+  <div class="pls-picker-modal-overlay" id="plsVoiceModal" onclick="if(event.target===this) plsCloseVoiceModal()">
+    <div class="pls-picker-modal">
+      <div class="pls-picker-modal-hd">
+        <h3>Choose Your Voice</h3>
+        <span class="x" onclick="plsCloseVoiceModal()">&times;</span>
+      </div>
+      <div class="pls-voice-modal-tabs">
+        <button id="plsVoiceTabPublic" class="active" onclick="plsSetVoiceModalTab('public')">Public</button>
+        <button id="plsVoiceTabMine" onclick="plsSetVoiceModalTab('mine')">Mine</button>
+      </div>
+      <button class="pls-voice-record-row" id="plsVoiceRecordBtn" onclick="plsVoiceModalToggleRecord()" style="display:none">
+        <span class="pls-record-dot"></span><span id="plsVoiceRecordLbl">🎙 Record a new voice</span></button>
+      <div class="studio-err" id="plsVoiceModalErr"></div>
+      <div class="pls-voice-modal-grid" id="plsVoiceModalGrid"></div>
+      <div id="plsClonePrice" style="font-size:12px;color:var(--text-muted);margin:8px 2px 0;line-height:1.4"></div>
+      <button class="btn btn-accent pls-picker-modal-confirm" id="plsVoiceModalConfirm"
+              onclick="plsConfirmVoiceModal()">Confirm</button>
+    </div>
+  </div>
+  <div class="section-title" id="plsSectionTitle">Your pet videos</div>
+  <div class="studio-gallery" id="plsGallery"></div>
+  <div class="empty" id="plsEmpty" style="display:none">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 12 3l8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></div>
+    <h3>Nothing yet</h3>
+    <p id="plsEmptyHint">Pick a pet photo and hit Generate — it&#x27;ll show up here.</p>
+  </div>
+</div>
+<div id="stPhotoEnhanceView" style="display:none">
+  <div class="simple-tool">
+    <div class="simple-tool-drop" id="pheDrop" onclick="document.getElementById('pheFile').click()">
+      <div class="ph" id="pheEmpty">Upload a photo to enhance</div>
+      <img id="phePreview" style="display:none"/>
+    </div>
+    <input type="file" id="pheFile" accept="image/*" style="display:none" onchange="pheUpload(this)"/>
+    <div class="studio-err" id="pheErr"></div>
+    <button class="btn btn-accent studio-gen" id="pheGenBtn" onclick="pheGenerate()" disabled>Generate</button>
+  </div>
+  <div class="section-title">Enhanced photos</div>
+  <div class="studio-gallery" id="pheGallery"></div>
+</div>
+<div id="stVideoEnhanceView" style="display:none">
+  <div class="tl-grid" data-tab="history"><div class="tl-left"><div class="st-mhero tl-hero" data-model="vdeModel"><button type="button" class="st-change" onclick="tlOpenPick('vdeModel',event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button><div class="tl-ml"></div><div class="st-mname">Upscale Video</div><div class="st-msub">Increase resolution</div></div><div class="card studio-card tl-card">
+    <div class="studio-refs">
+      <div class="studio-addref st-vtile" id="vdeDrop" title="Upload a video to upscale" onclick="stVtileClick(this,'vdeFile')">
+        <span class="st-vtile-ph" id="vdeEmpty"><span class="tl-upico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg></span><b>Add video to upscale</b></span>
+        <video id="vdePreview" style="display:none" muted playsinline preload="metadata"></video>
+        <span class="st-vtile-play">&#9654;</span>
+        <span class="st-vtile-lbl" onclick="event.stopPropagation();document.getElementById('vdeFile').click()">Change</span>
+      </div>
+    </div>
+    <input type="file" id="vdeFile" accept="video/*" style="display:none" onchange="vdeUpload(this)"/>
+    <div class="studio-row">
+    <label class="st-tile wide"><span class="st-tl">Model</span><select id="vdeModel" onchange="vdeModelChanged()"></select></label>
+      <label class="st-tile"><span class="st-tl">Output</span><select id="vdeOpt" style="display:none" onchange="vdeRefreshPrices()"></select></label>
+      <label class="st-tile"><span class="st-tl">Preset</span><select id="vdePreset" style="display:none" title="Upscale preset (model tuned for faces, animation, detail…)"></select></label>
+      <span class="studio-est-price" id="vdeEstPrice"></span>
+      <button class="btn btn-accent studio-gen" id="vdeGenBtn" onclick="vdeGenerate()" title="Generate" aria-label="Generate" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <div class="studio-err" id="vdeErr"></div>
+  </div>
+</div><div class="tl-right"><div class="st-rtabs"><button type="button" data-t="history" onclick="tlSetRTab(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="tlSetRTab(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div><div class="tl-hist">  <div class="section-title">Upscaled videos</div>
+  <div class="studio-gallery" id="vdeGallery"></div>
+</div><div class="st-how tl-how"><h2>Work on a clip</h2><p class="st-how-sub">Add your clip, choose the settings, and get the result in your workspace.</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div><h3>Add your clip</h3><p>Upload the video you want to work on.</p></div><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span></div><h3>Choose settings</h3><p>Pick the model and options, and describe the change if the tool takes a prompt.</p></div><div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/faceless-3.jpg)"></div><h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div></div></div></div></div></div>
+<div id="stEditVideoView" style="display:none">
+  <div class="tl-grid" data-tab="history"><div class="tl-left"><div class="st-mhero tl-hero" data-model="evModel" data-big><button type="button" class="st-change" onclick="tlOpenPick('evModel',event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button><div class="tl-ml"></div><div class="st-mname">Edit Video</div><div class="st-msub">Change part of a clip</div></div><div class="card studio-card tl-card">
+    <div class="studio-refs">
+      <div class="studio-addref st-vtile" id="evDrop" title="Upload a video to edit" onclick="stVtileClick(this,'evFile')">
+        <span class="st-vtile-ph" id="evEmpty"><span class="tl-upico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg></span><b>Add video to edit</b><small id="evClipHint"></small></span>
+        <video id="evPreview" style="display:none" muted playsinline preload="metadata"></video>
+        <span class="st-vtile-play">&#9654;</span>
+        <span class="st-vtile-lbl" onclick="event.stopPropagation();document.getElementById('evFile').click()">Change</span>
+      </div>
+    </div>
+    <input type="file" id="evFile" accept="video/*" style="display:none" onchange="evUpload(this)"/>
+    <div class="st-promptbox" data-label="Prompt"><textarea class="studio-prompt" id="evPrompt" placeholder="Describe the change you want — e.g. &quot;make it snow&quot; or &quot;change the background to a beach&quot;"></textarea><div class="st-chips" id="evChips"></div></div>
+    <div class="studio-row">
+      <label class="st-tile wide"><span class="st-tl">Model</span><select id="evModel" onchange="evModelChanged()"></select></label>
+      <label class="st-tile wide"><span class="st-tl">Resolution</span><select id="evResolution" style="display:none" title="Resolution"></select></label>
+      <button type="button" id="evAudio" class="studio-audio" aria-pressed="true" style="display:none" title="Sound: generate audio with the video" onclick="stToggleAudio(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span class="on">On</span><span class="off">Off</span></button>
+      <button class="btn btn-accent studio-gen" id="evGenBtn" onclick="evGenerate()" title="Generate" aria-label="Generate" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <div class="studio-err" id="evErr"></div>
+  </div>
+</div><div class="tl-right"><div class="st-rtabs"><button type="button" data-t="history" onclick="tlSetRTab(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="tlSetRTab(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div><div class="tl-hist">  <div class="section-title">Edited videos</div>
+  <div class="studio-gallery" id="evGallery"></div>
+</div><div class="st-how tl-how"><h2>Work on a clip</h2><p class="st-how-sub">Add your clip, choose the settings, and get the result in your workspace.</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div><h3>Add your clip</h3><p>Upload the video you want to work on.</p></div><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span></div><h3>Choose settings</h3><p>Pick the model and options, and describe the change if the tool takes a prompt.</p></div><div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/faceless-3.jpg)"></div><h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div></div></div></div></div></div>
+<div id="stExtendVideoView" style="display:none">
+  <div class="tl-grid" data-tab="history"><div class="tl-left"><div class="st-mhero tl-hero" data-model="xvModel"><button type="button" class="st-change" onclick="tlOpenPick('xvModel',event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button><div class="tl-ml"></div><div class="st-mname">Extend Video</div><div class="st-msub">Keep the clip going</div></div><div class="card studio-card tl-card">
+    <div class="studio-refs">
+      <div class="studio-addref st-vtile" id="xvDrop" title="Upload a video to extend" onclick="stVtileClick(this,'xvFile')">
+        <span class="st-vtile-ph" id="xvEmpty"><span class="tl-upico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg></span><b>Add video to extend</b></span>
+        <video id="xvPreview" style="display:none" muted playsinline preload="metadata"></video>
+        <span class="st-vtile-play">&#9654;</span>
+        <span class="st-vtile-lbl" onclick="event.stopPropagation();document.getElementById('xvFile').click()">Change</span>
+      </div>
+    </div>
+    <input type="file" id="xvFile" accept="video/*" style="display:none" onchange="xvUpload(this)"/>
+    <div class="st-promptbox" data-label="Prompt"><textarea class="studio-prompt" id="xvPrompt" placeholder="Describe what happens next — e.g. &quot;the camera slowly pulls back to reveal the whole city&quot;"></textarea><div class="st-chips" id="xvChips"></div></div>
+    <div class="studio-row">
+    <label class="st-tile wide"><span class="st-tl">Model</span><select id="xvModel" onchange="xvModelChanged()"></select></label>
+      <label class="st-tile"><span class="st-tl">Length</span><select id="xvDuration" onchange="xvRefreshPrices()">
+        <option value="5">5s</option><option value="6">6s</option><option value="7">7s</option>
+        <option value="8">8s</option><option value="9">9s</option><option value="10" selected>10s</option>
+        <option value="11">11s</option><option value="12">12s</option><option value="13">13s</option>
+        <option value="14">14s</option><option value="15">15s</option>
+      </select></label>
+      <label class="st-tile"><span class="st-tl">Resolution</span><select id="xvResolution" onchange="xvRefreshPrices()">
+        <option value="720p">720p</option>
+        <option value="1080p">1080p</option>
+      </select></label>
+      <button type="button" id="xvAudio" class="studio-audio" aria-pressed="true" style="display:none" title="Sound: generate audio with the video" onclick="stToggleAudio(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span class="on">On</span><span class="off">Off</span></button>
+      <span class="studio-est-price" id="xvEstPrice"></span>
+      <button class="btn btn-accent studio-gen" id="xvGenBtn" onclick="xvGenerate()" title="Generate" aria-label="Generate" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    </div>
+    <div class="studio-err" id="xvErr"></div>
+  </div>
+</div><div class="tl-right"><div class="st-rtabs"><button type="button" data-t="history" onclick="tlSetRTab(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="tlSetRTab(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div><div class="tl-hist">  <div class="section-title">Extended videos</div>
+  <div class="studio-gallery" id="xvGallery"></div>
+</div><div class="st-how tl-how"><h2>Work on a clip</h2><p class="st-how-sub">Add your clip, choose the settings, and get the result in your workspace.</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div><h3>Add your clip</h3><p>Upload the video you want to work on.</p></div><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span></div><h3>Choose settings</h3><p>Pick the model and options, and describe the change if the tool takes a prompt.</p></div><div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/faceless-3.jpg)"></div><h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div></div></div></div></div></div>
+<div id="stVoiceStudioView" style="display:none">
+  <div class="studio-modes" id="vstSubtabRow">
+    <button id="vstTabVoicechange" class="active" onclick="vstSetSubtab('voicechange')">Voice Change</button>
+    <button id="vstTabTts" onclick="vstSetSubtab('tts')">Text to Speech</button>
+    <button id="vstTabTranslate" onclick="vstSetSubtab('translate')">Translate</button>
+    <button id="vstTabMusic" onclick="vstSetSubtab('music')">Music</button>
+  </div>
+  <div id="vstTtsPane" class="vst-two" data-tab="history">
+    <div class="vst-left">
+      <div class="st-vtabs" id="vstVTabs">
+        <button type="button" data-t="tts" class="on" onclick="vstSetSubtab('tts')">Text to Speech</button>
+        <button type="button" data-t="voicechange" onclick="vstSetSubtab('voicechange')">Voice Change</button>
+        <button type="button" data-t="translate" onclick="vstSetSubtab('translate')">Translate</button>
+        <button type="button" data-t="music" onclick="vstSetSubtab('music')">Music</button>
+      </div>
+      <div class="st-mhero" id="vstHero"><button type="button" class="st-change" onclick="vstOpenVoiceModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button>
+        <div class="st-mname" id="vstVoiceLbl">Alloy</div><div class="st-msub" id="vstVoiceSub"></div></div>
+      <div class="vst-tile vst-modeltile" onclick="vstOpenVoiceModal()"><span class="st-tl">Model</span><b id="vstModelLbl">tts-1</b></div>
+      <div class="vst-box">
+        <div class="vst-box-h"><span>Script</span><span id="vstCount">0 / 1000</span></div>
+        <textarea class="vst-script" id="vstText" maxlength="1000" placeholder="Type or paste the script for your voiceover" oninput="document.getElementById('vstCount').textContent=this.value.length+' / 1000'"></textarea>
+      </div>
+      <div class="studio-err" id="vstErr"></div>
+      <button class="btn btn-accent studio-gen vst-generate" id="vstGenBtn" onclick="vstGenerate()">Generate</button>
+    </div>
+    <div class="vst-right">
+      <div class="st-rtabs"><button type="button" data-t="history" onclick="vstRT(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="vstRT(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+      <div id="vstList" class="vst-list vst-hist"></div>
+      <div class="st-how vst-how">
+        <h2>Turn text into speech</h2>
+        <p class="st-how-sub">Natural speech from any script, ready for your projects.</p>
+        <div class="st-how-steps">
+          <div class="st-how-step"><div class="st-how-art vst-art-voices">
+              <i><b style="background:#c98b3d"></b><u>Griffin</u><s></s></i><i><b style="background:#e8836f"></b><u>Jolene</u><s></s></i><i><b style="background:#4f9aa8"></b><u>Toby</u><s></s></i><i><b style="background:#8e7de0"></b><u>Marian</u><s></s></i></div>
+            <h3>Pick a voice</h3><p>Choose a preset or one of your own voices.</p></div>
+          <div class="st-how-step"><div class="st-how-art vst-art-script"><span><em>Jolene</em>Every night, the old l<q></q></span><b></b></div>
+            <h3>Write the script</h3><p>Type exactly what the voice should read.</p></div>
+          <div class="st-how-step"><div class="st-how-art st-how-result vst-art-listen" style="--img:url(/assets/studios/faceless-3.jpg)"><div><p>Every night, the old lighthouse blinked twice…</p><s></s></div></div>
+            <h3>Generate and listen</h3><p>Each take lands in History, ready to play, download or reuse.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<div id="vstMusicPane" class="vst-two" data-tab="how" style="display:none">
+  <div class="vst-left">
+      <div class="st-mhero" id="msHero"><button type="button" class="st-change" onclick="tlOpenPick('msModel',event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button><div class="st-mname" id="msHeroName">—</div><div class="st-msub" id="msHeroSub"></div></div>
+      <div class="card studio-card ms-card">
+        <div class="ms-seg" id="msModeSeg">
+          <button id="msModeDescribe" class="active" onclick="msSetMode('describe')">Describe</button>
+          <button id="msModeLyrics" onclick="msSetMode('lyrics')">Your lyrics</button>
+        </div>
+        <div class="ms-label"><span id="msPromptLabel">Song description</span><span class="ms-count" id="msPromptCount">0 / 2000</span></div>
+        <textarea class="ms-text" id="msPrompt" maxlength="2000" oninput="msCount()"
+          placeholder="e.g. Dreamy lo-fi hip hop with warm Rhodes chords, vinyl crackle, and a slow head-nodding beat"></textarea>
+        <div class="ms-chips" id="msChips"></div>
+        <div id="msLyricsWrap" style="display:none;margin-top:18px">
+          <div class="ms-label"><span>Lyrics</span><span class="ms-count" id="msLyricsCount">0 / 3500</span></div>
+          <textarea class="ms-text" id="msLyrics" maxlength="3500" oninput="msCount()" style="min-height:170px"
+            placeholder="[Verse]&#10;Write your own words here&#10;&#10;[Chorus]&#10;Section tags like [Verse] and [Chorus] shape the song"></textarea>
+        </div>
+      </div>
+      <div class="card studio-card ms-card" id="msInstrCard">
+        <div class="ms-toggle" id="msInstrRow" onclick="msToggleInstr()">
+          <div><div class="t">Instrumental</div><div class="d">No vocals, music only</div></div>
+          <span class="ms-switch" id="msInstrSwitch"></span>
+        </div>
+      </div>
+      <div class="card studio-card ms-card">
+        <div class="ms-label"><span>Model</span></div>
+        <select class="ms-select" id="msModel" onchange="msModelChanged()"></select>
+        <div class="ms-model-meta"><span id="msModelBlurb"></span><b id="msModelPrice"></b></div>
+      </div>
+      <details class="card studio-card ms-card ms-adv" id="msAdv">
+        <summary>Advanced</summary>
+        <div class="ms-adv-body">
+          <div class="ms-field" id="msTitleField"><div class="ms-label"><span>Title</span></div>
+            <input type="text" id="msTitle" maxlength="80" placeholder="Auto-generated if left blank" oninput="msSyncDuration()"></div>
+          <div class="ms-field" id="msStyleField"><div class="ms-label"><span>Style tags</span></div>
+            <input type="text" id="msStyle" maxlength="1000" placeholder="e.g. synthwave, female vocal, cinematic"></div>
+          <div class="ms-field" id="msNegField"><div class="ms-label"><span>Avoid</span></div>
+            <input type="text" id="msNeg" maxlength="500" placeholder="e.g. heavy metal, screaming"></div>
+          <div class="ms-field" id="msGenderField"><div class="ms-label"><span>Vocalist</span></div>
+            <div class="ms-seg" style="margin-bottom:0">
+              <button id="msGenderAny" class="active" onclick="msSetGender('')">Any</button>
+              <button id="msGenderF" onclick="msSetGender('f')">Female</button>
+              <button id="msGenderM" onclick="msSetGender('m')">Male</button>
+            </div></div>
+          <div class="ms-field" id="msDurationField"><div class="ms-label"><span>Length</span></div>
+            <div class="ms-range"><input type="range" id="msDuration" oninput="msDurationChanged(true)"><output id="msDurationOut"></output></div>
+            <div class="ms-hint" id="msDurationHint" style="display:none">Add lyrics or a title to set a length.</div></div>
+        </div>
+      </details>
+      <div class="studio-err" id="msErr"></div>
+      <button class="btn btn-accent studio-gen ms-gen" id="msGenBtn" onclick="msGenerate()">Generate song</button>
+  </div>
+  <div class="vst-right">
+    <div class="st-rtabs"><button type="button" data-t="history" onclick="vstRT(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="vstRT(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+    <div class="ms-results vst-hist">
+      <div class="ms-results-hd"><h3>Your songs</h3>
+        <input class="ms-search" id="msSearch" type="search" placeholder="Search songs…" oninput="msSearchInput()"></div>
+      <div class="ms-list" id="msList"></div>
+      <div class="ms-pager" id="msPager"></div>
+    </div>
+    <div class="st-how vst-how"><h2>Make music</h2><p class="st-how-sub">Describe a track, and VideoRouter writes it, vocals and all.</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art vst-art-chips"><span>sunset road trip</span><span>surf pop</span><span>warm guitar</span></div><h3>Describe it</h3><p>Genre, mood, instruments and tempo. Add lyrics, or ask for an instrumental.</p></div><div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/shorts-3.jpg)"></div><h3>Pick a model</h3><p>Choose the music model; its length and price show before you generate.</p></div><div class="st-how-step"><div class="st-how-art vst-art-wave"><i></i></div><h3>Get the track</h3><p>Press Generate. The track lands in History, ready to play or download.</p></div></div></div>
+  </div>
+</div>
+  <div id="vstVcPane" class="vc-app vst-two" data-tab="how" style="display:none">
+ <div class="vst-left">
+  <div class="vc-modes">
+    <button type="button" id="vcModeFile" class="active" onclick="vcSetMode('file')">Convert a recording</button>
+    <button type="button" id="vcModeLive" onclick="vcSetMode('live')">Live microphone</button>
+  </div>
+  <div class="vc-err" id="vcErr" role="alert"></div>
+  <div id="vcLiveBox" style="display:none">
+    <div class="vc-bar">
+      <div class="vc-pill vc-main" id="vcMainPill">
+        <button type="button" class="vc-go" id="vcGoBtn" onclick="vcToggleLive()" aria-label="Start voice changer">&#9654;</button>
+        <span><span class="vc-k" id="vcGoKicker">Start voice changer</span><span class="vc-v" id="vcGoVoice">&hellip;</span></span>
+      </div>
+      <label class="vc-pill"><span class="vc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 17a9 9 0 1 1 16 0"/><path d="m12 14 4-4"/></svg></span>
+        <span><span class="vc-k">Response mode</span>
+        <select id="vcResponse" onchange="vcSettingChanged()">
+          <option value="1500">Faster</option>
+          <option value="3000" selected>Balanced</option>
+          <option value="6000">Longer phrases</option>
+        </select></span></label>
+      <label class="vc-pill"><span class="vc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></svg></span>
+        <span><span class="vc-k">Hear yourself</span><span class="vc-v" id="vcHearLbl">On</span></span>
+        <input type="checkbox" class="vc-switch" id="vcHear" checked onchange="vcHearChanged()"></label>
+      <label class="vc-pill" style="padding-left:18px"><span><span class="vc-k">Model</span>
+        <select id="vcModelLive" class="vc-model" onchange="vcModelChanged(this)"></select></span></label>
+    </div>
+    <button type="button" class="btn btn-accent vst-gen" id="vcStartBtn" onclick="vcToggleLive()">Start voice changer</button>
+    <div class="vc-meter"><i id="vcMeter"></i></div>
+    <div class="vc-status" id="vcStatus" aria-live="polite"></div>
+    <div class="vc-note">The converted voice plays a few seconds behind you: each phrase is converted after you pause or after a few seconds. Use headphones to avoid feedback. This page does not create a virtual microphone for other apps. <span id="vcLivePrice"></span></div>
+  </div>
+  <div id="vcFileBox">
+    <div class="vst-tile" id="vcClipTile" onclick="document.getElementById('vcFile').click()"><span class="vst-req">Required</span><span class="tl-upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span><b id="vcClipName">Add your clip</b><small>Upload or record 1 second to 5 minutes of speech</small></div>
+    <input type="file" id="vcFile" accept="audio/*,.m4a,.webm" onchange="vcFileChosen()" style="display:none">
+    <button type="button" class="vc-btn vc-recpill" id="vcRecBtn" onclick="vcToggleRecord('convert')">Record</button>
+    <audio id="vcSource" controls style="display:none"></audio>
+    <div class="vst-tile" id="vcPickTile" onclick="vstRTabOf('vstVcPane','voices')"><span class="vst-req">Required</span><span class="tl-upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" width="18" height="18"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg></span><b id="vcPickName">Pick a voice</b><small>Choose from the voice library</small></div>
+    <label class="st-tile"><span class="st-tl">Model</span><select id="vcModelFile" class="vc-model" onchange="vcModelChanged(this)" aria-label="Model"></select></label>
+    <button type="button" class="btn btn-accent vst-gen" id="vcConvertBtn" onclick="vcConvert()">Change voice</button>
+    <div class="vc-note">Upload or record up to 5 minutes (25 MB). Same words and delivery, in the selected voice. <span id="vcFilePrice"></span></div>
+  </div>
+ </div>
+ <div class="vst-right">
+  <div class="st-rtabs"><button type="button" data-t="history" onclick="vstRT(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="vstRT(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button><button type="button" data-t="voices" onclick="vstRT(this,'voices')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg>Voices</button></div>
+  <div class="vc-results vst-hist" id="vcResults"></div>
+  <div class="st-how vst-how"><h2>Say it in another voice</h2><p class="st-how-sub">Keep the words and the delivery, change the voice saying them</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art vst-art-wave"><i></i></div><h3>Add your clip</h3><p>Upload or record 1 second to 5 minutes of speech</p></div><div class="st-how-step"><div class="st-how-art vst-art-voices"><i><b style="background:#4f6fb0"></b><u>Kyle</u><s></s></i><i class="on"><b style="background:#c98b3d"></b><u>Griffin</u><s></s></i><i><b style="background:#8e7de0"></b><u>Marian</u><s></s></i><i><b style="background:#c9826f"></b><u>Jolene</u><s></s></i></div><h3>Pick a voice</h3><p>Choose a voice from the library, preview it, and set the model.</p></div><div class="st-how-step"><div class="st-how-art st-how-result vst-art-listen" style="--img:url(/assets/studios/faceless-3.jpg)"><div><p>Welcome back, explorers. Tonight, we open the secret door.</p><s></s></div></div><h3>Generate and listen</h3><p>The new take lands in History, ready to play or download.</p></div></div></div>
+  <div class="vc-library vst-voices">
+    <div class="vc-top">
+      <div class="vc-tabs" id="vcTabs">
+        <button type="button" data-f="all" class="active">All voices</button>
+        <button type="button" data-f="mine">My voices</button>
+        <button type="button" data-f="community">Community</button>
+        <button type="button" data-f="fav"><span class="star">&#9733;</span> Favourites</button>
+      </div>
+      <div class="vc-tools">
+        <select id="vcGender" onchange="vcRenderGrid()" aria-label="Gender">
+          <option value="">Any gender</option><option value="female">Female</option>
+          <option value="male">Male</option><option value="neutral">Neutral</option>
+        </select>
+        <input type="search" class="vc-search" id="vcSearch" placeholder="Search voices" oninput="vcRenderGrid()">
+      </div>
+    </div>
+    <div class="vc-grid" id="vcGrid"></div>
+  </div>
+ </div>
+  <div class="vc-overlay" id="vcCreateModal" onclick="if(event.target===this) vcCloseCreate()">
+    <div class="vc-modal vc-library" role="dialog" aria-modal="true">
+      <h3>Create Voice<button type="button" class="vc-x" onclick="vcCloseCreate()">&times;</button></h3>
+      <div class="vc-field"><span>Name</span><input type="text" id="vcCName" maxlength="30"></div>
+      <div class="vc-field"><span>Avatar</span><div class="vc-picker" id="vcCAvatars"></div></div>
+      <div class="vc-field"><span>Gender</span>
+        <select id="vcCGender"><option value="female">Female</option><option value="male">Male</option><option value="neutral">Neutral</option></select></div>
+      <div class="vc-field"><span>Voice sample: 10 seconds to 2 minutes of one person speaking clearly, no music</span>
+        <div class="vc-file" style="margin-top:0"><input type="file" id="vcCFile" accept="audio/*,.m4a,.webm" onchange="vcSampleChosen()">
+        <button type="button" class="vc-btn" id="vcCRecBtn" onclick="vcToggleRecord('sample')">Record</button></div>
+        <audio id="vcCPreview" controls style="display:none"></audio></div>
+      <label class="vc-checkline"><input type="checkbox" id="vcCConsent"><span>This is my own voice, or I have the speaker&#x27;s permission to copy and use it. It is not a public figure&#x27;s voice.</span></label>
+      <label class="vc-checkline"><input type="checkbox" id="vcCShare"><span id="vcCShareLbl">Share with the community. Others will be able to hear my sample and use this voice, after our review.</span></label>
+      <div class="vc-err" id="vcCErr" role="alert"></div>
+      <div class="vc-actions"><button type="button" class="vc-btn primary" id="vcCSubmit" onclick="vcCreate()">Create Voice</button></div>
+    </div>
+  </div>
+  <div class="vc-overlay" id="vcManageModal" onclick="if(event.target===this) vcCloseManage()">
+    <div class="vc-modal vc-library" role="dialog" aria-modal="true">
+      <h3><span id="vcMTitle"></span><button type="button" class="vc-x" onclick="vcCloseManage()">&times;</button></h3>
+      <div class="vc-hero"><img id="vcMAvatar" alt=""><span><span id="vcMStatus" class="vc-tag"></span><span class="vc-id">API voice id: <code id="vcMId"></code></span></span></div>
+      <label class="vc-checkline" id="vcMConsentLine"><input type="checkbox" id="vcMConsent"><span>I may share this voice: others will be able to hear my sample and use it.</span></label>
+      <div class="vc-err" id="vcMErr" role="alert"></div>
+      <div class="vc-actions">
+        <button type="button" class="vc-btn danger" id="vcMDelete" onclick="vcDeleteVoice()">Delete voice</button>
+        <button type="button" class="vc-btn primary" id="vcMShare" onclick="vcShareVoice()"></button>
+      </div>
+    </div>
+  </div>
+</div>
+  <div id="vstTrPane" class="vst-two" data-tab="how" style="display:none">
+    <div class="vst-left">
+      <div class="vst-soon">Coming soon — dubbing into another language is not available yet.</div>
+      <div class="vst-tile vst-off"><span class="vst-req">Required</span><span class="tl-upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></span><b>Add your clip</b><small>Upload a video or audio clip up to 5 minutes</small></div>
+      <div class="vst-tile vst-off"><span class="st-tl">Translate to</span><b>—</b></div>
+      <div class="vst-tile vst-off"><span class="st-tl">Spoken language</span><b>Detect automatically</b></div>
+      <button class="btn btn-accent vst-generate" disabled>Generate</button>
+    </div>
+    <div class="vst-right">
+      <div class="st-rtabs"><button type="button" data-t="history" onclick="vstRT(this,'history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="vstRT(this,'how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+      <div class="vst-hist vst-list"><div class="vst-wait">Coming soon — dubbing into another language is not available yet.</div></div>
+      <div class="st-how vst-how"><h2>Say it in another language</h2><p class="st-how-sub">Dub a clip into another language, in the same voices</p><div class="st-how-steps"><div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div><h3>Add your clip</h3><p>Upload a video or audio clip up to 5 minutes</p></div><div class="st-how-step"><div class="st-how-art vst-art-langs"><span>한국어</span><span>日本語</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Italiano</span></div><h3>Pick the languages</h3><p>Choose the language to translate to; the spoken language is detected unless you pick it</p></div><div class="st-how-step"><div class="st-how-art st-how-result vst-art-listen" style="--img:url(/assets/studios/faceless-2.jpg)"><div><p>La pasta fresca tarda diez minutos. La paciencia…</p><s></s></div></div><h3>Generate and play</h3><p>The dubbed clip lands in History, ready to play or download</p></div></div></div>
+    </div>
+  </div>
+  <div class="pls-picker-modal-overlay" id="vstVoiceModal" onclick="if(event.target===this) vstCloseVoiceModal()">
+    <div class="pls-picker-modal">
+      <div class="pls-picker-modal-hd">
+        <h3>Choose Your Voice</h3>
+        <span class="x" onclick="vstCloseVoiceModal()">&times;</span>
+      </div>
+      <div class="pls-voice-modal-tabs">
+        <button id="vstVoiceTabPublic" class="active" onclick="vstSetVoiceModalTab('public')">Public</button>
+        <button id="vstVoiceTabMine" onclick="vstSetVoiceModalTab('mine')">Mine</button>
+      </div>
+      <button class="pls-voice-record-row" id="vstVoiceRecordBtn" onclick="vstVoiceModalToggleRecord()" style="display:none">
+        <span class="pls-record-dot"></span><span id="vstVoiceRecordLbl">🎙 Record a new voice</span></button>
+      <div class="studio-err" id="vstVoiceModalErr"></div>
+      <div class="pls-voice-modal-grid" id="vstVoiceModalGrid"></div>
+      <div id="vstClonePrice" style="font-size:12px;color:var(--text-muted);margin:8px 2px 0;line-height:1.4"></div>
+      <button class="btn btn-accent pls-picker-modal-confirm" id="vstVoiceModalConfirm"
+              onclick="vstConfirmVoiceModal()">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="stActView" style="display:none">
+ <div class="act-grid" data-tab="history" id="actGrid">
+  <div class="act-floating">
+    <div class="st-mhero"><button type="button" class="st-change" onclick="tlOpenPick('actModel',event)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>Change</button><div class="st-mname" style="margin-top:40px">Motion Control</div><div class="st-msub">Drive motion from reference videos</div></div>
+    <div class="act-tabs">
+      <button id="actTabImage" class="active" onclick="actSetOrientation('image')">Swap Avatar</button>
+      <button id="actTabVideo" onclick="actSetOrientation('video')">Act Mimic</button>
+    </div>
+    <div class="act-drops">
+      <div class="act-drop">
+        <div class="act-drop-tile" id="actVideoDrop" onclick="stVtileClick(this,'actVideoFile')">
+          <span class="act-replace" title="Change" onclick="event.stopPropagation();document.getElementById('actVideoFile').click()">&#8635;</span>
+          <svg id="actVideoIcon" width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5" width="14" height="14"
+            rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M16.5 10.5l5-2.8v8.6l-5-2.8z" stroke="currentColor"
+            stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <video id="actVideoPreview" style="display:none" muted preload="metadata"></video>
+          <div class="lbl" id="actVideoLabel">Source Video</div>
+        </div>
+      </div>
+      <div class="act-plus">+</div>
+      <div class="act-drop">
+        <div class="act-drop-tile" id="actImageDrop" onclick="document.getElementById('actImageFile').click()">
+          <svg id="actImageIcon" width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="3.5" width="19" height="17"
+            rx="3" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="9.5" r="1.7" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M3 16.5l5.5-5 4 3.5 3-2.5 5.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <img id="actImagePreview" style="display:none"/>
+          <div class="lbl">Character Image</div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="actVideoFile" accept="video/*" style="display:none" onchange="actUpload(this,'video')"/>
+    <input type="file" id="actImageFile" accept="image/*" style="display:none" onchange="actUpload(this,'image')"/>
+    <label class="st-tile"><span class="st-tl">Model</span><select id="actModel" onchange="actRefreshPrices()"></select></label>
+    <div class="studio-err" id="actErr"></div>
+    <button class="btn btn-accent studio-gen" id="actGenBtn" onclick="actGenerate()" disabled>Create</button>
+    <div class="act-est" id="actEstPrice"></div>
+  </div>
+  <div class="act-right">
+    <div class="st-rtabs"><button type="button" data-t="history" onclick="actSetRTab('history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="actSetRTab('how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+    <div class="act-hist">
+      <div class="act-examples" id="actExamples"></div>
+      <div class="section-title">Your Act videos</div>
+      <div class="studio-gallery" id="actGallery"></div>
+    </div>
+    <div class="st-how act-how">
+      <h2>Copy motion onto your character</h2>
+      <p class="st-how-sub">Add a motion clip and a character photo — your character moves the way the clip moves.</p>
+      <div class="st-how-steps">
+        <div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div>
+          <h3>Add the motion</h3><p>A 3–30s clip of one person, with the whole body or the upper body in view.</p></div>
+        <div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></div>
+          <h3>Add your character</h3><p>A photo with the face and body in view. The photo&#x27;s scene becomes the video&#x27;s scene.</p></div>
+        <div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/shorts-2.jpg)"></div>
+          <h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div>
+      </div>
+    </div>
+  </div>
+ </div>
+</div>
+<div id="stRemixView" style="display:none">
+ <div class="rm-grid" id="rmGrid" data-tab="history">
+  <div class="rm-card">
+    <div class="rm-hero">
+      <div class="rm-hero-top"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2a2.5 2.5 0 0 0-2.4 3.2H5a2 2 0 0 0-2 2v3.1a2.5 2.5 0 1 1 0 4.8V18a2 2 0 0 0 2 2h3.1a2.5 2.5 0 1 1 4.8 0H17a2 2 0 0 0 2-2v-2.6a2.5 2.5 0 1 0 0-4.8V7.2a2 2 0 0 0-2-2h-2.6A2.5 2.5 0 0 0 10 2Z"/><circle cx="9" cy="12" r="1" fill="#fff"/><circle cx="14.2" cy="12" r="1" fill="#fff"/></svg><h2>Remix</h2></div>
+      <p id="rmHint"></p>
+    </div>
+    <div class="rm-seg">
+      <button id="rmTabTransfer" class="active" onclick="rmSetMode('transfer')">Motion transfer</button>
+      <button id="rmTabSwap" onclick="rmSetMode('swap')">Objects swap</button>
+    </div>
+    <div class="rm-drop rm-video" id="rmVideoDrop" onclick="stVtileClick(this,'rmVideoFile')">
+      <video id="rmVideoPreview" style="display:none" muted playsinline preload="metadata"></video>
+      <div class="rm-ph">
+        <div class="rm-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="M15.5 10.5l6-3.2v9.4l-6-3.2z"/></svg></div>
+        <div><b>Add video to edit</b><small>Video duration: 4 to 30 seconds</small></div>
+      </div>
+      <span class="rm-change" onclick="event.stopPropagation();document.getElementById('rmVideoFile').click()">Change</span>
+    </div>
+    <input type="file" id="rmVideoFile" accept="video/*" style="display:none" onchange="rmUploadVideo(this)"/>
+    <div class="rm-drop rm-refs empty" id="rmRefs" onclick="rmRefsClick(event)">
+      <div class="rm-ph">
+        <div class="rm-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div><b>Add reference image</b><small id="rmMaxHint">(1&ndash;8)</small></div>
+      </div>
+      <div class="rm-imgs" id="rmImgs"></div>
+    </div>
+    <input type="file" id="rmImgFile" accept="image/*" multiple style="display:none" onchange="rmUploadImages(this)"/>
+    <div class="rm-note" id="rmNote"></div>
+    <div class="rm-promptrow" id="rmPromptRow">
+      <div class="rm-ptop" onclick="rmTogglePrompt()"><span>Prompt</span><span class="rm-switch"></span></div>
+      <textarea class="studio-prompt rm-prompt" id="rmPrompt" placeholder="Optional: describe who or what to swap"></textarea>
+    </div>
+    <div class="rm-picks">
+      <div class="rm-pick rm-pick-model">
+        <div><small>Model</small>
+          <div class="rm-val"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2a2.5 2.5 0 0 0-2.4 3.2H5a2 2 0 0 0-2 2v3.1a2.5 2.5 0 1 1 0 4.8V18a2 2 0 0 0 2 2h3.1a2.5 2.5 0 1 1 4.8 0H17a2 2 0 0 0 2-2v-2.6a2.5 2.5 0 1 0 0-4.8V7.2a2 2 0 0 0-2-2h-2.6A2.5 2.5 0 0 0 10 2Z"/><circle cx="9" cy="12" r="1" fill="#fff"/><circle cx="14.2" cy="12" r="1" fill="#fff"/></svg><span id="rmModelVal"></span></div></div>
+        <svg class="rm-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        <select id="rmModel" onchange="rmRefresh()"></select>
+      </div>
+      <div class="rm-pick rm-pick-res">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color:var(--text)"><rect x="3" y="3" width="8" height="8" rx="2"/>
+          <rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+        <span id="rmResVal">720p</span>
+        <select id="rmRes" onchange="rmRefresh()">
+          <option value="480p">480p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option>
+        </select>
+      </div>
+    </div>
+    <div class="rm-sound">
+      <button type="button" id="rmAudio" class="studio-audio" aria-pressed="true" style="display:none" title="Sound: generate audio with the video" onclick="stToggleAudio(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span class="on">On</span><span class="off">Off</span></button>
+    </div>
+    <div class="studio-err" id="rmErr"></div>
+    <div class="rm-est" id="rmEst"></div>
+    <button class="btn btn-accent studio-gen rm-gen" id="rmGenBtn" onclick="rmGenerate()" disabled>Generate</button>
+  </div>
+  <div class="rm-right">
+    <div class="st-rtabs"><button type="button" data-t="history" onclick="rmSetRTab('history')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>History</button><button type="button" data-t="how" onclick="rmSetRTab('how')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>How it works</button></div>
+    <div class="rm-hist">
+      <div class="section-title">Your Remix videos</div>
+      <div class="studio-gallery" id="rmGallery"></div>
+    </div>
+    <div class="st-how rm-how">
+      <h2>Remix a video</h2>
+      <p class="st-how-sub">Add a clip and photos of the people or things to swap in — the video is remade with them.</p>
+      <div class="st-how-steps">
+        <div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/></svg></span></div>
+          <h3>Add the video</h3><p>A 4–15s clip with the motion or scene you want to keep.</p></div>
+        <div class="st-how-step"><div class="st-how-art st-how-frame"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></div>
+          <h3>Add your photos</h3><p>1–8 photos of the person or thing to put into the clip.</p></div>
+        <div class="st-how-step"><div class="st-how-art st-how-result" style="--img:url(/assets/studios/faceless-2.jpg)"></div>
+          <h3>Get video</h3><p>Press Generate. Finished clips land in History.</p></div>
+      </div>
+    </div>
+  </div>
+ </div>
+</div>
+<div id="stFaceSwapView" style="display:none">
+  <div class="fsw-layout">
+    <div class="fsw-video-list" id="fswVideoList">
+      <div class="fsw-video-list-upload" onclick="document.getElementById('fswVideoFile').click()">
+        <span>+</span><span>Videos</span>
+      </div>
+    </div>
+    <input type="file" id="fswVideoFile" accept="video/*" style="display:none" onchange="fswUploadVideo(this)"/>
+    <div class="fsw-video-drop" id="fswVideoDrop" onclick="document.getElementById('fswVideoFile').click()">
+      <div class="ph" id="fswVideoEmpty">Upload the target video</div>
+      <video id="fswVideoPreview" style="display:none" controls muted></video>
+    </div>
+    <div class="fsw-panel">
+      <h3>Swap face</h3>
+      <div class="fsw-face-row">
+        <div class="fsw-face-pick" id="fswFacePick" onclick="document.getElementById('fswFaceFile').click()">
+          <span id="fswFaceEmpty">+<br/>Add face</span>
+          <img id="fswFacePreview" style="display:none"/>
+          <span class="fsw-face-badge" id="fswFaceBadge" title="Change face">+</span>
+        </div>
+        <input type="file" id="fswFaceFile" accept="image/*" style="display:none" onchange="fswUploadFace(this)"/>
+      </div>
+      <div class="fsw-face-examples-lbl">Or pick a sample face</div>
+      <div class="fsw-face-examples" id="fswFaceExamples"></div>
+      <label class="fsw-consent">
+        <input type="checkbox" id="fswConsent" onchange="fswUpdateGenBtn()"/>
+        I have the right to use this face (it&#x27;s mine, or I have the person&#x27;s permission).
+      </label>
+      <div class="studio-err" id="fswErr"></div>
+      <button class="btn btn-accent studio-gen" id="fswGenBtn" onclick="fswGenerate()" disabled>Generate</button>
+    </div>
+  </div>
+  <div class="section-title">Face swaps</div>
+  <div class="studio-gallery" id="fswGallery"></div>
+</div>
+<div class="studio-lightbox-overlay" id="stLightbox" onclick="if(event.target===this) closeLightbox()">
+  <button class="icon-btn studio-lightbox-dl" id="stLightboxDl" onclick="stDownloadCurrent()" title="Download" aria-label="Download">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5M4 20h16"/></svg>
+  </button>
+  <button class="icon-btn studio-lightbox-close" onclick="closeLightbox()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <div class="studio-lightbox-body" id="stLightboxBody"></div>
+</div>
+<div class="el-modal-overlay" id="elModal" onclick="if(event.target===this) elCloseModal()">
+  <div class="el-modal">
+    <h3 id="elModalTitle">Create Element</h3>
+    <div class="el-drop">
+      <div class="primary" id="elPrimaryDrop" onclick="elPickPrimary()">
+        <div class="ph" id="elPrimaryPh">Add front-facing image or 3-8s character video</div>
+      </div>
+      <div id="elAngles" style="display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start"></div>
+    </div>
+    <input type="file" id="elPrimaryFile" accept="image/*,video/*" style="display:none" onchange="elUploadPrimary(this)"/>
+    <input type="file" id="elAngleFile" accept="image/*" style="display:none" onchange="elUploadAngle(this)"/>
+    <div class="el-hint">A front-facing image plus up to 3 additional angles, or a single 3-8s character video. —
+      <a href="javascript:void(0)" onclick="stOpenHistoryPicker('angle')">Select from History</a></div>
+    <label style="font-size:12.5px;color:var(--text-muted)">Voice</label>
+    <div class="el-voice-row" id="elVoiceRow"></div>
+    <input type="file" id="elVoiceFile" accept="audio/*,.wav,.wave,.mp3,.m4a,.aac,.ogg,.opus,.flac,.aif,.aiff,.caf" style="display:none" onchange="elUploadVoice(this)"/>
+    <div class="el-fields-row">
+      <div class="el-field">
+        <label>Element name (Required) <span class="cnt" id="elNameCnt">0 / 20</span></label>
+        <input type="text" id="elName" maxlength="20" placeholder="Enter Name" oninput="elUpdateNameCnt()"/>
+      </div>
+      <div class="el-field">
+        <label>Tag</label>
+        <select id="elTag"></select>
+      </div>
+    </div>
+    <div class="el-field">
+      <label>Description (Optional) <span class="cnt" id="elDescCnt">0 / 100</span></label>
+      <div style="position:relative">
+        <textarea id="elDesc" maxlength="100" rows="3"
+          placeholder="Describe the element&#x27;s key features." oninput="elUpdateDescCnt()"></textarea>
+        <button type="button" class="btn btn-sm el-auto-btn" id="elAutoBtn" onclick="elAutoDescribe()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Auto
+        </button>
+      </div>
+    </div>
+    <div class="studio-err" id="elErr"></div>
+    <div class="el-modal-actions">
+      <button class="btn btn-sm el del" id="elDeleteBtn" onclick="elDelete()" style="display:none">Delete</button>
+      <button class="btn btn-sm" onclick="elCloseModal()">Cancel</button>
+      <button class="btn btn-accent btn-sm" id="elSaveBtn" onclick="elSave()">Save</button>
+    </div>
+  </div>
+</div>
+<div class="el-picker-overlay" id="elPickerModal" onclick="if(event.target===this) elClosePicker()">
+  <div class="el-picker">
+    <h3>Add from Element Library</h3>
+    <div class="el-gallery" id="elPickerGallery"></div>
+    <div class="el-picker-empty" id="elPickerEmpty" style="display:none">No elements yet — create one from the Elements tab.</div>
+  </div>
+</div>
+<div class="el-picker-overlay" id="stHistoryPicker" onclick="if(event.target===this) stCloseHistoryPicker()">
+  <div class="el-picker">
+    <h3 id="stHistoryPickerTitle">Select from History</h3>
+    <div class="el-gallery" id="stHistoryPickerGallery"></div>
+  </div>
+</div>
+<div class="modal-overlay center" id="stConfirmModal" onclick="if(event.target===this) stCloseConfirm()">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3 id="stConfirmTitle">Are you sure?</h3></div>
+    <div class="modal-body" style="flex-direction:column">
+      <p id="stConfirmMsg" style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn btn-sm" onclick="stCloseConfirm()">Cancel</button>
+        <button class="btn btn-sm btn-danger" id="stConfirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay center" id="stNameModal" onclick="if(event.target===this) stCloseName()">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="stNameTitle">
+    <div class="modal-head"><h3 id="stNameTitle"></h3></div>
+    <form class="modal-body" style="flex-direction:column" onsubmit="stSubmitName(event)" onkeydown="stNameKey(event)">
+      <label for="stNameInput" style="font-size:12.5px;color:var(--text-muted);margin:0 0 6px">Folder name</label>
+      <input type="text" id="stNameInput" maxlength="100" autocomplete="off" spellcheck="false" oninput="stNameChanged()">
+      <p id="stNameError" role="alert" style="font-size:12.5px;color:var(--danger);margin:8px 0 0;display:none"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+        <button type="button" class="btn btn-sm" onclick="stCloseName()">Cancel</button>
+        <button type="submit" class="btn btn-sm btn-primary" id="stNameOkBtn"></button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="modal-overlay center" id="stDropModal" onclick="if(event.target===this) stCloseDropChoice()">
+  <div class="modal modal-sm">
+    <div class="modal-head"><h3>How do you want to use this?</h3></div>
+    <div class="modal-body" style="flex-direction:column">
+      <p id="stDropFiles" style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;word-break:break-all"></p>
+      <div id="stDropOpts" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-sm" onclick="stCloseDropChoice()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</main>
+<div class="vsm-ov" id="studiosOv" onclick="llmrToggleStudios(event)"></div><div class="vsm-panel" id="studiosPanel" style="display:none"><div class="vsm-head"><svg viewBox="0 0 24 24"><path d="M12 1.5c.7 5.4 2.8 8.3 10.5 10.5-7.7 2.2-9.8 5.1-10.5 10.5-.7-5.4-2.8-8.3-10.5-10.5C9.2 9.8 11.3 6.9 12 1.5z"/></svg><h3>Studios</h3></div><div class="vsm-grid" id="spGrid"><a href="/ads-studio" class="vsm-card" id="nav-ads-studio"><span class="vsm-tile" style="--h:282"><span class="vsm-c" style="--img:url(/assets/studios/ads-1.jpg);left:9%;top:9%;width:25%;height:62%;transform:rotate(-7deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-2.jpg);left:37.5%;top:6%;width:25%;height:62%"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-3.jpg);left:66%;top:9%;width:25%;height:62%;transform:rotate(7deg)"></span><span class="vsm-pill" style="bottom:8%">✳ Launch ad campaign<i>→</i></span></span><span class="vsm-name">Ads Studio</span></a><a href="/marketing-studio" class="vsm-card" id="nav-marketing-studio"><span class="vsm-tile" style="--h:252"><span class="vsm-pill" style="top:9%">✦ Turn a product into content<i>→</i></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-1.jpg);left:7%;top:38%;width:26%;height:66%;transform:rotate(-4deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-2.jpg);left:37%;top:34%;width:26%;height:70%"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-3.jpg);left:67%;top:38%;width:26%;height:66%;transform:rotate(4deg)"></span></span><span class="vsm-name">Marketing Studio</span></a><a href="/shorts-studio" class="vsm-card" id="nav-shorts-studio"><span class="vsm-tile" style="--h:196"><span class="vsm-word" style="--h:262;left:0;right:0;text-align:center;top:8%;font-size:min(24px,11.6cqw);letter-spacing:.01em">Shorts</span><span class="vsm-c" style="--img:url(/assets/studios/shorts-1.jpg);left:12%;top:46%;width:22%;height:70%;transform:rotate(-5deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-2.jpg);left:39%;top:42%;width:22%;height:74%"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-3.jpg);left:66%;top:46%;width:22%;height:70%;transform:rotate(5deg)"></span></span><span class="vsm-name">Shorts Studio</span></a><a href="/faceless-studio" class="vsm-card" id="nav-faceless-studio"><span class="vsm-tile" style="--h:214"><span class="vsm-c" style="--img:url(/assets/studios/faceless-1.jpg);left:8%;top:14%;width:25%;height:78%"><span class="vsm-cap">wondering</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-2.jpg);left:37.5%;top:9%;width:25%;height:86%"><span class="vsm-cap">Honestly,</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-3.jpg);left:67%;top:14%;width:25%;height:78%"><span class="vsm-cap">and then…</span></span></span><span class="vsm-name">Faceless Studio</span></a></div></div><div class="km-panel" id="km-image" data-kind="image" style="--n:3"><div class="km-cards"><a class="km-card" href="/studio?kind=image&amp;tab=text_to_image" onclick="llmrKmGo(event,'image','text_to_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-pill" style="left:8%;top:12%;width:84%;height:22%;"></i><i class="ka ka-dot" style="left:12%;top:19%;width:5%;height:8%;"></i><i class="ka ka-dot" style="left:83%;top:16%;width:8%;height:14%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:29.5%;top:44%;width:21%;height:44%;border-color:var(--accent);"></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:51%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-1.jpg);left:72.5%;top:44%;width:21%;height:44%;"></i></span><span class="km-name">Create Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=edit_image" onclick="llmrKmGo(event,'image','edit_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:7%;top:10%;width:50%;height:80%;"></i><i class="ka ka-sel" style="left:20%;top:28%;width:24%;height:50%;"></i><i class="ka ka-svg" style="left:58%;top:38%;width:8%;height:22%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:68%;top:10%;width:25%;height:80%;filter:hue-rotate(150deg) saturate(1.3);"></i><i class="ka ka-svg" style="left:83%;top:12%;width:8%;height:16%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/></svg></i></span><span class="km-name">Edit Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=upscale_image" onclick="llmrKmGo(event,'image','upscale_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:10%;width:60%;height:80%;"></i><i class="ka ka-badge" style="left:55%;top:14%;width:0%;height:0%;width:auto;height:auto;">4K</i><i class="ka ka-p" style="left:56%;top:40%;width:36%;height:50%;border-radius:50%;--img:url(/assets/studios/faceless-2.jpg);background-size:420%;background-position:32% 24%;border:2px solid var(--accent);"></i></span><span class="km-name">Upscale Image</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-image"></div></div></div></div><div class="km-panel" id="km-video" data-kind="video" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=video&amp;tab=text_to_video" onclick="llmrKmGo(event,'video','text_to_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:12%;top:10%;width:76%;height:64%;"></i><i class="ka ka-play" style="left:43%;top:27%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:84%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:12%;top:84%;width:34%;height:4%;"></i><i class="ka ka-dot" style="left:44%;top:80%;width:6%;height:11%;"></i></span><span class="km-name">Create Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=edit_video" onclick="llmrKmGo(event,'video','edit_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:12%;top:8%;width:76%;height:62%;"></i><i class="ka ka-svg" style="left:76%;top:12%;width:9%;height:18%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></i><i class="ka ka-play" style="left:43%;top:25%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:80%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:34%;top:80%;width:26%;height:4%;"></i><i class="ka ka-dot" style="left:34%;top:76%;width:5%;height:11%;"></i><i class="ka ka-dot" style="left:58%;top:76%;width:5%;height:11%;"></i></span><span class="km-name">Edit Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=motion_control" onclick="llmrKmGo(event,'video','motion_control',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:7%;top:16%;width:24%;height:62%;"></i><i class="ka ka-svg" style="left:34%;top:32%;width:12%;height:28%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-2.jpg);left:50%;top:12%;width:43%;height:66%;"></i><i class="ka ka-play" style="left:66%;top:33%;width:12%;height:24%;"></i><i class="ka ka-line" style="left:50%;top:86%;width:43%;height:4%;"></i><i class="ka ka-line on" style="left:50%;top:86%;width:22%;height:4%;"></i></span><span class="km-name">Motion Control</span></a><a class="km-card" href="/studio?kind=video&amp;tab=remix" onclick="llmrKmGo(event,'video','remix',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:14%;width:46%;height:62%;transform:rotate(-5deg);"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-1.jpg);left:40%;top:22%;width:46%;height:62%;transform:rotate(5deg);border-color:var(--accent);"></i><i class="ka ka-svg" style="left:42%;top:6%;width:14%;height:24%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></i><i class="ka ka-play" style="left:58%;top:42%;width:12%;height:22%;"></i></span><span class="km-name">Remix</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Features</div><div class="km-feat"><a class="km-item" href="/studio?kind=video&amp;tab=extend_video" onclick="llmrKmGo(event,'video','extend_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14m0 0-5-5m5 5-5 5"/><path d="M21 5v14"/></svg><span>Extend Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=upscale_video" onclick="llmrKmGo(event,'video','upscale_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Upscale Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=lip_sync" onclick="llmrKmGo(event,'video','lip_sync',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg><span>Lip Sync</span></a><a class="km-item" href="/studio/tools/face-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15 6.5a4 4 0 0 1 0 5M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Face Swap</span></a></div></div><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-video"></div></div></div></div><div class="km-panel" id="km-audio" data-kind="audio" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=audio&amp;tab=tts" onclick="llmrKmGo(event,'audio','tts',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-line" style="left:10%;top:14%;width:80%;height:4%;"></i><i class="ka ka-line on" style="left:10%;top:27%;width:62%;height:4%;"></i><i class="ka ka-line" style="left:10%;top:40%;width:74%;height:4%;"></i><i class="ka ka-play" style="left:10%;top:58%;width:14%;height:26%;"></i><i class="ka" style="left:29%;top:58%;width:62%;height:26%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar" style="height:85%"></i><i class="ka-bar" style="height:50%"></i><i class="ka-bar" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i></i></span><span class="km-name">Text to Speech</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=voicechange" onclick="llmrKmGo(event,'audio','voicechange',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:6%;top:22%;width:22%;height:52%;border-radius:9px;"></i><i class="ka" style="left:32%;top:30%;width:36%;height:36%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:72%;top:22%;width:22%;height:52%;border-radius:9px;border:2px solid var(--accent);"></i></span><span class="km-name">Voice Change</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=translate" onclick="llmrKmGo(event,'audio','translate',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka" style="left:8%;top:14%;width:84%;height:38%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:35%"></i><i class="ka-bar" style="height:85%"></i></i><i class="ka ka-chip" style="left:9%;top:68%;width:0%;height:0%;width:auto;height:auto;">DE</i><i class="ka ka-chip" style="left:26%;top:68%;width:0%;height:0%;width:auto;height:auto;">ES</i><i class="ka ka-chip on" style="left:42%;top:68%;width:0%;height:0%;width:auto;height:auto;">IT</i><i class="ka ka-chip" style="left:58%;top:68%;width:0%;height:0%;width:auto;height:auto;">KO</i><i class="ka ka-chip" style="left:75%;top:68%;width:0%;height:0%;width:auto;height:auto;">PT</i></span><span class="km-name">Translate</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=music" onclick="llmrKmGo(event,'audio','music',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-pill" style="left:7%;top:10%;width:22%;height:13%;border-color:var(--accent);"></i><i class="ka ka-pill" style="left:32%;top:10%;width:22%;height:13%;"></i><i class="ka ka-svg" style="left:80%;top:8%;width:12%;height:20%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="ka" style="left:7%;top:42%;width:86%;height:46%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i></i></span><span class="km-name">Music</span></a></div></div>
+<script src="/chrome.js"></script>
+<script src="/menus.js"></script>
+<script src="/js/composer.js"></script>
+<script src="/js/shared.js"></script>
+<script src="/js/ref-thumbs.js"></script>
+<script src="/js/history-picker.js"></script>
+<script src="/js/enhance.js"></script>
+<script src="/js/upscale-image.js"></script>
+<script src="/js/upscale-video.js"></script>
+<script src="/js/edit-video.js"></script>
+<script src="/js/extend-video.js"></script>
+<script src="/js/voice-studio.js"></script>
+<script src="/js/voice-changer.js"></script>
+<script src="/js/music.js"></script>
+<script src="/js/lip-sync.js"></script>
+<script src="/js/motion-control.js"></script>
+<script src="/js/remix.js"></script>
+<script src="/js/face-swap.js"></script>
+<script src="/js/tool-layout.js"></script>
+<script src="/open.js"></script>
+<script src="/js/boot.js"></script>
+</body>
+</html>

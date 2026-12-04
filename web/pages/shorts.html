@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="creator" data-shell="creator">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Open Higgsfield</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script>(function(){try{var t=localStorage.getItem('llmr-theme');if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="/base.css"/>
+<link rel="stylesheet" href="/shell.css"/>
+</head>
+<body data-page="shorts">
+<aside id="sb">
+  <a class="rail-logo" href="/studio" title="Open Higgsfield"><img src="/assets/logo.png" alt=""/></a>
+  <a class="rail-btn" href="/studio/assets" id="ohAssets" title="Assets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Assets</span></a>
+  <div class="rail-spacer"></div>
+  <button type="button" class="rail-avatar" id="ohMenuBtn" onclick="ohToggleMenu(event)" aria-label="Menu" aria-haspopup="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  </button>
+</aside>
+<div class="umenu" id="ohMenu" role="menu">
+  <button type="button" class="um-item" onclick="ohToggleTheme()"><span>Toggle theme</span></button>
+  <a class="um-item" href="/settings"><span>Settings</span></a>
+</div>
+<main>
+<div class="topbar">
+  <a class="vn-brand" href="/studio">Open Higgsfield</a>
+  <nav class="vnav" id="vnav">
+    <a class="vn-item" data-kind="image" href="/studio?kind=image" onclick="ohGo(event,'image')">Image</a>
+    <a class="vn-item" data-kind="video" href="/studio?kind=video" onclick="ohGo(event,'video')">Video</a>
+    <a class="vn-item" data-kind="audio" href="/studio?kind=audio" onclick="ohGo(event,'audio')">Audio</a>
+    <a class="vn-item" data-page="agent" href="/studio/agent">AI Agent</a>
+    <button type="button" class="vn-item" id="nav-studios" aria-haspopup="true" aria-expanded="false" onclick="llmrToggleStudios(event)">Studios</button>
+  </nav>
+</div>
+<main>
+<div class="content"><style>.shs,.shs-ov,.shs-lb,.shs-toast{--s-text:var(--text);--s-mut:var(--text-muted);--s-lime:var(--accent);--s-lime-d:var(--accent-2)}
+.content:has(.shs){padding:0;max-width:none}
+.shs{color:var(--s-text);background:var(--bg);min-height:calc(100vh - 60px);font-family:inherit;position:relative;overflow:hidden}
+.shs *,.shs-ov *{box-sizing:border-box}
+.shs button,.shs-ov button,.shs-lb button{font-family:inherit;cursor:pointer}
+.shs-tabs{display:flex;justify-content:center;gap:4px;border-bottom:1px solid var(--border)}
+.shs-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--text-faint);font-size:14px;font-weight:600;padding:12px 16px;
+  display:flex;align-items:center;gap:7px}
+.shs-tabs button svg{width:16px;height:16px}
+.shs-tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+.shs-hero{text-align:center;padding:40px 20px 0}
+.shs-word{display:flex;justify-content:center;align-items:center;font-family:"Archivo Black","Arial Black",Impact,sans-serif;font-weight:900;
+  font-size:clamp(48px,7vw,84px);line-height:1;letter-spacing:-.02em;color:transparent;
+  background:linear-gradient(180deg,var(--link) 0,var(--accent) 55%,var(--accent-2) 100%);-webkit-background-clip:text;background-clip:text}
+.shs-word i{display:inline-block;width:.8em;height:.6em;margin:0 .03em;border:.13em solid var(--accent);border-radius:.2em;
+  box-shadow:inset 0 0 14px var(--accent-soft);transform:translateY(.03em)}
+.shs-sub{font-size:clamp(13px,1.6vw,18px);letter-spacing:.8em;margin-right:-.8em;font-weight:800;margin-top:6px;
+  background:linear-gradient(90deg,var(--accent),var(--link));-webkit-background-clip:text;background-clip:text;color:transparent}
+.shs-tag{color:var(--text-muted);font-size:14px;margin:14px 0 18px}
+.shs-cta{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+.shs-lime{border:0;border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:14px;padding:10px 16px}
+.shs-lime:hover{background:var(--accent-2)}
+.shs-lime:disabled{opacity:.45;cursor:not-allowed}
+.shs-how{background:transparent;border:0;color:var(--text);font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px}
+.shs-how svg{width:17px;height:17px}
+.shs-bar{display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:34px auto 14px;padding:0 24px}
+.shs-seg{display:flex;gap:2px;padding:3px;border-radius:99px;border:1px solid var(--border);background:var(--surface)}
+.shs-seg button{border:0;background:transparent;color:var(--text-muted);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.shs-seg button svg{width:14px;height:14px}
+.shs-seg button.on{background:var(--contrast-bg);color:var(--contrast-fg)}
+.shs-ghost{border:1px solid var(--border);border-radius:99px;background:var(--surface-2);color:var(--text);font-size:13px;font-weight:600;padding:8px 14px;display:flex;align-items:center;gap:7px}
+.shs-ghost:hover{background:var(--surface-3)}
+.shs-ghost svg{width:15px;height:15px}
+.shs-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:1240px;margin:0 auto;padding:0 24px 70px}
+@media(max-width:1100px){.shs-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:860px){.shs-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.shs-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
+.shs-card{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--border);padding:0;background:var(--surface-2);color:#fff;text-align:left;
+  transition:transform .2s ease}
+.shs-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.shs-card video,.shs-card .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shs-card .bg{background:var(--surface-3)}
+.shs-card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#000c);pointer-events:none}
+.shs-card .t{position:absolute;left:11px;right:11px;bottom:11px;z-index:1;font-size:14px;font-weight:700;line-height:1.2;text-shadow:0 1px 8px #000a}
+.shs-card .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:11.5px;font-weight:500;opacity:.8}
+.shs-empty{grid-column:1/-1;text-align:center;color:var(--s-mut);padding:70px 0;font-size:16px}
+.shs-hist{max-width:1240px;margin:0 auto;padding:28px 24px 70px}
+.shs-hist h2{margin:0 0 16px;font-size:20px}
+.shs-hist .shs-grid{padding:0;max-width:none}
+.shs-st{position:absolute;inset:0 0 90px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;overflow:hidden;text-align:center;font-size:15px;color:var(--text-muted);z-index:1}
+.shs-st.err{color:var(--danger);font-size:13.5px}
+.shs-st.err span{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.shs-spin{width:34px;height:34px;border:3px solid var(--border-2);border-top-color:var(--s-lime);border-radius:50%;animation:shsr 1s linear infinite}
+@keyframes shsr{to{transform:rotate(360deg)}}
+.shs-acts{position:absolute;right:10px;top:10px;z-index:3;display:none;gap:6px}
+.shs-card:hover .shs-acts{display:flex}
+.shs-acts button{border:0;border-radius:99px;background:#000b;color:#fff;font-size:13px;font-weight:600;padding:8px 12px}
+.shs-acts button:hover{background:#000}
+.shs-ov{position:fixed;inset:0;z-index:400;background:#000c;display:none;padding:18px}
+.shs-ov.open{display:block}
+.shs-md{position:relative;height:100%;max-width:1180px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;color:var(--s-text)}
+.shs-mh{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 12px}
+.shs-mh h3{margin:0;font-size:19px;font-weight:700}
+.shs-x{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-3);color:var(--text);font-size:22px;display:flex;align-items:center;justify-content:center}
+.shs-mb{flex:1;min-height:0;display:flex;margin:0 14px;border-radius:26px;background:var(--surface-2);overflow:hidden}
+.shs-nav{width:220px;flex:none;border-right:1px solid var(--surface-3);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+.shs-nav div{display:flex;align-items:center;gap:11px;font-size:15px;color:var(--text-muted);padding:11px 13px;border-radius:10px}
+.shs-nav div.on{background:var(--surface-3);color:var(--text)}
+.shs-nav div.done{color:var(--text)}
+.shs-nav .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--text-muted);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--accent-fg)}
+.shs-nav div.done .dot{background:var(--s-lime);border-color:var(--s-lime)}
+.shs-pane{flex:1;min-width:0;overflow:auto;padding:22px 26px 24px}
+.shs-pane h4{margin:0 0 16px;font-size:20px;font-weight:700}
+.shs-mf{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 20px 16px}
+.shs-btn{border-radius:var(--radius-sm);border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);font-size:15px;font-weight:600;padding:11px 20px}
+.shs-btn:hover{background:var(--surface-3)}
+.shs-btn.lime{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.shs-btn.lime:hover{background:var(--accent-2)}
+.shs-btn.lime:disabled{opacity:.45;cursor:not-allowed}
+.shs-btn svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.shs-err{color:var(--danger);font-size:15px;margin-right:auto;max-width:520px}
+.shs-uc{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.shs-uco{border:0;background:transparent;color:inherit;text-align:left;padding:0}
+.shs-uco .pic{height:240px;border-radius:22px;border:2px solid transparent;background:linear-gradient(var(--surface-3),var(--surface));display:flex;align-items:center;justify-content:center;gap:14px;font-size:54px}
+.shs-uco.on .pic{border-color:var(--s-lime)}
+.shs-uco b{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin:16px 0 6px;font-weight:600}
+.shs-uco b i{width:30px;height:30px;border-radius:50%;background:var(--s-lime);color:var(--accent-fg);font-style:normal;font-size:16px;display:none;align-items:center;justify-content:center}
+.shs-uco.on b i{display:flex}
+.shs-uco span{color:var(--text-muted);font-size:14px;line-height:1.4;display:block}
+.shs-box{border-radius:16px;background:var(--surface-2);border:1px solid var(--border);padding:16px;margin-bottom:14px}
+.shs-drop{border:2px dashed var(--border-2);border-radius:22px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  text-align:center;color:var(--text-muted);font-size:14px;cursor:pointer;position:relative;overflow:hidden;padding:20px}
+.shs-drop.over{border-color:var(--s-lime)}
+.shs-drop b{color:var(--text);font-size:18px;font-weight:700}
+.shs-drop .ic{width:44px;height:44px;border-radius:50%;background:var(--border-2);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.shs-drop .ic svg{width:28px;height:28px}
+.shs-drop video,.shs-drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.shs-drop .rm{position:absolute;right:12px;top:12px;z-index:2;border:0;border-radius:99px;background:#000b;color:#fff;padding:8px 14px;font-size:14px}
+.shs-wide{width:100%;margin-top:10px;border:1px solid var(--border-2);background:var(--surface-3);color:var(--text);border-radius:var(--radius-sm);padding:12px;font-size:14px;font-weight:500;
+  display:flex;align-items:center;justify-content:center;gap:12px}
+.shs-wide svg{width:22px;height:22px}
+.shs-wide.rec{border-color:var(--danger);color:var(--danger)}
+.shs-sub2{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.shs-sub2 button{border:0;border-radius:99px;background:transparent;color:var(--text-muted);font-size:14px;font-weight:600;padding:8px 16px}
+.shs-sub2 button.on{background:var(--border-2);color:var(--text)}
+.shs-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.shs-pk{position:relative;aspect-ratio:9/14;border-radius:16px;overflow:hidden;border:2px solid transparent;background:var(--surface-3);padding:0;color:#fff}
+.shs-pk.on{border-color:var(--s-lime)}
+.shs-pk video,.shs-pk img,.shs-pk .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shs-pk .bg{background:var(--surface-3)}
+.shs-pk .l{position:absolute;left:8px;right:8px;bottom:8px;font-size:13px;font-weight:600;text-shadow:0 1px 6px #000;text-align:left}
+.shs-pk::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,#000b);pointer-events:none}
+.shs-note{color:var(--text-muted);font-size:15px;margin:2px 0 14px}
+.shs-auto{border:2px dashed var(--border-2);border-radius:14px;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-muted);font-size:14px;
+  text-align:center;padding:16px;background:transparent;width:100%}
+.shs-auto.on{border-color:var(--s-lime);color:var(--text)}
+.shs-auto b{color:var(--text);font-size:18px}
+.shs-voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.shs-vc{display:flex;align-items:center;gap:12px;border:2px solid transparent;border-radius:16px;background:var(--surface-3);color:var(--text);padding:14px;text-align:left}
+.shs-vc.on{border-color:var(--s-lime)}
+.shs-vc .pl{width:40px;height:40px;border-radius:50%;background:var(--border-2);border:0;color:var(--text);font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
+.shs-vc b{display:block;font-size:17px}.shs-vc small{color:var(--text-muted);font-size:13px}
+.shs-ta{width:100%;min-height:220px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;line-height:1.5;padding:16px;resize:vertical;outline:0}
+.shs-ta::placeholder{color:var(--text-faint)}
+.shs-row{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap;color:var(--text-muted);font-size:15px}
+.shs-row select,.shs-row input{background:var(--surface-3);border:1px solid var(--border-2);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+.shs-dt{position:relative;height:100%;width:100%;border-radius:20px;overflow:hidden;background:var(--bg);display:flex}
+.shs-dvid{flex:1;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shs-dvid .blur{position:absolute;inset:-40px;filter:blur(60px) saturate(1.2);opacity:.55;background-size:cover;background-position:center}
+.shs-dvid video,.shs-dvid .poster{position:relative;height:min(92vh,100%);aspect-ratio:9/16;max-width:90%;object-fit:cover;border-radius:6px;background:#000}
+.shs-dvid .poster{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:16px;color:var(--text-muted);text-align:center}
+.shs-dvid .poster small{font-size:18px;color:#ffffffb0;padding:0 24px}
+.shs-side{width:340px;flex:none;background:var(--surface);border-left:1px solid var(--surface-3);display:flex;flex-direction:column;min-height:0}
+.shs-side .top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px}
+.shs-side .top b{display:flex;align-items:center;gap:10px;font-size:17px}
+.shs-side .top b i{width:30px;height:30px;border-radius:50%;background:var(--s-lime);display:inline-block}
+.shs-side .scroll{flex:1;overflow:auto;padding:0 14px 10px}
+.shs-cr{background:var(--surface-3);border-radius:18px;padding:12px;margin-bottom:12px}
+.shs-cr .who{display:flex;align-items:center;gap:12px;padding:6px 8px 12px}
+.shs-cr .av{width:42px;height:42px;border-radius:50%;background:var(--border-2);display:flex;align-items:center;justify-content:center;font-weight:700}
+.shs-cr .who small{display:block;color:var(--text-muted);font-size:13px}
+.shs-cr .who b{font-size:17px}
+.shs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shs-stat{background:var(--border);border-radius:12px;padding:10px 12px;border:0;color:var(--text);text-align:left}
+.shs-stat small{display:block;color:var(--text-muted);font-size:12px;margin-bottom:6px}
+.shs-stat b{font-size:17px}
+.shs-stat.liked b{color:var(--danger)}
+.shs-info{background:var(--surface-3);border-radius:18px;padding:16px;margin-bottom:12px}
+.shs-info h5{margin:0 0 6px;font-size:21px}
+.shs-info p{margin:0 0 10px;color:var(--text-muted);font-size:14px;line-height:1.4}
+.shs-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.shs-tags span{background:var(--border-2);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--text-muted)}
+.shs-lab{display:flex;justify-content:space-between;align-items:center;color:var(--text-muted);font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;margin:16px 0 8px}
+.shs-lab button{border:0;border-radius:8px;background:var(--border-2);color:var(--text);font-size:12.5px;padding:6px 10px;text-transform:none;letter-spacing:0}
+.shs-refs{border:1px dashed var(--border-2);border-radius:14px;padding:14px;display:flex;gap:14px;justify-content:center;background:var(--surface-3)}
+.shs-refs .r{width:72px;height:112px;border-radius:8px;overflow:hidden;background:#000;position:relative}
+.shs-refs video,.shs-refs img{width:100%;height:100%;object-fit:cover}
+.shs-refs .none{color:var(--text-muted);font-size:13.5px;text-align:center;line-height:1.4}
+.shs-txt{background:var(--surface-3);border-radius:14px;padding:14px;color:var(--text-muted);font-size:14.5px;line-height:1.5;max-height:150px;overflow:auto;white-space:pre-wrap}
+.shs-side .foot{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.shs-side .foot .shs-lime{width:100%;font-size:15px;padding:12px}
+.shs-side .foot .del{border:1px solid var(--border-2);background:transparent;color:var(--danger);border-radius:14px;padding:12px;font-size:15px}
+.shs-lb{position:fixed;inset:0;z-index:500;background:#000d;display:none;align-items:center;justify-content:center;padding:24px}
+.shs-lb.open{display:flex}
+.shs-lb video{max-height:92vh;max-width:min(94vw,520px);border-radius:14px}
+.shs-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--surface-3);border:1px solid var(--border-2);color:var(--text);border-radius:12px;padding:12px 18px;z-index:600;font-size:14px;display:none}
+.shs-how-l{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none;counter-reset:s}
+.shs-how-l li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--text-muted);line-height:1.45}
+.shs-how-l li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--s-lime);color:var(--accent-fg);font-weight:800;display:flex;align-items:center;justify-content:center}
+.shs-how-l li b{color:var(--text)}
+@media(max-width:900px){
+  .shs-nav{display:none}.shs-uc{grid-template-columns:1fr}.shs-uco .pic{height:220px}.shs-dt{flex-direction:column}
+  .shs-side{width:100%;max-height:55vh}.shs-dvid{min-height:40vh}.shs-ov{padding:0}.shs-md{border-radius:0}
+  .shs-bar{flex-direction:column;gap:14px}
+}
+</style>
+<div class="shs" id="shs">
+  <div class="shs-tabs" id="shsTabs">
+    <button data-t="explore" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>Explore</button>
+    <button data-t="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/></svg>History</button>
+  </div>
+  <div id="shsExplore">
+    <div class="shs-hero">
+      <div class="shs-word">SH<i></i>RTS</div>
+      <div class="shs-sub">STUDIO</div>
+      <p class="shs-tag">Create videos with your character, voice, and style.</p>
+      <div class="shs-cta">
+        <button class="shs-lime" id="shsStart">Start generating</button>
+        <button class="shs-how" id="shsHow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 16.8v.2"/></svg>How does it work?</button>
+      </div>
+    </div>
+    <div class="shs-bar">
+      <div class="shs-seg" id="shsShelf">
+        <button data-s="official" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/></svg>VideoRouter Presets</button>
+        <button data-s="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.6 2.7 2 3 4.6"/></svg>Community</button>
+      </div>
+      <button class="shs-ghost" id="shsPublish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Publish preset</button>
+    </div>
+    <div class="shs-grid" id="shsGrid"></div>
+  </div>
+  <div id="shsHistory" style="display:none">
+    <div class="shs-hist"><h2>Your shorts</h2><div class="shs-grid" id="shsHGrid"></div></div>
+  </div>
+</div>
+<div class="shs-ov" id="shsOv"><div class="shs-md" id="shsMd"></div></div>
+<div class="shs-lb" id="shsLb"></div>
+<div class="shs-toast" id="shsToast"></div>
+</div>
+</main>
+<div class="vsm-ov" id="studiosOv" onclick="llmrToggleStudios(event)"></div><div class="vsm-panel" id="studiosPanel" style="display:none"><div class="vsm-head"><svg viewBox="0 0 24 24"><path d="M12 1.5c.7 5.4 2.8 8.3 10.5 10.5-7.7 2.2-9.8 5.1-10.5 10.5-.7-5.4-2.8-8.3-10.5-10.5C9.2 9.8 11.3 6.9 12 1.5z"/></svg><h3>Studios</h3></div><div class="vsm-grid" id="spGrid"><a href="/ads-studio" class="vsm-card" id="nav-ads-studio"><span class="vsm-tile" style="--h:282"><span class="vsm-c" style="--img:url(/assets/studios/ads-1.jpg);left:9%;top:9%;width:25%;height:62%;transform:rotate(-7deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-2.jpg);left:37.5%;top:6%;width:25%;height:62%"></span><span class="vsm-c" style="--img:url(/assets/studios/ads-3.jpg);left:66%;top:9%;width:25%;height:62%;transform:rotate(7deg)"></span><span class="vsm-pill" style="bottom:8%">✳ Launch ad campaign<i>→</i></span></span><span class="vsm-name">Ads Studio</span></a><a href="/marketing-studio" class="vsm-card" id="nav-marketing-studio"><span class="vsm-tile" style="--h:252"><span class="vsm-pill" style="top:9%">✦ Turn a product into content<i>→</i></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-1.jpg);left:7%;top:38%;width:26%;height:66%;transform:rotate(-4deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-2.jpg);left:37%;top:34%;width:26%;height:70%"></span><span class="vsm-c" style="--img:url(/assets/studios/mkt-3.jpg);left:67%;top:38%;width:26%;height:66%;transform:rotate(4deg)"></span></span><span class="vsm-name">Marketing Studio</span></a><a href="/shorts-studio" class="vsm-card" id="nav-shorts-studio"><span class="vsm-tile" style="--h:196"><span class="vsm-word" style="--h:262;left:0;right:0;text-align:center;top:8%;font-size:min(24px,11.6cqw);letter-spacing:.01em">Shorts</span><span class="vsm-c" style="--img:url(/assets/studios/shorts-1.jpg);left:12%;top:46%;width:22%;height:70%;transform:rotate(-5deg)"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-2.jpg);left:39%;top:42%;width:22%;height:74%"></span><span class="vsm-c" style="--img:url(/assets/studios/shorts-3.jpg);left:66%;top:46%;width:22%;height:70%;transform:rotate(5deg)"></span></span><span class="vsm-name">Shorts Studio</span></a><a href="/faceless-studio" class="vsm-card" id="nav-faceless-studio"><span class="vsm-tile" style="--h:214"><span class="vsm-c" style="--img:url(/assets/studios/faceless-1.jpg);left:8%;top:14%;width:25%;height:78%"><span class="vsm-cap">wondering</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-2.jpg);left:37.5%;top:9%;width:25%;height:86%"><span class="vsm-cap">Honestly,</span></span><span class="vsm-c" style="--img:url(/assets/studios/faceless-3.jpg);left:67%;top:14%;width:25%;height:78%"><span class="vsm-cap">and then…</span></span></span><span class="vsm-name">Faceless Studio</span></a></div></div><div class="km-panel" id="km-image" data-kind="image" style="--n:3"><div class="km-cards"><a class="km-card" href="/studio?kind=image&amp;tab=text_to_image" onclick="llmrKmGo(event,'image','text_to_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-pill" style="left:8%;top:12%;width:84%;height:22%;"></i><i class="ka ka-dot" style="left:12%;top:19%;width:5%;height:8%;"></i><i class="ka ka-dot" style="left:83%;top:16%;width:8%;height:14%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:29.5%;top:44%;width:21%;height:44%;border-color:var(--accent);"></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:51%;top:44%;width:21%;height:44%;"></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-1.jpg);left:72.5%;top:44%;width:21%;height:44%;"></i></span><span class="km-name">Create Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=edit_image" onclick="llmrKmGo(event,'image','edit_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:7%;top:10%;width:50%;height:80%;"></i><i class="ka ka-sel" style="left:20%;top:28%;width:24%;height:50%;"></i><i class="ka ka-svg" style="left:58%;top:38%;width:8%;height:22%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-3.jpg);left:68%;top:10%;width:25%;height:80%;filter:hue-rotate(150deg) saturate(1.3);"></i><i class="ka ka-svg" style="left:83%;top:12%;width:8%;height:16%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/></svg></i></span><span class="km-name">Edit Image</span></a><a class="km-card" href="/studio?kind=image&amp;tab=upscale_image" onclick="llmrKmGo(event,'image','upscale_image',null,'/studio')"><span class="km-art" style="--h:210"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:10%;width:60%;height:80%;"></i><i class="ka ka-badge" style="left:55%;top:14%;width:0%;height:0%;width:auto;height:auto;">4K</i><i class="ka ka-p" style="left:56%;top:40%;width:36%;height:50%;border-radius:50%;--img:url(/assets/studios/faceless-2.jpg);background-size:420%;background-position:32% 24%;border:2px solid var(--accent);"></i></span><span class="km-name">Upscale Image</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-image"></div></div></div></div><div class="km-panel" id="km-video" data-kind="video" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=video&amp;tab=text_to_video" onclick="llmrKmGo(event,'video','text_to_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:12%;top:10%;width:76%;height:64%;"></i><i class="ka ka-play" style="left:43%;top:27%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:84%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:12%;top:84%;width:34%;height:4%;"></i><i class="ka ka-dot" style="left:44%;top:80%;width:6%;height:11%;"></i></span><span class="km-name">Create Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=edit_video" onclick="llmrKmGo(event,'video','edit_video',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:12%;top:8%;width:76%;height:62%;"></i><i class="ka ka-svg" style="left:76%;top:12%;width:9%;height:18%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></i><i class="ka ka-play" style="left:43%;top:25%;width:14%;height:26%;"></i><i class="ka ka-line" style="left:12%;top:80%;width:76%;height:4%;"></i><i class="ka ka-line on" style="left:34%;top:80%;width:26%;height:4%;"></i><i class="ka ka-dot" style="left:34%;top:76%;width:5%;height:11%;"></i><i class="ka ka-dot" style="left:58%;top:76%;width:5%;height:11%;"></i></span><span class="km-name">Edit Video</span></a><a class="km-card" href="/studio?kind=video&amp;tab=motion_control" onclick="llmrKmGo(event,'video','motion_control',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:7%;top:16%;width:24%;height:62%;"></i><i class="ka ka-svg" style="left:34%;top:32%;width:12%;height:28%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></i><i class="ka ka-p" style="--img:url(/assets/studios/shorts-2.jpg);left:50%;top:12%;width:43%;height:66%;"></i><i class="ka ka-play" style="left:66%;top:33%;width:12%;height:24%;"></i><i class="ka ka-line" style="left:50%;top:86%;width:43%;height:4%;"></i><i class="ka ka-line on" style="left:50%;top:86%;width:22%;height:4%;"></i></span><span class="km-name">Motion Control</span></a><a class="km-card" href="/studio?kind=video&amp;tab=remix" onclick="llmrKmGo(event,'video','remix',null,'/studio')"><span class="km-art" style="--h:262"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-2.jpg);left:8%;top:14%;width:46%;height:62%;transform:rotate(-5deg);"></i><i class="ka ka-p" style="--img:url(/assets/studios/mkt-1.jpg);left:40%;top:22%;width:46%;height:62%;transform:rotate(5deg);border-color:var(--accent);"></i><i class="ka ka-svg" style="left:42%;top:6%;width:14%;height:24%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></i><i class="ka ka-play" style="left:58%;top:42%;width:12%;height:22%;"></i></span><span class="km-name">Remix</span></a></div><div class="km-sep"></div><div class="km-cols"><div><div class="km-feat-label">Features</div><div class="km-feat"><a class="km-item" href="/studio?kind=video&amp;tab=extend_video" onclick="llmrKmGo(event,'video','extend_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14m0 0-5-5m5 5-5 5"/><path d="M21 5v14"/></svg><span>Extend Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=upscale_video" onclick="llmrKmGo(event,'video','upscale_video',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><span>Upscale Video</span></a><a class="km-item" href="/studio?kind=video&amp;tab=lip_sync" onclick="llmrKmGo(event,'video','lip_sync',null,'/studio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 4v16M16 6v12M20 10v4"/></svg><span>Lip Sync</span></a><a class="km-item" href="/studio/tools/face-swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15 6.5a4 4 0 0 1 0 5M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Face Swap</span></a></div></div><div><div class="km-feat-label">Models</div><div class="km-feat" id="km-models-video"></div></div></div></div><div class="km-panel" id="km-audio" data-kind="audio" style="--n:4"><div class="km-cards"><a class="km-card" href="/studio?kind=audio&amp;tab=tts" onclick="llmrKmGo(event,'audio','tts',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-line" style="left:10%;top:14%;width:80%;height:4%;"></i><i class="ka ka-line on" style="left:10%;top:27%;width:62%;height:4%;"></i><i class="ka ka-line" style="left:10%;top:40%;width:74%;height:4%;"></i><i class="ka ka-play" style="left:10%;top:58%;width:14%;height:26%;"></i><i class="ka" style="left:29%;top:58%;width:62%;height:26%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar" style="height:85%"></i><i class="ka-bar" style="height:50%"></i><i class="ka-bar" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i></i></span><span class="km-name">Text to Speech</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=voicechange" onclick="llmrKmGo(event,'audio','voicechange',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-p" style="--img:url(/assets/studios/faceless-1.jpg);left:6%;top:22%;width:22%;height:52%;border-radius:9px;"></i><i class="ka" style="left:32%;top:30%;width:36%;height:36%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i></i><i class="ka ka-p" style="--img:url(/assets/studios/ads-1.jpg);left:72%;top:22%;width:22%;height:52%;border-radius:9px;border:2px solid var(--accent);"></i></span><span class="km-name">Voice Change</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=translate" onclick="llmrKmGo(event,'audio','translate',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka" style="left:8%;top:14%;width:84%;height:38%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:35%"></i><i class="ka-bar" style="height:85%"></i></i><i class="ka ka-chip" style="left:9%;top:68%;width:0%;height:0%;width:auto;height:auto;">DE</i><i class="ka ka-chip" style="left:26%;top:68%;width:0%;height:0%;width:auto;height:auto;">ES</i><i class="ka ka-chip on" style="left:42%;top:68%;width:0%;height:0%;width:auto;height:auto;">IT</i><i class="ka ka-chip" style="left:58%;top:68%;width:0%;height:0%;width:auto;height:auto;">KO</i><i class="ka ka-chip" style="left:75%;top:68%;width:0%;height:0%;width:auto;height:auto;">PT</i></span><span class="km-name">Translate</span></a><a class="km-card" href="/studio?kind=audio&amp;tab=music" onclick="llmrKmGo(event,'audio','music',null,'/studio')"><span class="km-art" style="--h:160"><i class="ka ka-pill" style="left:7%;top:10%;width:22%;height:13%;border-color:var(--accent);"></i><i class="ka ka-pill" style="left:32%;top:10%;width:22%;height:13%;"></i><i class="ka ka-svg" style="left:80%;top:8%;width:12%;height:20%;color:var(--accent);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></i><i class="ka" style="left:7%;top:42%;width:86%;height:46%;display:flex;align-items:center;justify-content:space-between"><i class="ka-bar on" style="height:30%"></i><i class="ka-bar on" style="height:55%"></i><i class="ka-bar on" style="height:40%"></i><i class="ka-bar on" style="height:80%"></i><i class="ka-bar on" style="height:60%"></i><i class="ka-bar on" style="height:95%"></i><i class="ka-bar on" style="height:45%"></i><i class="ka-bar on" style="height:70%"></i><i class="ka-bar on" style="height:35%"></i><i class="ka-bar on" style="height:85%"></i><i class="ka-bar on" style="height:50%"></i><i class="ka-bar on" style="height:65%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:75%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:70%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:30%"></i><i class="ka-bar" style="height:55%"></i><i class="ka-bar" style="height:40%"></i><i class="ka-bar" style="height:80%"></i><i class="ka-bar" style="height:60%"></i><i class="ka-bar" style="height:95%"></i><i class="ka-bar" style="height:45%"></i><i class="ka-bar" style="height:70%"></i></i></span><span class="km-name">Music</span></a></div></div>
+<script src="/chrome.js"></script>
+<script src="/menus.js"></script>
+<script>(function() {
+  "use strict";
+  var $ = function(id) {
+    return document.getElementById(id);
+  };
+  var I = {
+    explore: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18 16l.8 2.2L21 19l-2.2.8L18 22l-.8-2.2L15 19l2.2-.8z"/></svg>',
+    people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.8.6 2.7 2 3 4.6"/></svg>',
+    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 16.8v.2"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-4 3.4-6 6.5-6M18 14v6M15 17h6"/></svg>',
+    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.4 1.8 4 4 4.2v3.1a7.4 7.4 0 0 1-4-1.3v6.2a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .9.1v3.2a2.7 2.7 0 1 0 1.8 2.5V3z"/></svg>',
+    wand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l11-11M14 4l1 2.5L17.5 7.5 15 8.5 14 11l-1-2.5L10.5 7.5 13 6.5zM19 13l.6 1.4 1.4.6-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    up2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M8 9l4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>'
+  };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c];
+    });
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    if (opts.json !== undefined) {
+      opts.method = opts.method || "POST";
+      opts.headers = {
+        "Content-Type": "application/json"
+      };
+      opts.body = JSON.stringify(opts.json);
+    }
+    return fetch(path, opts).then(function(r) {
+      return r.json().catch(function() {
+        return {};
+      }).then(function(d) {
+        if (!r.ok) {
+          var e = new Error(d.error && d.error.message || "Request failed (" + r.status + ")");
+          e.status = r.status;
+          e.code = d.error && d.error.code;
+          throw e;
+        }
+        return d;
+      });
+    });
+  }
+  function toast(msg) {
+    var t = $("shsToast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() {
+      t.style.display = "none";
+    }, 3800);
+  }
+  function fmt(n) {
+    n = n || 0;
+    return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
+  }
+  function vidTag(p, extra) {
+    return '<video src="' + esc(p.video_url) + '"' + (p.poster_url ? ' poster="' + esc(p.poster_url) + '"' : "") + ' muted loop playsinline preload="' + (p.poster_url ? "none" : "metadata") + '" ' + (extra || "") + "></video>";
+  }
+  function creditsErr(e) {
+    if (e && (e.status === 402 || e.code === "insufficient_credits") && window.llmrCreditsModal) {
+      try {
+        window.llmrCreditsModal(e.message);
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+  var S = {
+    tab: "explore",
+    shelf: "official",
+    presets: [],
+    gens: [],
+    poll: null,
+    voices: []
+  };
+  var W = null;
+  var detailRef = null;
+  function setTab(t) {
+    S.tab = t;
+    Array.prototype.forEach.call($("shsTabs").children, function(b) {
+      b.classList.toggle("on", b.dataset.t === t);
+    });
+    $("shsExplore").style.display = t === "explore" ? "" : "none";
+    $("shsHistory").style.display = t === "history" ? "" : "none";
+    if (t === "history") loadGens(); else stopPoll();
+  }
+  $("shsTabs").onclick = function(e) {
+    var b = e.target.closest("button");
+    if (b) setTab(b.dataset.t);
+  };
+  $("shsShelf").onclick = function(e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    S.shelf = b.dataset.s;
+    Array.prototype.forEach.call($("shsShelf").children, function(x) {
+      x.classList.toggle("on", x === b);
+    });
+    loadPresets();
+  };
+  function cardHtml(p) {
+    var media = p.video_url ? vidTag(p) : '<div class="bg"></div>';
+    var meta = p.builtin ? "" : "<small>" + esc(p.creator) + " · " + fmt(p.recreates) + " recreates</small>";
+    return media + '<span class="t">' + esc(p.title) + meta + "</span>";
+  }
+  function loadPresets() {
+    var g = $("shsGrid");
+    g.innerHTML = '<div class="shs-empty">Loading…</div>';
+    api("/studio/api/shorts/presets?shelf=" + S.shelf).then(function(d) {
+      S.presets = d.presets;
+      if (!d.presets.length) {
+        g.innerHTML = '<div class="shs-empty">' + (S.shelf === "community" ? "Nothing here yet — finish a short and press “Publish preset” to be the first." : "No presets yet.") + "</div>";
+        return;
+      }
+      g.innerHTML = "";
+      d.presets.forEach(function(p) {
+        var b = document.createElement("button");
+        b.className = "shs-card";
+        b.innerHTML = cardHtml(p);
+        var v = b.querySelector("video");
+        if (v) {
+          b.onmouseenter = function() {
+            v.play().catch(function() {});
+          };
+          b.onmouseleave = function() {
+            v.pause();
+            v.currentTime = 0;
+          };
+        }
+        b.onclick = function() {
+          openDetail(p.ref);
+        };
+        g.appendChild(b);
+      });
+    }).catch(function(e) {
+      g.innerHTML = '<div class="shs-empty">' + esc(e.message) + "</div>";
+    });
+  }
+  function ovOpen() {
+    $("shsOv").classList.add("open");
+  }
+  function ovClose() {
+    $("shsOv").classList.remove("open");
+    $("shsMd").innerHTML = "";
+    W = null;
+    detailRef = null;
+    stopRec(true);
+  }
+  function lb(url) {
+    var el = $("shsLb");
+    el.innerHTML = '<video src="' + esc(url) + '" controls autoplay loop playsinline></video>';
+    el.classList.add("open");
+  }
+  $("shsLb").onclick = function(e) {
+    if (e.target === this) {
+      this.classList.remove("open");
+      this.innerHTML = "";
+    }
+  };
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+      if ($("shsLb").classList.contains("open")) {
+        $("shsLb").click();
+      } else if ($("shsOv").classList.contains("open")) ovClose();
+    }
+  });
+  $("shsHow").onclick = function() {
+    $("shsMd").innerHTML = '<div class="shs-mh"><h3>How Shorts Studio works</h3><button class="shs-x" id="shsXx">&times;</button></div>' + '<div class="shs-mb"><div class="shs-pane"><ol class="shs-how-l">' + "<li><span><b>Pick a template.</b> Open any preset to see the video, the reference it was made from, the prompt and the script. Hit <b>Recreate</b>.</span></li>" + "<li><span><b>Choose your use case.</b> Generate a brand-new video, or upload a video where you already talk and we restyle it in the template's look while keeping your words and voice.</span></li>" + "<li><span><b>Bring your character.</b> Upload a photo (or a video — we grab a frame), generate an avatar, or reuse one from your library.</span></li>" + "<li><span><b>Choose a voice.</b> Let the model speak for you, pick a preset voice, or upload/record your own.</span></li>" + "<li><span><b>Write the script.</b> Paste your own, or turn a one-line idea into a script. You see the price before you generate.</span></li>" + "<li><span><b>Share it.</b> Publish any finished short to the Community shelf so others can recreate it.</span></li></ol></div></div>" + '<div class="shs-mf"><button class="shs-btn lime" id="shsGo">Start generating</button></div>';
+    ovOpen();
+    $("shsXx").onclick = ovClose;
+    $("shsGo").onclick = function() {
+      ovClose();
+      openWizard({});
+    };
+  };
+  $("shsStart").onclick = function() {
+    openWizard({});
+  };
+  function openDetail(ref) {
+    detailRef = ref;
+    $("shsMd").innerHTML = '<div class="shs-dt"><div class="shs-dvid"><div class="shs-spin"></div></div></div>';
+    ovOpen();
+    api("/studio/api/shorts/presets/" + encodeURIComponent(ref) + "?view=1").then(function(p) {
+      if (detailRef !== ref) return;
+      var ar = String(p.aspect_ratio || "9:16").replace(":", "/");
+      var vid = p.video_url ? '<video src="' + esc(p.video_url) + '"' + (p.poster_url ? ' poster="' + esc(p.poster_url) + '"' : "") + ' controls autoplay loop playsinline style="aspect-ratio:' + esc(ar) + (ar === "9/16" ? "" : ";height:auto;width:min(90%,760px)") + '"></video>' : '<div class="poster">No preview video</div>';
+      var refs = "";
+      if (p.reference_url) refs += '<div class="r"' + (p.aspect_ratio === "4:3" ? ' style="width:120px;height:90px;align-self:center"' : "") + '><video src="' + esc(p.reference_url) + '"' + (p.poster_url ? ' poster="' + esc(p.poster_url) + '"' : "") + ' muted playsinline preload="metadata"></video></div>';
+      if (p.character_url) refs += '<div class="r"><img src="' + esc(p.character_url) + '"></div>';
+      if (!refs) refs = '<div class="none">Style only — no reference clips.<br>You choose the character and voice.</div>';
+      var tags = (p.tags || []).map(function(t) {
+        return "<span># " + esc(t) + "</span>";
+      }).join("");
+      $("shsMd").innerHTML = '<div class="shs-dt"><div class="shs-dvid">' + vid + '</div><div class="shs-side">' + '<div class="top"><b><i></i>' + esc(p.official ? "VideoRouter" : "Community") + '</b><button class="shs-x" style="width:36px;height:36px;font-size:18px" id="shsXx">&times;</button></div>' + '<div class="scroll">' + '<div class="shs-cr"><div class="who"><div class="av">' + esc((p.creator || "C").charAt(0).toUpperCase()) + "</div><div><small>Creator</small><b>" + esc(p.creator) + "</b></div></div>" + '<div class="shs-stats"><div class="shs-stat"><small>Views</small><b>' + fmt(p.views) + "</b></div>" + '<button class="shs-stat' + (p.liked ? " liked" : "") + '" id="shsLike"' + (p.builtin ? " disabled" : "") + "><small>Likes</small><b>" + (p.liked ? "♥ " : "♡ ") + '<span id="shsLikeN">' + fmt(p.likes) + "</span></b></button>" + '<div class="shs-stat"><small>Recreates</small><b>' + fmt(p.recreates) + "</b></div></div></div>" + '<div class="shs-info"><h5>' + esc(p.title) + "</h5>" + (p.description ? "<p>" + esc(p.description) + "</p>" : "") + '<div class="shs-tags">' + tags + "</div>" + '<div class="shs-lab"><span>Input reference</span></div><div class="shs-refs">' + refs + "</div>" + '<div class="shs-lab"><span>Prompt</span><button data-copy="prompt">Copy</button></div><div class="shs-txt" id="shsDP">' + esc(p.prompt) + "</div>" + '<div class="shs-lab"><span>Script</span><button data-copy="script">Copy</button></div><div class="shs-txt" id="shsDS">' + esc(p.script || "—") + "</div>" + "</div></div>" + '<div class="foot"><button class="shs-lime" id="shsRecreate">Recreate</button>' + (p.mine ? '<button class="del" id="shsDel">Remove from shelf</button>' : "") + "</div></div></div>";
+      $("shsXx").onclick = ovClose;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(b) {
+        b.onclick = function() {
+          var t = $(b.dataset.copy === "prompt" ? "shsDP" : "shsDS").textContent;
+          (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() {
+            toast("Copied");
+          }, function() {
+            toast("Copy failed");
+          });
+        };
+      });
+      if (!p.builtin) $("shsLike").onclick = function() {
+        api("/studio/api/shorts/presets/" + p.ref + "/like", {
+          method: "POST"
+        }).then(function(r) {
+          $("shsLike").classList.toggle("liked", r.liked);
+          $("shsLike").querySelector("b").innerHTML = (r.liked ? "♥ " : "♡ ") + '<span id="shsLikeN">' + fmt(r.likes) + "</span>";
+        }).catch(function(e) {
+          toast(e.message);
+        });
+      };
+      $("shsRecreate").onclick = function() {
+        openWizard({
+          preset: p
+        });
+      };
+      if (p.mine) $("shsDel").onclick = function() {
+        if (!confirm("Remove this preset from the shelf?")) return;
+        api("/studio/api/shorts/presets/" + p.ref, {
+          method: "DELETE"
+        }).then(function() {
+          ovClose();
+          loadPresets();
+          toast("Removed");
+        }).catch(function(e) {
+          toast(e.message);
+        });
+      };
+    }).catch(function(e) {
+      ovClose();
+      toast(e.message);
+    });
+  }
+  var STEPS_NEW = [ "Use case", "Reference", "Character", "Voice", "Script" ];
+  var STEPS_EDIT = [ "Use case", "Reference", "Your video", "Script" ];
+  function steps() {
+    return W.useCase === "edit" ? STEPS_EDIT : STEPS_NEW;
+  }
+  function stepName() {
+    return steps()[W.step];
+  }
+  function openWizard(o) {
+    W = {
+      step: 0,
+      useCase: "new",
+      preset: o.preset || null,
+      referenceKey: "",
+      referenceUrl: "",
+      refTab: "presets",
+      presetList: null,
+      charKey: "",
+      charAvatar: null,
+      charUrl: "",
+      charTab: "uploads",
+      avatars: null,
+      charUploads: null,
+      refUploads: null,
+      voice: {
+        mode: "auto",
+        voice: "",
+        key: "",
+        secs: 0,
+        url: ""
+      },
+      script: o.preset && (o.preset.script_start || o.preset.script) || "",
+      idea: "",
+      aspect: "9:16",
+      sourceKey: "",
+      sourceUrl: "",
+      sourceSecs: 0,
+      quote: null,
+      err: "",
+      busy: false
+    };
+    if (o.preset) W.step = 0;
+    wRender();
+    ovOpen();
+    if (!S.voices.length) api("/studio/api/shorts/options").then(function(d) {
+      S.voices = d.voices;
+    });
+  }
+  function wRender() {
+    var nav = steps().map(function(n, i) {
+      var cls = i === W.step ? "on" : i < W.step ? "done" : "";
+      return '<div class="' + cls + '"><span class="dot">' + (i < W.step ? "✓" : "") + "</span>" + esc(n) + "</div>";
+    }).join("");
+    var last = W.step === steps().length - 1;
+    $("shsMd").innerHTML = '<div class="shs-mh"><h3>Recreate template</h3><button class="shs-x" id="shsXx">&times;</button></div>' + '<div class="shs-mb"><div class="shs-nav">' + nav + '</div><div class="shs-pane" id="shsPane"></div></div>' + '<div class="shs-mf"><span class="shs-err" id="shsWErr">' + esc(W.err) + "</span>" + (W.step > 0 ? '<button class="shs-btn" id="shsBack">Back</button>' : "") + (last ? '<button class="shs-btn" id="shsGenScript">' + I.wand + 'Generate script</button><button class="shs-btn lime" id="shsGenVideo">Generate video <span id="shsQ"></span></button>' : '<button class="shs-btn lime" id="shsNext">Continue</button>') + "</div>";
+    $("shsXx").onclick = ovClose;
+    if ($("shsBack")) $("shsBack").onclick = function() {
+      W.err = "";
+      W.step--;
+      wRender();
+    };
+    if ($("shsNext")) $("shsNext").onclick = wNext;
+    if (last) {
+      $("shsGenScript").onclick = wScript;
+      $("shsGenVideo").onclick = wGenerate;
+      quoteRefresh();
+    }
+    var n = stepName(), pane = $("shsPane");
+    ({
+      "Use case": pUse,
+      Reference: pRef,
+      Character: pChar,
+      Voice: pVoice,
+      "Your video": pSource,
+      Script: pScript
+    })[n](pane);
+  }
+  function wNext() {
+    var n = stepName();
+    if (n === "Your video" && !W.sourceKey) {
+      W.err = "Upload the video you want edited first.";
+      return wRender();
+    }
+    W.err = "";
+    W.step++;
+    wRender();
+  }
+  function dropWire(el, accept, onFile) {
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = accept;
+    inp.style.display = "none";
+    el.appendChild(inp);
+    el.addEventListener("click", function(e) {
+      if (e.target.closest(".rm")) return;
+      inp.click();
+    });
+    inp.onchange = function() {
+      if (inp.files[0]) onFile(inp.files[0]);
+      inp.value = "";
+    };
+    [ "dragover", "dragenter" ].forEach(function(ev) {
+      el.addEventListener(ev, function(e) {
+        e.preventDefault();
+        el.classList.add("over");
+      });
+    });
+    [ "dragleave", "drop" ].forEach(function(ev) {
+      el.addEventListener(ev, function(e) {
+        e.preventDefault();
+        el.classList.remove("over");
+      });
+    });
+    el.addEventListener("drop", function(e) {
+      var f = e.dataTransfer.files[0];
+      if (f) onFile(f);
+    });
+  }
+  function upload(file, kind) {
+    var fd = new FormData;
+    fd.append("file", file, file.name);
+    return api("/studio/api/shorts/upload?kind=" + kind, {
+      method: "POST",
+      body: fd
+    });
+  }
+  function busy(el, msg) {
+    el.innerHTML = '<div class="shs-spin"></div><span>' + esc(msg) + "</span>";
+  }
+  function pUse(pane) {
+    var c1 = '<span style="transform:rotate(-8deg)">🧴</span><span style="font-size:96px">👩</span><span style="transform:rotate(8deg)">🫖</span>';
+    var c2 = '<span>🎥</span><span style="font-size:46px">➜</span><span>✨</span>';
+    pane.innerHTML = '<h4>What do you want to make?</h4><div class="shs-uc">' + '<button class="shs-uco' + (W.useCase === "new" ? " on" : "") + '" data-u="new"><div class="pic">' + c1 + "</div><b>Generate a new video<i>✓</i></b><span>Recreate this template from scratch. Choose any character, voice and script.</span></button>" + '<button class="shs-uco' + (W.useCase === "edit" ? " on" : "") + '" data-u="edit"><div class="pic">' + c2 + "</div><b>Edit my video<i>✓</i></b><span>Upload a video where you already talk. We edit it in this template's style and keep your words and voice.</span></button></div>";
+    pane.onclick = function(e) {
+      var b = e.target.closest(".shs-uco");
+      if (!b) return;
+      W.useCase = b.dataset.u;
+      if (W.step >= steps().length) W.step = 0;
+      wRender();
+    };
+  }
+  function presetCards(list, selRef, onPick, host) {
+    host.innerHTML = "";
+    list.forEach(function(p) {
+      var b = document.createElement("button");
+      b.className = "shs-pk" + (selRef === p.ref ? " on" : "");
+      b.innerHTML = (p.video_url ? vidTag(p) : '<div class="bg"></div>') + '<span class="l">' + esc(p.title) + "</span>";
+      var v = b.querySelector("video");
+      if (v) {
+        b.onmouseenter = function() {
+          v.play().catch(function() {});
+        };
+        b.onmouseleave = function() {
+          v.pause();
+          v.currentTime = 0;
+        };
+      }
+      b.onclick = function() {
+        onPick(p);
+      };
+      host.appendChild(b);
+    });
+  }
+  function pRef(pane) {
+    var edit = W.useCase === "edit";
+    pane.innerHTML = "<h4>" + (edit ? "Select the template style" : "Select reference for video") + "</h4>" + '<div class="shs-box">' + (edit ? "" : '<div class="shs-drop" id="shsRefDrop"></div>') + '<div class="shs-note" style="margin-top:' + (edit ? "0" : "14px") + '">' + (W.preset ? 'Selected template: <b style="color:var(--text)">' + esc(W.preset.title) + "</b>" + (W.preset.reference_url ? " — its reference clip is used automatically." : " — style only.") : "Pick a template below" + (edit ? "." : ", or upload your own reference video.")) + "</div></div>" + '<div class="shs-box"><div class="shs-sub2" id="shsRefTabs"><button data-t="presets" class="' + (W.refTab === "presets" ? "on" : "") + '">Presets</button>' + (edit ? "" : '<button data-t="uploads" class="' + (W.refTab === "uploads" ? "on" : "") + '">Uploads</button>') + '</div><div class="shs-pick" id="shsRefPick"></div></div>';
+    if (!edit) {
+      var drop = $("shsRefDrop");
+      function fillDrop() {
+        if (W.referenceUrl) {
+          drop.innerHTML = '<video src="' + esc(W.referenceUrl) + '" muted loop autoplay playsinline></video><button class="rm" id="shsRefRm">Remove</button>';
+          $("shsRefRm").onclick = function(e) {
+            e.stopPropagation();
+            W.referenceKey = "";
+            W.referenceUrl = "";
+            fillDrop();
+          };
+        } else drop.innerHTML = '<div class="ic">' + I.tiktok + "</div><b>Upload reference video</b>Click or drag &amp; drop to upload";
+        dropWire(drop, "video/*", function(f) {
+          busy(drop, "Uploading…");
+          upload(f, "reference").then(function(r) {
+            W.referenceKey = r.key;
+            W.referenceUrl = r.url;
+            W.refUploads = null;
+            fillDrop();
+          }).catch(function(e) {
+            W.err = e.message;
+            fillDrop();
+            toast(e.message);
+          });
+        });
+      }
+      fillDrop();
+    }
+    $("shsRefTabs").onclick = function(e) {
+      var b = e.target.closest("button");
+      if (b) {
+        W.refTab = b.dataset.t;
+        pRef(pane);
+      }
+    };
+    var host = $("shsRefPick");
+    if (W.refTab === "presets") {
+      var go = function(list) {
+        presetCards(list, W.preset && W.preset.ref, function(p) {
+          W.preset = p;
+          if (!W.script) W.script = p.script_start || p.script || "";
+          pRef(pane);
+        }, host);
+      };
+      if (W.presetList) go(W.presetList); else {
+        host.innerHTML = '<div class="shs-note">Loading…</div>';
+        Promise.all([ api("/studio/api/shorts/presets?shelf=official"), api("/studio/api/shorts/presets?shelf=community") ]).then(function(r) {
+          W.presetList = r[0].presets.concat(r[1].presets);
+          if (W && stepName() === "Reference") go(W.presetList);
+        });
+      }
+    } else {
+      var show = function(list) {
+        if (!list.length) {
+          host.innerHTML = '<div class="shs-note">No uploads yet.</div>';
+          return;
+        }
+        host.innerHTML = "";
+        list.forEach(function(u) {
+          var b = document.createElement("button");
+          b.className = "shs-pk" + (W.referenceKey === u.key ? " on" : "");
+          b.innerHTML = '<video src="' + esc(u.url) + '" muted playsinline preload="metadata"></video><span class="l">' + esc(u.filename) + "</span>";
+          b.onclick = function() {
+            W.referenceKey = u.key;
+            W.referenceUrl = u.url;
+            pRef(pane);
+          };
+          host.appendChild(b);
+        });
+      };
+      if (W.refUploads) show(W.refUploads); else api("/studio/api/shorts/uploads?kind=reference").then(function(d) {
+        W.refUploads = d.uploads;
+        if (W && stepName() === "Reference") show(d.uploads);
+      });
+    }
+  }
+  function frameOf(file) {
+    return new Promise(function(res, rej) {
+      var v = document.createElement("video");
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.src = URL.createObjectURL(file);
+      v.onloadeddata = function() {
+        v.currentTime = Math.min(.5, (v.duration || 1) / 2);
+      };
+      v.onseeked = function() {
+        var c = document.createElement("canvas");
+        c.width = v.videoWidth;
+        c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        c.toBlob(function(b) {
+          URL.revokeObjectURL(v.src);
+          b ? res(new File([ b ], "frame.jpg", {
+            type: "image/jpeg"
+          })) : rej(new Error("Could not read a frame from that video"));
+        }, "image/jpeg", .92);
+      };
+      v.onerror = function() {
+        rej(new Error("Could not read that video"));
+      };
+    });
+  }
+  function pChar(pane) {
+    pane.innerHTML = '<h4>Select character</h4><div class="shs-box"><div class="shs-drop" id="shsCharDrop" style="min-height:230px"></div></div>' + '<div class="shs-note">Optional — without a character the model invents a presenter.</div>' + '<div class="shs-box"><div class="shs-sub2" id="shsCharTabs">' + [ [ "uploads", "Uploads" ], [ "create", "Create avatar" ], [ "avatars", "My avatars" ] ].map(function(t) {
+      return '<button data-t="' + t[0] + '" class="' + (W.charTab === t[0] ? "on" : "") + '">' + t[1] + "</button>";
+    }).join("") + '</div><div id="shsCharBody"></div></div>';
+    var drop = $("shsCharDrop");
+    function fill() {
+      if (W.charUrl) {
+        drop.innerHTML = '<img src="' + esc(W.charUrl) + '"><button class="rm" id="shsCharRm">Remove</button>';
+        $("shsCharRm").onclick = function(e) {
+          e.stopPropagation();
+          W.charKey = "";
+          W.charAvatar = null;
+          W.charUrl = "";
+          fill();
+        };
+      } else drop.innerHTML = '<div class="ic">' + I.user + "</div><b>Upload a photo or video</b>Click or drag &amp; drop to upload";
+      dropWire(drop, "image/*,video/*", function(f) {
+        busy(drop, "Uploading…");
+        (f.type.indexOf("video/") === 0 ? frameOf(f) : Promise.resolve(f)).then(function(img) {
+          return upload(img, "character");
+        }).then(function(r) {
+          W.charKey = r.key;
+          W.charAvatar = null;
+          W.charUrl = r.url;
+          W.charUploads = null;
+          fill();
+          renderBody();
+        }).catch(function(e) {
+          fill();
+          toast(e.message);
+        });
+      });
+    }
+    fill();
+    $("shsCharTabs").onclick = function(e) {
+      var b = e.target.closest("button");
+      if (b) {
+        W.charTab = b.dataset.t;
+        pChar(pane);
+      }
+    };
+    var body = $("shsCharBody");
+    function pickGrid(items, isSel, onPick) {
+      if (!items.length) {
+        body.innerHTML = '<div class="shs-note">Nothing here yet.</div>';
+        return;
+      }
+      body.innerHTML = '<div class="shs-pick"></div>';
+      var host = body.firstChild;
+      items.forEach(function(it) {
+        var b = document.createElement("button");
+        b.className = "shs-pk" + (isSel(it) ? " on" : "");
+        b.innerHTML = '<img src="' + esc(it.url) + '">' + (it.label ? '<span class="l">' + esc(it.label) + "</span>" : "");
+        b.onclick = function() {
+          onPick(it);
+        };
+        host.appendChild(b);
+      });
+    }
+    function renderBody() {
+      if (W.charTab === "uploads") {
+        var go = function(list) {
+          pickGrid(list.map(function(u) {
+            return {
+              key: u.key,
+              url: u.url
+            };
+          }), function(it) {
+            return W.charKey === it.key;
+          }, function(it) {
+            W.charKey = it.key;
+            W.charAvatar = null;
+            W.charUrl = it.url;
+            pChar(pane);
+          });
+        };
+        if (W.charUploads) go(W.charUploads); else api("/studio/api/shorts/uploads?kind=character").then(function(d) {
+          W.charUploads = d.uploads;
+          if (stepName() === "Character" && W.charTab === "uploads") go(d.uploads);
+        });
+      } else if (W.charTab === "avatars") {
+        var go2 = function(list) {
+          pickGrid(list.map(function(a) {
+            return {
+              id: a.id,
+              url: a.image_url,
+              label: a.name
+            };
+          }), function(it) {
+            return W.charAvatar === it.id;
+          }, function(it) {
+            W.charAvatar = it.id;
+            W.charKey = "";
+            W.charUrl = it.url;
+            pChar(pane);
+          });
+        };
+        if (W.avatars) go2(W.avatars); else api("/studio/api/ads/avatars").then(function(d) {
+          W.avatars = d.avatars;
+          if (stepName() === "Character" && W.charTab === "avatars") go2(d.avatars);
+        });
+      } else {
+        body.innerHTML = '<textarea class="shs-ta" id="shsAvP" style="min-height:90px;font-size:17px;padding:16px" placeholder="Describe the person, e.g. “Young creator, 25, curly red hair, green striped sweater”"></textarea><button class="shs-wide" id="shsAvGo">' + I.wand + "Generate avatar</button>";
+        $("shsAvGo").onclick = function() {
+          var t = $("shsAvP").value.trim();
+          if (t.length < 3) {
+            toast("Describe the person first");
+            return;
+          }
+          var b = $("shsAvGo");
+          b.disabled = true;
+          b.textContent = "Generating…";
+          api("/studio/api/ads/avatars/generate", {
+            json: {
+              prompt: t
+            }
+          }).then(function(a) {
+            W.avatars = null;
+            W.charAvatar = a.id;
+            W.charKey = "";
+            W.charUrl = a.image_url;
+            W.charTab = "avatars";
+            pChar(pane);
+          }).catch(function(e) {
+            b.disabled = false;
+            b.innerHTML = I.wand + "Generate avatar";
+            if (!creditsErr(e)) toast(e.message);
+          });
+        };
+      }
+    }
+    renderBody();
+  }
+  var rec = null;
+  function stopRec(discard) {
+    if (rec) {
+      try {
+        rec.discard = !!discard;
+        if (rec.mr.state !== "inactive") rec.mr.stop();
+      } catch (_) {}
+      rec.stream.getTracks().forEach(function(t) {
+        t.stop();
+      });
+      rec = null;
+    }
+  }
+  function wavOf(buf) {
+    var ch = buf.getChannelData(0), n = ch.length, out = new DataView(new ArrayBuffer(44 + n * 2));
+    function s(o, t) {
+      for (var i = 0; i < t.length; i++) out.setUint8(o + i, t.charCodeAt(i));
+    }
+    s(0, "RIFF");
+    out.setUint32(4, 36 + n * 2, true);
+    s(8, "WAVEfmt ");
+    out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true);
+    out.setUint16(22, 1, true);
+    out.setUint32(24, buf.sampleRate, true);
+    out.setUint32(28, buf.sampleRate * 2, true);
+    out.setUint16(32, 2, true);
+    out.setUint16(34, 16, true);
+    s(36, "data");
+    out.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(-1, Math.min(1, ch[i]));
+      out.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
+    }
+    return new Blob([ out ], {
+      type: "audio/wav"
+    });
+  }
+  function audioSecs(url) {
+    return new Promise(function(res) {
+      var a = new Audio;
+      a.preload = "metadata";
+      a.onloadedmetadata = function() {
+        res(isFinite(a.duration) ? a.duration : 0);
+      };
+      a.onerror = function() {
+        res(0);
+      };
+      a.src = url;
+    });
+  }
+  function setVoiceFile(blobOrFile, name) {
+    var f = blobOrFile instanceof File ? blobOrFile : new File([ blobOrFile ], name, {
+      type: blobOrFile.type
+    });
+    var url = URL.createObjectURL(f);
+    return audioSecs(url).then(function(secs) {
+      if (secs > 15.5) throw new Error("The voice clip can be at most 15 seconds (yours is " + Math.round(secs) + "s).");
+      return upload(f, "voice").then(function(r) {
+        W.voice = {
+          mode: "upload",
+          voice: "",
+          key: r.key,
+          secs: secs,
+          url: url
+        };
+      });
+    });
+  }
+  function pVoice(pane) {
+    var v = W.voice;
+    pane.innerHTML = '<h4>Select voice</h4><div class="shs-box"><button class="shs-auto' + (v.mode === "auto" ? " on" : "") + '" id="shsAuto"><b>Auto generate</b>The video model speaks your script in a voice that fits the character.</button>' + '<button class="shs-wide' + (rec ? " rec" : "") + '" id="shsRec">' + I.mic + (rec ? "Stop recording" : "Record audio") + "</button>" + '<button class="shs-wide" id="shsUpA">' + I.up2 + 'Upload audio (max 15s)</button><input type="file" id="shsAF" accept="audio/*" style="display:none">' + (v.mode === "upload" ? '<div class="shs-note" style="margin-top:14px;color:var(--accent)">✓ Using your voice clip (' + Math.round(v.secs) + 's) <audio src="' + esc(v.url) + '" controls style="vertical-align:middle;margin-left:10px;height:32px"></audio></div>' : "") + "</div>" + '<div class="shs-box"><div class="shs-sub2"><button class="on">Presets</button></div><div class="shs-voices" id="shsVoices"></div></div>';
+    $("shsAuto").onclick = function() {
+      W.voice = {
+        mode: "auto",
+        voice: "",
+        key: "",
+        secs: 0,
+        url: ""
+      };
+      pVoice(pane);
+    };
+    $("shsUpA").onclick = function() {
+      $("shsAF").click();
+    };
+    $("shsAF").onchange = function() {
+      var f = this.files[0];
+      if (!f) return;
+      toast("Uploading…");
+      setVoiceFile(f, f.name).then(function() {
+        pVoice(pane);
+      }).catch(function(e) {
+        toast(e.message);
+      });
+    };
+    $("shsRec").onclick = function() {
+      if (rec) {
+        var r = rec;
+        r.mr.onstop = function() {
+          r.stream.getTracks().forEach(function(t) {
+            t.stop();
+          });
+          if (r.discard) return;
+          var blob = new Blob(r.chunks, {
+            type: r.mr.mimeType || "audio/webm"
+          }), ac = new (window.AudioContext || window.webkitAudioContext);
+          blob.arrayBuffer().then(function(ab) {
+            return ac.decodeAudioData(ab);
+          }).then(function(buf) {
+            return setVoiceFile(wavOf(buf), "recording.wav");
+          }).then(function() {
+            rec = null;
+            if (W && stepName() === "Voice") pVoice(pane);
+          }).catch(function(e) {
+            rec = null;
+            toast(e.message || "Could not process the recording");
+            if (W && stepName() === "Voice") pVoice(pane);
+          });
+        };
+        r.mr.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        toast("Recording is not supported in this browser — upload a file instead.");
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({
+        audio: true
+      }).then(function(stream) {
+        var mr = new MediaRecorder(stream), chunks = [];
+        mr.ondataavailable = function(e) {
+          if (e.data.size) chunks.push(e.data);
+        };
+        mr.start();
+        rec = {
+          mr: mr,
+          stream: stream,
+          chunks: chunks
+        };
+        setTimeout(function() {
+          if (rec && rec.mr === mr && mr.state === "recording") $("shsRec") && $("shsRec").click();
+        }, 15e3);
+        pVoice(pane);
+      }).catch(function() {
+        toast("Microphone access was denied.");
+      });
+    };
+    var host = $("shsVoices");
+    host.innerHTML = "";
+    S.voices.forEach(function(vo) {
+      var b = document.createElement("div");
+      b.className = "shs-vc" + (v.mode === "preset" && v.voice === vo.id ? " on" : "");
+      b.setAttribute("role", "button");
+      b.style.cursor = "pointer";
+      b.innerHTML = '<button class="pl" title="Preview">▶</button><span><b>' + esc(vo.label) + "</b><small>" + esc(vo.blurb) + "</small></span>";
+      b.onclick = function() {
+        W.voice = {
+          mode: "preset",
+          voice: vo.id,
+          key: "",
+          secs: 0,
+          url: ""
+        };
+        pVoice(pane);
+      };
+      b.querySelector(".pl").onclick = function(e) {
+        e.stopPropagation();
+        var btn = this;
+        btn.textContent = "…";
+        var a = new Audio("/studio/api/shorts/voice-preview?voice=" + encodeURIComponent(vo.id)); a.addEventListener("error", ohNeedKeyIfNone);
+        a.onended = a.onerror = function() {
+          btn.textContent = "▶";
+        };
+        a.play().then(function() {
+          btn.textContent = "■";
+        }).catch(function() {
+          btn.textContent = "▶";
+          toast("Preview unavailable");
+        });
+      };
+      host.appendChild(b);
+    });
+    if (!S.voices.length) api("/studio/api/shorts/options").then(function(d) {
+      S.voices = d.voices;
+      if (W && stepName() === "Voice") pVoice(pane);
+    });
+  }
+  function pSource(pane) {
+    pane.innerHTML = '<h4>Upload your video</h4><div class="shs-box"><div class="shs-drop" id="shsSrcDrop"></div></div>' + '<div class="shs-note">Up to 30 seconds. Your words, voice and timing stay as they are — only the look is restyled.</div>';
+    var drop = $("shsSrcDrop");
+    function fill() {
+      if (W.sourceUrl) {
+        drop.innerHTML = '<video src="' + esc(W.sourceUrl) + '" controls playsinline></video><button class="rm" id="shsSrcRm">Remove</button>';
+        $("shsSrcRm").onclick = function(e) {
+          e.stopPropagation();
+          W.sourceKey = "";
+          W.sourceUrl = "";
+          W.sourceSecs = 0;
+          fill();
+        };
+      } else drop.innerHTML = '<div class="ic">' + I.up2 + "</div><b>Upload a video</b>Click or drag &amp; drop to upload";
+      if (!W.sourceUrl) dropWire(drop, "video/*", function(f) {
+        busy(drop, "Uploading…");
+        var local = URL.createObjectURL(f), v = document.createElement("video");
+        v.preload = "metadata";
+        v.src = local;
+        v.onloadedmetadata = function() {
+          W.sourceSecs = isFinite(v.duration) ? v.duration : 0;
+        };
+        upload(f, "source").then(function(r) {
+          W.sourceKey = r.key;
+          W.sourceUrl = local;
+          fill();
+        }).catch(function(e) {
+          fill();
+          toast(e.message);
+        });
+      });
+    }
+    fill();
+  }
+  function words() {
+    return (W.script.match(/\S+/g) || []).length;
+  }
+  function pScript(pane) {
+    var edit = W.useCase === "edit";
+    pane.innerHTML = "<h4>" + (edit ? "Anything you want changed? (optional)" : "Turn your idea into a script and create a video") + "</h4>" + '<textarea class="shs-ta" id="shsScript" placeholder="' + (edit ? "e.g. add punchy captions and warm cinematic grading" : "Write your script here — or describe an idea and press “Generate script”.") + '">' + esc(W.script) + "</textarea>" + '<div class="shs-row"><span>Aspect ratio</span><select id="shsAsp">' + [ "9:16", "1:1", "4:5", "16:9" ].map(function(a) {
+      return "<option" + (W.aspect === a ? " selected" : "") + ">" + a + "</option>";
+    }).join("") + "</select>" + '<span id="shsWc"></span></div>';
+    var ta = $("shsScript");
+    ta.focus();
+    function wc() {
+      $("shsWc").textContent = edit ? "" : words() + " words · ~" + Math.max(5, Math.min(15, Math.ceil(words() / 2.5))) + "s";
+    }
+    ta.oninput = function() {
+      W.script = ta.value;
+      wc();
+      clearTimeout(pScript._t);
+      pScript._t = setTimeout(quoteRefresh, 500);
+    };
+    $("shsAsp").onchange = function() {
+      W.aspect = this.value;
+      quoteRefresh();
+    };
+    wc();
+  }
+  function wScript() {
+    var idea = W.script.trim();
+    if (idea.length < 3) {
+      $("shsWErr").textContent = "Write a few words about your idea first.";
+      return;
+    }
+    var b = $("shsGenScript");
+    b.disabled = true;
+    b.textContent = "Writing…";
+    api("/studio/api/shorts/script", {
+      json: {
+        idea: idea,
+        preset_ref: W.preset ? W.preset.ref : "",
+        duration: 10
+      }
+    }).then(function(r) {
+      W.script = r.script;
+      W.err = "";
+      wRender();
+    }).catch(function(e) {
+      b.disabled = false;
+      b.innerHTML = I.wand + "Generate script";
+      $("shsWErr").textContent = e.message;
+    });
+  }
+  function quoteRefresh() {
+    var q = $("shsQ");
+    if (!q || !W) return;
+    var edit = W.useCase === "edit", hasRef = !!(W.referenceKey || W.preset && W.preset.reference_url);
+    var qs = "use_case=" + W.useCase + "&aspect_ratio=" + encodeURIComponent(W.aspect) + "&words=" + words() + "&voice_mode=" + W.voice.mode + "&voice_secs=" + (W.voice.secs || 0) + "&source_secs=" + (W.sourceSecs || 0) + "&ref_video=" + (!edit && hasRef ? 1 : 0) + "&character=" + (!edit && (W.charKey || W.charAvatar) ? 1 : 0);
+    api("/studio/api/shorts/estimate?" + qs).then(function(r) {
+      var el = $("shsQ");
+      if (el) el.textContent = r.available ? "· ≈ $" + r.total.toFixed(2) : "";
+    }).catch(function() {});
+  }
+  function wGenerate() {
+    var edit = W.useCase === "edit";
+    if (!edit && !W.script.trim()) {
+      $("shsWErr").textContent = "Write or generate a script first.";
+      return;
+    }
+    var b = $("shsGenVideo");
+    b.disabled = true;
+    var body = {
+      use_case: W.useCase,
+      preset_ref: W.preset ? W.preset.ref : "",
+      aspect_ratio: W.aspect,
+      script: W.script.trim()
+    };
+    if (edit) {
+      body.source_key = W.sourceKey;
+      body.source_secs = W.sourceSecs;
+    } else {
+      if (W.referenceKey) body.reference_key = W.referenceKey;
+      if (W.charAvatar) body.avatar_id = W.charAvatar; else if (W.charKey) body.character_key = W.charKey;
+      body.voice = {
+        mode: W.voice.mode,
+        voice: W.voice.voice,
+        key: W.voice.key,
+        secs: W.voice.secs
+      };
+    }
+    api("/studio/api/shorts/generate", {
+      json: body
+    }).then(function() {
+      ovClose();
+      toast("Generating your short — it will appear in History.");
+      setTab("history");
+    }).catch(function(e) {
+      b.disabled = false;
+      if (!creditsErr(e)) $("shsWErr").textContent = e.message;
+    });
+  }
+  function stopPoll() {
+    if (S.poll) {
+      clearTimeout(S.poll);
+      S.poll = null;
+    }
+  }
+  function loadGens() {
+    api("/studio/api/shorts/generations").then(function(d) {
+      S.gens = d.generations;
+      histRender();
+      stopPoll();
+      if (S.tab === "history" && S.gens.some(function(g) {
+        return g.status === "pending";
+      })) S.poll = setTimeout(loadGens, 6e3);
+    }).catch(function(e) {
+      $("shsHGrid").innerHTML = '<div class="shs-empty">' + esc(e.message) + "</div>";
+    });
+  }
+  function histRender() {
+    var g = $("shsHGrid");
+    if (!S.gens.length) {
+      g.innerHTML = '<div class="shs-empty">Nothing yet — press “Start generating” on Explore.</div>';
+      return;
+    }
+    g.innerHTML = "";
+    S.gens.forEach(function(x) {
+      var c = document.createElement("div");
+      c.className = "shs-card";
+      var inner = "";
+      if (x.status === "completed" && x.media_urls.length) inner = '<video src="' + esc(x.media_urls[0]) + '" muted loop playsinline preload="metadata"></video>'; else if (x.status === "failed") inner = '<div class="shs-st err">⚠️<span>' + esc(x.error || "Generation failed") + "</span></div>"; else inner = '<div class="shs-st"><div class="shs-spin"></div><span>Generating…<br><small>usually a few minutes</small></span></div>';
+      var done = x.status === "completed" && x.media_urls.length;
+      c.innerHTML = inner + '<div class="shs-acts">' + (done ? '<button data-a="pub">Publish</button>' : "") + '<button data-a="del">Delete</button></div>' + '<span class="t">' + esc(x.preset_title || (x.use_case === "edit" ? "Edited video" : "Short")) + "<small>" + esc(x.script || "") + "</small></span>";
+      var v = c.querySelector("video");
+      if (v) {
+        c.onmouseenter = function() {
+          v.play().catch(function() {});
+        };
+        c.onmouseleave = function() {
+          v.pause();
+          v.currentTime = 0;
+        };
+        c.style.cursor = "pointer";
+      }
+      c.onclick = function(e) {
+        var a = e.target.closest("[data-a]");
+        if (a) {
+          e.stopPropagation();
+          if (a.dataset.a === "del") {
+            if (confirm("Delete this short?")) api("/studio/api/shorts/generations/" + x.id, {
+              method: "DELETE"
+            }).then(loadGens).catch(function(er) {
+              toast(er.message);
+            });
+          } else publishModal(x.id);
+          return;
+        }
+        if (done) lb(x.media_urls[0]);
+      };
+      g.appendChild(c);
+    });
+  }
+  function publishModal(preId) {
+    api("/studio/api/shorts/generations?limit=80").then(function(d) {
+      var ok = d.generations.filter(function(g) {
+        return g.status === "completed" && g.media_urls.length;
+      });
+      if (!ok.length) {
+        toast("Finish a short first — then you can publish it.");
+        return;
+      }
+      var sel = preId || ok[0].id;
+      $("shsMd").innerHTML = '<div class="shs-mh"><h3>Publish preset</h3><button class="shs-x" id="shsXx">&times;</button></div>' + '<div class="shs-mb"><div class="shs-pane"><div class="shs-note">Pick a finished short. Its reference, character, prompt and script are shared so others can recreate it.</div><div class="shs-pick" id="shsPubPick" style="margin-bottom:18px"></div>' + '<div class="shs-box"><input id="shsPT" class="shs-ta" style="min-height:0;height:56px;padding:0 18px;font-size:18px;margin-bottom:10px" maxlength="80" placeholder="Title">' + '<textarea id="shsPD" class="shs-ta" style="min-height:90px;padding:14px 18px;font-size:16px;margin-bottom:10px" maxlength="280" placeholder="Short description"></textarea>' + '<input id="shsPG" class="shs-ta" style="min-height:0;height:50px;padding:0 18px;font-size:16px" placeholder="Tags, e.g. storytime, ugc"></div></div></div>' + '<div class="shs-mf"><span class="shs-err" id="shsWErr"></span><button class="shs-btn lime" id="shsPubGo">Publish</button></div>';
+      ovOpen();
+      $("shsXx").onclick = ovClose;
+      var host = $("shsPubPick");
+      function draw() {
+        host.innerHTML = "";
+        ok.forEach(function(g) {
+          var b = document.createElement("button");
+          b.className = "shs-pk" + (g.id === sel ? " on" : "");
+          b.innerHTML = '<video src="' + esc(g.media_urls[0]) + '" muted playsinline preload="metadata"></video><span class="l">' + esc(g.preset_title || "Short") + "</span>";
+          b.onclick = function() {
+            sel = g.id;
+            draw();
+          };
+          host.appendChild(b);
+        });
+      }
+      draw();
+      $("shsPubGo").onclick = function() {
+        var btn = this;
+        btn.disabled = true;
+        api("/studio/api/shorts/presets", {
+          json: {
+            generation_id: sel,
+            title: $("shsPT").value,
+            description: $("shsPD").value,
+            tags: $("shsPG").value
+          }
+        }).then(function() {
+          ovClose();
+          toast("Published!");
+          S.shelf = "community";
+          Array.prototype.forEach.call($("shsShelf").children, function(x) {
+            x.classList.toggle("on", x.dataset.s === "community");
+          });
+          setTab("explore");
+          loadPresets();
+        }).catch(function(e) {
+          btn.disabled = false;
+          $("shsWErr").textContent = e.message;
+        });
+      };
+    }).catch(function(e) {
+      toast(e.message);
+    });
+  }
+  $("shsPublish").onclick = function() {
+    publishModal(0);
+  };
+  loadPresets();
+  if (location.hash === "#history") setTab("history");
+})();
+</script>
+</body>
+</html>
