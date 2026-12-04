@@ -213,6 +213,8 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
 
     has_video = bool(body.get("input_video_url")) or any(
         isinstance(r, dict) and r.get("type") == "video_url" for r in body.get("input_references") or [])
+    if body.get("studio_tool") == "edit_video":   # the Edit Video card says so: some models are also Remix / Motion Control models
+        return "edit_video"
     if is_remix(body):
         return "remix"
     if listed("upscale"):
