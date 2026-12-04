@@ -150,17 +150,52 @@ function evAddTile(box, id, label, fileId) {
   box.appendChild(add);
 }
 
+// The most of one kind any host of the picked model takes, alongside what is already attached of the other kind.
+function evLimit(video) {
+  var cur = evCur(), max = 0;
+  Object.keys(EV.models).forEach(function(k) {
+    var m = EV.models[k];
+    if (m.family !== cur.family) return;
+    if (video ? m.photos >= EV.photos.length : (m.video_refs || 0) >= EV.videos.length) max = Math.max(max, (video ? m.video_refs : m.photos) || 0);
+  });
+  return max;
+}
+
+function evAddCard(box, id, title, video, fileId) {
+  evAddTile(box, id, "", fileId);
+  var card = box.lastChild;
+  card.className += " empty";
+  card.innerHTML = '<span class="tl-upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b></b><small></small>';
+  card.querySelector("b").textContent = title;
+  card.querySelector("small").textContent = (!video && evCur().needs_photo ? "(required, up to {n})" : "(optional, up to {n})").replace("{n}", evLimit(video));
+}
+
 function evRefreshPhotos() {
   var cur = evCur(), box = document.getElementById("evPhotos");
   box.innerHTML = "";
-  EV.photos.forEach(function(u, i) {
-    evThumb(box, EV.photos, i, "img");
+  var kinds = [
+    { list: EV.photos, tag: "img", video: false, room: evHostFor(EV.photos.length + 1, EV.videos.length) >= 0,
+      id: "evPhotoAdd", card: "Add reference image", tile: "+ Reference photo", file: "evPhotoFile" },
+    { list: EV.videos, tag: "video", video: true, room: evHostFor(EV.photos.length, EV.videos.length + 1) >= 0,
+      id: "evVideoAdd", card: "Add reference video", tile: "+ Reference video", file: "evVideoRefFile" }
+  ].filter(function(k) { return k.list.length || k.room; });
+  // A card while nothing of a kind is attached (two cards share the row), then thumbnails with a small add tile.
+  var cardsOnly = kinds.every(function(k) { return !k.list.length; });
+  kinds.forEach(function(k, n) {
+    if (n && !cardsOnly) {
+      var br = document.createElement("span");
+      br.className = "ev-br";
+      box.appendChild(br);
+    }
+    if (!k.list.length) {
+      evAddCard(box, k.id, k.card, k.video, k.file);
+      return;
+    }
+    k.list.forEach(function(u, i) {
+      evThumb(box, k.list, i, k.tag);
+    });
+    if (k.room) evAddTile(box, k.id, k.tile, k.file);
   });
-  EV.videos.forEach(function(u, i) {
-    evThumb(box, EV.videos, i, "video");
-  });
-  if (evHostFor(EV.photos.length + 1, EV.videos.length) >= 0) evAddTile(box, "evPhotoAdd", "+ Reference photo", "evPhotoFile");
-  if (evHostFor(EV.photos.length, EV.videos.length + 1) >= 0) evAddTile(box, "evVideoAdd", "+ Reference video", "evVideoRefFile");
   var note = evPhotoProblem();
   if (!note && !cur.photos && !cur.video_refs) note = "This model edits from text only.";
   if (!note && !cur.uses_prompt) note = "This model uses only the photo and ignores the text.";
