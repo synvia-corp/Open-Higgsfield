@@ -14,7 +14,6 @@
 .mk-extra .studio-pickbtn{max-width:230px;height:30px;padding:0 10px;font-size:12px;border-radius:999px;background:transparent}
 .mk-extra .studio-pickbtn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
 .mk-extra .studio-dd{left:auto;right:0}
-.mk-extra .studio-toggle{height:30px;padding:0 10px;font-size:12px;border-radius:999px}
 .mk-wrap .mkt-row{margin:0;gap:5px;flex-wrap:wrap}
 .mk-wrap .mkt-row>.mk-step{flex:none}
 .mk-wrap .mkt-row .mkt-chip,.mk-pick select,.mk-step{height:38px;border-radius:999px;border:0;background-color:var(--surface-3);color:var(--text);font:inherit;font-size:13px;font-weight:500}

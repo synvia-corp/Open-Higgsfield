@@ -534,7 +534,6 @@
         </div>
         <div class="studio-dd-flyout" id="mkFlyout"></div>
           </div>
-          <label class="studio-toggle" id="mkSpeechWrap" style="display:none" title="Spoken dialogue / voiceover"><span>Dialogue</span><input type="checkbox" id="mkSpeech" checked><i class="sw"></i></label>
         </div>
       </div>
       <div class="mkt-row" id="mkRow2">
@@ -1418,8 +1417,6 @@ function refThumbs(ta, getItems, watch, opts) {
     fillSelect("mkRes", ro, S.res);
     $("mkRes").style.display = ro.length ? "" : "none";
     $("mkRes").title = vid ? "Video resolution" : "Image resolution (output size)";
-    $("mkSpeechWrap").style.display = vid ? "" : "none";
-    $("mkSpeech").checked = S.speech;
     $("mkNote").textContent = noPerson && S.avatar ? "“" + S.style.label + "” never shows a person, so your avatar is left out." : "";
     var rf = $("mkRefs");
     rf.innerHTML = "";
@@ -1465,9 +1462,6 @@ function refThumbs(ta, getItems, watch, opts) {
   $("mkRes").onchange = function() {
     S.res = this.value;
     chipsRender();
-  };
-  $("mkSpeech").onchange = function() {
-    S.speech = this.checked;
   };
   $("mkChipStyle").onclick = function() {
     mOpen("styles", {
@@ -2187,7 +2181,6 @@ function refThumbs(ta, getItems, watch, opts) {
         aspect_ratio: S.aspect,
         count: S.count,
         duration: S.dur,
-        speech: S.speech,
         hook: $("mkHook").value,
         setting: $("mkSetting").value,
         extra_image_keys: S.refs.map(function(r) {
