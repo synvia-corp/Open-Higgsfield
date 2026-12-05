@@ -83,31 +83,6 @@ function evCur() {
   };
 }
 
-function evTakes(m, nPhotos, nVideos) {
-  return m.photos >= nPhotos && (m.video_refs || 0) >= nVideos;
-}
-
-function evHostFor(nPhotos, nVideos) {
-  var sel = document.getElementById("evModel"), cur = evCur();
-  if (evTakes(cur, nPhotos, nVideos)) return sel.selectedIndex;
-  for (var i = 0; i < sel.options.length; i++) {
-    var m = EV.models[sel.options[i].value];
-    if (m.family === cur.family && evTakes(m, nPhotos, nVideos)) return i;
-  }
-  return -1;
-}
-
-function evFitHost() {
-  var sel = document.getElementById("evModel");
-  if (!EV.photos.length && !EV.videos.length) return;
-  var i = evHostFor(EV.photos.length, EV.videos.length);
-  if (i >= 0 && i !== sel.selectedIndex) {
-    sel.selectedIndex = i;
-    stMiniPickerRefresh("evModel");
-    if (window.tlSyncModel) tlSyncModel();
-  }
-}
-
 function evPhotoProblem() {
   var cur = evCur(), n = EV.photos.length, v = EV.videos.length;
   if (n > cur.photos) return cur.photos ? "This model takes up to {n} photo(s). Remove some or pick another model.".replace("{n}", cur.photos) : "This model takes no photos. Remove them or pick another model.";
@@ -150,35 +125,44 @@ function evAddTile(box, id, label, fileId) {
   box.appendChild(add);
 }
 
-// The most of one kind any host of the picked model takes, alongside what is already attached of the other kind.
+// The most of one kind the picked host takes. The host is never changed for the user.
 function evLimit(video) {
-  var cur = evCur(), max = 0;
-  Object.keys(EV.models).forEach(function(k) {
+  return (video ? evCur().video_refs : evCur().photos) || 0;
+}
+
+// Whether any host of the picked model takes this kind at all.
+function evFamilyTakes(video) {
+  var cur = evCur();
+  return Object.keys(EV.models).some(function(k) {
     var m = EV.models[k];
-    if (m.family !== cur.family) return;
-    if (video ? m.photos >= EV.photos.length : (m.video_refs || 0) >= EV.videos.length) max = Math.max(max, (video ? m.video_refs : m.photos) || 0);
+    return m.family === cur.family && !!(video ? m.video_refs : m.photos);
   });
-  return max;
 }
 
 function evAddCard(box, id, title, video, fileId) {
   evAddTile(box, id, "", fileId);
-  var card = box.lastChild;
+  var card = box.lastChild, limit = evLimit(video);
   card.className += " empty";
   card.innerHTML = '<span class="tl-upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b></b><small></small>';
   card.querySelector("b").textContent = title;
-  card.querySelector("small").textContent = (!video && evCur().needs_photo ? "(required, up to {n})" : "(optional, up to {n})").replace("{n}", evLimit(video));
+  if (!limit) {
+    card.className += " off";
+    card.onclick = null;
+    card.querySelector("small").textContent = video ? "The host doesn't support reference video" : "The host doesn't support reference images";
+    return;
+  }
+  card.querySelector("small").textContent = (!video && evCur().needs_photo ? "(required, up to {n})" : "(optional, up to {n})").replace("{n}", limit);
 }
 
 function evRefreshPhotos() {
   var cur = evCur(), box = document.getElementById("evPhotos");
   box.innerHTML = "";
   var kinds = [
-    { list: EV.photos, tag: "img", video: false, room: evHostFor(EV.photos.length + 1, EV.videos.length) >= 0,
+    { list: EV.photos, tag: "img", video: false, room: EV.photos.length < evLimit(false),
       id: "evPhotoAdd", card: "Add reference image", tile: "+ Reference photo", file: "evPhotoFile" },
-    { list: EV.videos, tag: "video", video: true, room: evHostFor(EV.photos.length, EV.videos.length + 1) >= 0,
+    { list: EV.videos, tag: "video", video: true, room: EV.videos.length < evLimit(true),
       id: "evVideoAdd", card: "Add reference video", tile: "+ Reference video", file: "evVideoRefFile" }
-  ].filter(function(k) { return k.list.length || k.room; });
+  ].filter(function(k) { return k.list.length || k.room || evFamilyTakes(k.video); });
   // A card while nothing of a kind is attached (two cards share the row), then thumbnails with a small add tile.
   var cardsOnly = kinds.every(function(k) { return !k.list.length; });
   kinds.forEach(function(k, n) {
@@ -214,14 +198,16 @@ function evShowErr(msg) {
   e.classList.toggle("show", !!msg);
 }
 
-function evUploadRefs(input, list, limitFor) {
+function evUploadRefs(input, list, limit) {
   var files = Array.prototype.slice.call(input.files || []);
   input.value = "";
   files.forEach(function(file) {
-    if (limitFor(list.length + EV.busy + 1) < 0) return;
+    if (list.length + (list.pending || 0) >= limit) return;
+    list.pending = (list.pending || 0) + 1;
     EV.busy++;
     evMaybeEnable();
     stToolUpload(file, document.getElementById("evPhotos")).then(function(res) {
+      list.pending--;
       EV.busy--;
       if (!res.ok) {
         evMaybeEnable();
@@ -230,8 +216,9 @@ function evUploadRefs(input, list, limitFor) {
       }
       evShowErr("");
       list.push(res.d.url);
-      evModelChanged();
+      evRefreshPhotos();
     }).catch(function() {
+      list.pending--;
       EV.busy--;
       evMaybeEnable();
       evShowErr("Network error — try again.");
@@ -240,15 +227,11 @@ function evUploadRefs(input, list, limitFor) {
 }
 
 function evUploadPhotos(input) {
-  evUploadRefs(input, EV.photos, function(n) {
-    return evHostFor(n, EV.videos.length);
-  });
+  evUploadRefs(input, EV.photos, evLimit(false));
 }
 
 function evUploadVideoRefs(input) {
-  evUploadRefs(input, EV.videos, function(n) {
-    return evHostFor(EV.photos.length, n);
-  });
+  evUploadRefs(input, EV.videos, evLimit(true));
 }
 
 document.addEventListener("DOMContentLoaded", evLoadModels);
@@ -259,7 +242,6 @@ document.addEventListener("DOMContentLoaded", evLoadModels);
 })();
 
 function evModelChanged() {
-  evFitHost();
   evRefreshPhotos();
   var sel = document.getElementById("evModel"), r = document.getElementById("evResolution");
   var o = sel.options[sel.selectedIndex], list = o && o.getAttribute("data-res");
