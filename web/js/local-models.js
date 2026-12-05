@@ -12,10 +12,11 @@
     if (state.slug !== current) return;
     box.hidden = false;
     bar.hidden = !state.downloading;
-    button.hidden = state.ready || state.downloading;
+    button.hidden = !state.installed || state.ready || state.downloading;
     button.textContent = (state.done_bytes ? 'Continue download' : 'Download') + ' (' + gb(state.total_bytes - state.done_bytes) + ')';
     bar.value = state.done_bytes / state.total_bytes;
-    text.textContent = state.ready ? 'Runs on this computer. Free, no API key, nothing is uploaded.'
+    text.textContent = !state.installed ? 'To run it on this computer, install the engine and restart: pip install -r requirements-local.txt (see the README).'
+      : state.ready ? 'Runs on this computer. Free, no API key, nothing is uploaded.'
       : state.downloading ? 'Downloading ' + gb(state.done_bytes) + ' of ' + gb(state.total_bytes)
       : state.error || 'Download the model once to use it. License: ' + state.license + '.';
     clearTimeout(timer);

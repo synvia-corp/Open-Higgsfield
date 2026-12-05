@@ -136,7 +136,7 @@ async def forget_key(request: Request):
 async def catalog(request: Request, kind: str = "video", local: bool = False):
     models = current(request)[0].catalog(kind)
     # only the create page asks for local models: the studios' pickers cannot run them
-    return {"models": models + localgen.catalog(kind) if local else models}
+    return {"models": localgen.add_to_catalog(models, kind) if local else models}
 
 
 @app.get("/studio/api/local/models/{name}")
