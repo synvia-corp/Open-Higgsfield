@@ -142,6 +142,8 @@ function stMiniPickerRefresh(selId) {
   if (!sel || !btn || !sel.options.length) return;
   var o = sel.options[sel.selectedIndex] || sel.options[0], p = stMiniPickerParts(o);
   btn.firstChild.textContent = o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label + " · " + p.name : p.name;
+  // A pick fires no "change" event: the panel's hero follows from here.
+  if (typeof tlSyncModel === "function") tlSyncModel();
 }
 
 function stMiniPickerHideFly(selId) {
