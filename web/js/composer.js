@@ -1338,6 +1338,12 @@ function stResRank(r) {
   return 0;
 }
 
+function stHasLocalHost(it) {
+  return it.providers.some(function(p) {
+    return p.slug.indexOf("local/") === 0;
+  });
+}
+
 function stModelChips(it) {
   var chips = [];
   var best = null;
@@ -1358,6 +1364,7 @@ function stModelChips(it) {
   });
   if (lo !== null) chips.push('<span class="studio-dd-chip" title="Clip length">' + icoLen + (lo === hi ? lo + "s" : lo + "s–" + hi + "s") + "</span>");
   var n = it.providers.length;
+  if (stHasLocalHost(it)) chips.push('<span class="studio-dd-chip">Local</span>');
   chips.push('<span class="studio-dd-chip">' + (n > 1 ? "{n} hosts" : "{n} host").replace("{n}", n) + "</span>");
   if (it.nsfw) chips.push('<span class="studio-dd-chip nsfw">NSFW</span>');
   return chips.join("");
@@ -1368,7 +1375,7 @@ function stRenderDDList(q) {
   var listEl = document.getElementById("stModelList");
   var items = modelsForMode();
   var filtered = items.filter(function(it) {
-    return it.label.toLowerCase().indexOf(q) !== -1;
+    return it.label.toLowerCase().indexOf(q) !== -1 || q === "local" && stHasLocalHost(it);
   });
   stHideFlyout();
   if (!filtered.length) {

@@ -42,7 +42,8 @@ def _file(role: str, repo: str, revision: str, path: str, size: int, sha256: str
 # `role` is the engine argument that takes the file. Revisions and checksums are pinned.
 MODELS = {
     "local/z-image-turbo": {
-        "key": "local-zimageturbo", "label": "Z-Image Turbo (local)", "creator": "Tongyi-MAI", "license": "Apache-2.0",
+        # `key` is the cloud catalog's name for the same model, so this computer is listed as one of its hosts
+        "key": "tongyimaizimageturbo", "label": "z-image-turbo", "creator": "Alibaba", "license": "Apache-2.0",
         "steps": 8, "cfg_scale": 1.0,
         "files": [
             _file("diffusion_model_path", "leejet/Z-Image-Turbo-GGUF", "c61c0e422dc8b541b7548cf33a4ef8302b0f8085",
@@ -71,16 +72,35 @@ def is_local(model: object) -> bool:
     return str(model or "").startswith("local/")
 
 
-def catalog(kind: str) -> list[dict]:
-    """Rows for the model picker, in the same shape as a provider's."""
-    if kind != "image" or not installed():
-        return []
-    return [{"key": m["key"], "label": m["label"], "creator": m["creator"], "providers": [{
-        "slug": slug, "provider": "This computer", "modes": ["text_to_image"], "price": "Free", "price_value": 0,
+def _host(slug: str) -> dict:
+    """This computer as a host in the model picker. Until the engine is installed it has no price, so the picker
+    never chooses it by itself."""
+    ready_to_use = installed()
+    return {
+        "slug": slug, "provider": "This computer", "modes": ["text_to_image"],
+        "price": "Free" if ready_to_use else "Free, needs setup", "price_value": 0 if ready_to_use else None,
         "end_image": False, "ratios": list(SIZES), "img_tiers": [], "img_qualities": [], "custom_size": "",
         "durations": None, "ref_max_total_secs": None, "resolutions": [], "res_prices": None,
         "ref_video_billed": False, "default_resolution": None, "img_formats": [], "img_backgrounds": [],
-        "img_format_text_only": False}]} for slug, m in MODELS.items()]
+        "img_format_text_only": False}
+
+
+def add_to_catalog(models: list[dict], kind: str) -> list[dict]:
+    """The provider's models with this computer added: first among the hosts once the engine is installed, last
+    before that. A model the provider does not have gets its own row."""
+    if kind != "image":
+        return models
+    models = list(models)                       # the provider keeps its own list: never change it in place
+    for slug, model in MODELS.items():
+        host = _host(slug)
+        at = next((i for i, row in enumerate(models) if row["key"] == model["key"]), None)
+        if at is None:
+            models.append({"key": model["key"], "label": model["label"], "creator": model["creator"],
+                           "providers": [host]})
+            continue
+        hosts = models[at]["providers"]
+        models[at] = {**models[at], "providers": [host, *hosts] if installed() else [*hosts, host]}
+    return models
 
 
 # ── files ────────────────────────────────────────────────────────────────────────────────
@@ -107,6 +127,7 @@ def status(slug: str) -> dict:
         done += file["size"] if _have(slug, file) else part.stat().st_size if part.is_file() else 0
     job = _downloads.get(slug) or {}
     return {"slug": slug, "label": MODELS[slug]["label"], "license": MODELS[slug]["license"], "ready": ready(slug),
+            "installed": installed(),
             "downloading": bool(job.get("running")), "error": job.get("error"), "done_bytes": done,
             "total_bytes": sum(f["size"] for f in files)}
 
@@ -177,8 +198,10 @@ def start_download(slug: str) -> None:
 async def generate_image(body: dict) -> list[Output]:
     """Runs in a separate process, so running out of memory cannot take the app down with it."""
     slug = str(body.get("model") or "")
-    if slug not in MODELS or not installed():
+    if slug not in MODELS:
         raise ProviderError("That local model is not available.", 400)
+    if not installed():
+        raise ProviderError("Install the local engine first: see Local models in the README.", 400)
     if not ready(slug):
         raise ProviderError("Download this model first.", 400)
     if body.get("input_references"):
