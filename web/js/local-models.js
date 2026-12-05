@@ -15,8 +15,10 @@
     button.hidden = !state.installed || state.ready || state.downloading;
     button.textContent = (state.done_bytes ? 'Continue download' : 'Download') + ' (' + gb(state.total_bytes - state.done_bytes) + ')';
     bar.value = state.done_bytes / state.total_bytes;
-    text.textContent = !state.installed ? 'To run it on this computer, install the engine and restart: pip install -r requirements-local.txt (see the README).'
-      : state.ready ? 'Runs on this computer. Free, no API key, nothing is uploaded.'
+    var setup = state.kind === 'video' ? 'build the video engine and restart: sh scripts/build_video_engine.sh'
+      : 'install the engine and restart: pip install -r requirements-local.txt';
+    text.textContent = !state.installed ? 'To run it on this computer, ' + setup + ' (see the README).'
+      : state.ready ? 'Runs on this computer. Free, no API key, nothing is uploaded.' + (state.kind === 'video' ? ' One video takes several minutes. License: ' + state.license + '.' : '')
       : state.downloading ? 'Downloading ' + gb(state.done_bytes) + ' of ' + gb(state.total_bytes)
       : state.error || 'Download the model once to use it. License: ' + state.license + '.';
     clearTimeout(timer);

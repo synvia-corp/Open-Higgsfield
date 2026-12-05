@@ -46,9 +46,9 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 
 | | Image: Z-Image Turbo | Video: MiniMax H3 |
 |---|---|---|
-| Runs in | Open Higgsfield itself | [ComfyUI](https://github.com/Comfy-Org/ComfyUI), a separate app. **Open Higgsfield cannot connect to it yet** |
-| GPU we tested | RTX A4000 16 GB | L40S 48 GB; RTX 5090 32 GB with an older ComfyUI |
-| Download | 6.7 GB | about 42 GB |
+| Runs in | Open Higgsfield itself | Open Higgsfield itself |
+| GPU we tested | RTX A4000 16 GB | NVIDIA L4 24 GB |
+| Download | 6.7 GB | 35.5 GB |
 | License | Apache-2.0 | [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), **with excluded countries** (see below) |
 
 Running a model yourself needs no API key.
@@ -122,7 +122,7 @@ Good to know:
 - One request is generated at a time, and the model is loaded again for each request.
 - Not tested yet: generating on a Mac, Windows, AMD, and cards with 8 GB or less.
 
-### Video: MiniMax H3 with ComfyUI
+### Video: MiniMax H3
 
 **Read the license first.** The [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE)
 is not an open-source license. As published on 2 August 2026:
@@ -133,86 +133,52 @@ is not an open-source license. As published on 2 August 2026:
 - Commercial products must prominently display "MiniMax H3".
 - Outputs may not be used to improve other AI models.
 
-Check the current text yourself. If it does not cover you, do not follow these steps; use a hosted API that offers
-H3 instead.
+Check the current text yourself. If it does not cover you, do not follow these steps; pick a cloud host for
+**minimax/h3** instead.
 
-**Hardware.** One RTX 5090 (32 GB). We suggest at least 64 GB of system memory and 120 GB of disk: in our test an
-80 GB disk was nearly full, and the ComfyUI process died during a large job in a container limited to about 43 GB of
-memory (probably the cause, not confirmed).
+You need an NVIDIA card with 24 GB (what we tested), at least 64 GB of disk, git, cmake, a C++ compiler, the CUDA
+toolkit and ffmpeg.
 
-**Steps** (on your own Linux machine with an NVIDIA GPU, or on a RunPod pod with
-`runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04`, TCP port 22 exposed). The NVIDIA driver must support
-CUDA 13 (version 580 or newer; on RunPod, filter hosts by CUDA version 13.0):
-
-1. Install ComfyUI in its own environment, with a PyTorch built for CUDA 13:
+1. Follow the [Quick start](#quick-start) up to `pip install -r requirements.txt`.
+2. Build the video engine ([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)) into `./engine`.
+   With CUDA this took 20 to 30 minutes on a rented machine with 13 CPU cores:
 
    ```bash
-   git clone https://github.com/Comfy-Org/ComfyUI.git
-   cd ComfyUI
-   python3 -m venv .venv && . .venv/bin/activate
-   pip install torch==2.14.1 torchvision==0.29.1 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu130
-   pip install -r requirements.txt
-   pip install -U huggingface_hub
-   python -c "import torch; assert torch.cuda.is_available() and hasattr(torch, 'float4_e2m1fn_x2'); print('ok')"
+   sh scripts/build_video_engine.sh
    ```
 
-2. Download the files for text-to-video and image-to-video (about 42 GB; do not clone the whole repository):
+   To use an `sd-cli` you already have, set `SD_CLI` to its path instead.
+3. Start the app with `python app.py` and open http://localhost:8787.
+4. On the Video page, open the model list, type `local`, pick **minimax/h3** and then the host **This computer**.
+   Press **Download** (once, 35.5 GB).
+5. Write a prompt and generate. For image to video, add a start frame (and, if you like, an end frame).
 
-   ```bash
-   hf download Comfy-Org/MiniMax-H3 \
-     diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors \
-     text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors \
-     vae/minimax_h3_video_vae_int8_convrot.safetensors \
-     vae/minimax_h3_audio_vae_fp32.safetensors \
-     loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors \
-     --local-dir models
-   ```
+**On a rented RunPod GPU**, follow the [steps for images](#image-z-image-turbo-on-a-rented-runpod-gpu) with these
+changes: a 24 GB card, image `runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04`, 100 GB of container
+disk, and instead of installing `requirements-local.txt`:
 
-3. Start ComfyUI, listening on this machine only:
+```bash
+apt-get update && apt-get install -y ffmpeg
+pip install cmake
+sh scripts/build_video_engine.sh
+```
 
-   ```bash
-   python main.py --listen 127.0.0.1 --port 8188
-   ```
+What we measured (December 2026, NVIDIA L4 24 GB, 864x480, 20 steps):
 
-4. On a pod, open a tunnel from your computer:
-   `ssh -L 8188:127.0.0.1:8188 root@<pod-ip> -p <ssh-port> -i ~/.ssh/id_ed25519`
-5. Open one of these links (the first load can take a minute or two through a tunnel):
-   - Text to video: http://localhost:8188/?template=video_minimax_h3_t2v&source=default
-   - Image to video: http://localhost:8188/?template=video_minimax_h3_i2v&source=default (choose your picture in
-     **Load Image**)
+| Video | Time, including loading the model |
+|---|---|
+| 2 seconds (56 frames), text to video | about 4 minutes |
+| 5 seconds (124 frames), text to video, from the app | about 9.5 minutes |
 
-   You can also pick them in the template library. Do not pick the H3 templates marked **API**: they call a paid cloud
-   service instead of your GPU.
-6. Write your prompt and press **Run**. The settings that matter:
-   - `duration`: length in seconds (default 5, which gives 124 frames at 24 fps; the trained range is about 5 to 15).
-   - **Resolution Selector** → `megapixels`: the default 0.4 gives 864x480 at 16:9; 0.98 gives the model's native
-     1344x768.
-   - `turbo_mode`: 8 steps instead of 20, with some loss in motion and sound quality.
-7. The video, with sound, is saved under `output/video/`. Copy it, then terminate the pod.
-
-What we measured in December 2026 (ComfyUI 0.47.0, L40S, 5-second videos, text to video):
-
-| Size | Steps | Time |
-|---|---|---|
-| 864x480 (template default) | 20 | 2 minutes, including loading the model |
-| 1344x768 | 8 (`turbo_mode`) | 2 minutes 50 seconds, including loading the model |
-| 1344x768 | 20 | 5 minutes 20 seconds |
-
-The two 1344x768 runs used `python main.py ... --reserve-vram 14` to leave about the memory of a 32 GB card; graphics
-memory peaked at about 32 GB. On a real RTX 5090 (September 2026, older ComfyUI), a 10-second 1344x768 video took
-21.5 minutes at 20 steps.
+Graphics memory peaked at about 13 GB for the 2-second video; we saw 15 GB during the 5-second one.
 
 Good to know:
 
-- **Use PyTorch built for CUDA 13.** With a CUDA 12.8 build, current ComfyUI warns "Performance will be terrible" and
-  turns off its fast kernels.
-- **A job can report success and produce nothing.** With PyTorch older than 2.8, ComfyUI marked the request
-  successful but wrote no video. Look at the server log and the `output/` folder.
-- Long runs of large jobs may need ComfyUI restarted between them.
-- RTX 5090 pods are often out of stock. Another card with 32 GB or more also works.
-- ComfyUI has no sign-in. Never expose port 8188 to the internet.
-- Reference-to-video uses different files and was not tested; see
-  [ComfyUI's H3 guide](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native).
+- Sizes are about 480p, in 16:9, 9:16, 1:1, 4:3 or 3:4. Lengths are about 2 or 5 seconds, always with sound.
+- Text to video, and first and last frame. No reference pictures, videos or audio.
+- One generation runs at a time, and the model is loaded again for each one. Videos wait their turn.
+- If you close or restart the app, a video still being made is lost.
+- Not tested yet: Mac, Windows, AMD, cards with less than 24 GB, and last-frame guidance.
 
 ## Your data
 
@@ -245,6 +211,7 @@ Environment variables, all optional (see `.env.example`):
 | `HOST` | `127.0.0.1` | Address to listen on |
 | `DATA_DIR` | `./data` | Where your library is kept |
 | `MODELS_DIR` | `./models` | Where local model files are kept |
+| `SD_CLI` | `./engine/build/bin/sd-cli` | The program that makes videos on this computer |
 
 This app is made for one person on their own computer. It has no user accounts: **anyone who can reach it can
 see the library**, and can spend your credits if `VIDEOROUTER_API_KEY` is set. Do not put it on a public address
