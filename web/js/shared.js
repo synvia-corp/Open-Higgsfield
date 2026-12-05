@@ -309,7 +309,8 @@ function pollVideo(videoId) {
         updateGalleryItem(videoId, [], true, msg);
         return;
       }
-      if (Date.now() - startedAt > GIVE_UP_MS) {
+      // a video made on this computer can take much longer than a cloud one
+      if (Date.now() - startedAt > GIVE_UP_MS && videoId.indexOf("local-") !== 0) {
         delete ST.polling[videoId];
         return;
       }

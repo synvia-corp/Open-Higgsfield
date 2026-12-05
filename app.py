@@ -7,6 +7,7 @@ import asyncio
 import logging
 import os
 import re
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -34,7 +35,7 @@ log = logging.getLogger("open-higgsfield")
 
 # what calls a model (and costs money): without a key the page is sent to Settings
 NEEDS_KEY = re.compile(
-    r"^POST /studio/api/(generate/video|generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"^POST /studio/api/(generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")
@@ -275,10 +276,50 @@ async def generate_image(request: Request):
     return {"data": [{"url": u} for u in urls]}
 
 
+_local_videos: set[asyncio.Task] = set()       # keeps the running tasks from being garbage collected
+
+
+async def make_local_video(creation: str, job: dict) -> None:
+    try:
+        output = await localgen.generate_video(job)
+        library.finish_creation(creation, media=[await keep(output, "mp4")])
+    except ProviderError as exc:
+        library.finish_creation(creation, error=exc.message, status=exc.status)
+    except Exception:  # noqa: BLE001 — the page must learn that it failed
+        log.exception("local video failed")
+        library.finish_creation(creation, error="Generation failed")
+
+
+def start_local_video(body: dict) -> dict:
+    job = localgen.video_job(body, library.file_path)
+    job_id = "local-" + uuid.uuid4().hex
+    creation = library.add_creation(provider=localgen.PROVIDER_ID, mode="video", body=body, running=True,
+                                    job_id=job_id, params=reuse_params("video", body), tool="")
+    task = asyncio.create_task(make_local_video(creation, job))
+    _local_videos.add(task)
+    task.add_done_callback(_local_videos.discard)
+    return {"id": job_id, "status": "queued"}
+
+
+def local_video_status(job_id: str):
+    creation = library.creation_by_job(localgen.PROVIDER_ID, job_id)
+    if not creation:
+        return error(404, "That video is not in your library")
+    if creation["media"]:
+        return {"id": job_id, "status": "completed", "data": [{"url": u} for u in creation["media"]]}
+    if creation["status"] >= 400:
+        return {"id": job_id, "status": "failed", "error": creation["error"]}
+    return {"id": job_id, "status": "queued"}
+
+
 @app.post("/studio/api/generate/video")
 async def generate_video(request: Request):
-    provider, key = need_key(request)
     body = await json_body(request)
+    if localgen.is_local(body.get("model")):
+        return start_local_video(body)
+    provider, key = current(request)
+    if not key:
+        return key_required()
     record = {"provider": provider.id, "mode": "video", "body": body, "params": reuse_params("video", body),
               "tool": tool_of(provider, "video", body)}
     try:
@@ -292,6 +333,8 @@ async def generate_video(request: Request):
 
 @app.get("/studio/api/generate/video/{job_id:path}")
 async def video_status(request: Request, job_id: str):
+    if job_id.startswith("local-"):
+        return local_video_status(job_id)
     provider, key = need_key(request)
     creation = library.creation_by_job(provider.id, job_id)
     if not creation:
