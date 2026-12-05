@@ -1059,7 +1059,7 @@ function loadCatalog(kind, cb) {
     return;
   }
   var nsfwQS = location.pathname.indexOf("/studio/nsfw") === 0 ? "&nsfw=1" : "";
-  fetch("/studio/api/catalog?kind=" + kind + nsfwQS).then(function(r) {
+  fetch("/studio/api/catalog?local=1&kind=" + kind + nsfwQS).then(function(r) {
     return r.json();
   }).then(function(d) {
     ST.catalogs[kind] = d.models || [];
@@ -2819,7 +2819,7 @@ function stGenerate() {
   }
   var dupKey = url + "|" + JSON.stringify(body);
   var last = ST.lastSubmit;
-  if (last && last.key === dupKey && Date.now() - last.at < ST_DUP_SUBMIT_WINDOW_MS) {
+  if (last && last.key === dupKey && Date.now() - last.at < ST_DUP_SUBMIT_WINDOW_MS && String(body.model).indexOf("local/") !== 0) {
     if (!confirm("You already submitted this exact generation {secs}s ago and it may still be rendering (see Your Creations). Generate another copy and be charged again?".replace("{secs}", Math.max(1, Math.round((Date.now() - last.at) / 1e3))))) return;
   }
   ST.lastSubmit = {

@@ -27,7 +27,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://localhost:8787 and look around. There is no sign-in. The first time you generate, the app opens
+Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
 **Settings** for your API key ([create one](https://videorouter.sh/api-keys)); generations are billed to it.
 
 ## What you can do
@@ -41,6 +41,20 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 - **Studios:** Ads (product and presenter ads), Marketing (ready-to-post content), Shorts (short videos from presets),
   Faceless (narrated, illustrated channel videos)
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
+
+## Local models
+
+Pictures can also be made on your own computer: free, no API key, nothing is uploaded. Install the engine
+([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)), which is compiled on your machine and takes about
+10 minutes (you need a C++ compiler; on a Mac, `xcode-select --install`):
+
+```bash
+CMAKE_ARGS="-DSD_METAL=ON" pip install -r requirements-local.txt   # Mac with Apple silicon
+CMAKE_ARGS="-DSD_CUDA=ON" pip install -r requirements-local.txt    # NVIDIA, with the CUDA toolkit installed (`nvcc --version` must work)
+```
+
+Restart the app, pick **Z-Image Turbo (local)** on the Image page and press **Download** (6.7 GB, once). The files go
+to `./models`; set `MODELS_DIR` to keep them elsewhere. Local models make pictures from text only for now.
 
 ## Your data
 
@@ -72,6 +86,7 @@ Environment variables, all optional (see `.env.example`):
 | `PORT` | `8787` | |
 | `HOST` | `127.0.0.1` | Address to listen on |
 | `DATA_DIR` | `./data` | Where your library is kept |
+| `MODELS_DIR` | `./models` | Where local model files are kept |
 
 This app is made for one person on their own computer. It has no user accounts: **anyone who can reach it can
 see the library**, and can spend your credits if `VIDEOROUTER_API_KEY` is set. Do not put it on a public address

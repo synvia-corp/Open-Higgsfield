@@ -1,0 +1,54 @@
+// Models that run on this computer: under the composer, offer the download and show its progress.
+(function() {
+  var box = document.getElementById('ohLocal'), text = document.getElementById('ohLocalText'),
+      bar = document.getElementById('ohLocalBar'), button = document.getElementById('ohLocalBtn');
+  var current = '', timer = null;
+
+  function gb(bytes) { return (bytes / 1e9).toFixed(1) + ' GB'; }
+
+  function url(slug) { return '/studio/api/local/models/' + encodeURIComponent(slug.split('/')[1]); }
+
+  function show(state) {
+    if (state.slug !== current) return;
+    box.hidden = false;
+    bar.hidden = !state.downloading;
+    button.hidden = state.ready || state.downloading;
+    button.textContent = (state.done_bytes ? 'Continue download' : 'Download') + ' (' + gb(state.total_bytes - state.done_bytes) + ')';
+    bar.value = state.done_bytes / state.total_bytes;
+    text.textContent = state.ready ? 'Runs on this computer. Free, no API key, nothing is uploaded.'
+      : state.downloading ? 'Downloading ' + gb(state.done_bytes) + ' of ' + gb(state.total_bytes)
+      : state.error || 'Download the model once to use it. License: ' + state.license + '.';
+    clearTimeout(timer);
+    if (state.downloading) timer = setTimeout(refresh, 1500);
+  }
+
+  function ask(path, options) {
+    var slug = current;
+    fetch(path, options).then(function(r) { return r.json().then(function(d) { return {ok: r.ok, d: d}; }); })
+      .then(function(res) {
+        if (res.ok) return show(res.d);
+        if (slug === current) text.textContent = res.d.error && res.d.error.message || 'Something went wrong.';
+      }).catch(function() { if (slug === current) timer = setTimeout(refresh, 5000); });
+  }
+
+  function refresh() { if (current) ask(url(current)); }
+
+  function sync() {
+    var slug = ST.provider && ST.provider.slug || '';
+    var next = slug.indexOf('local/') === 0 ? slug : '';
+    if (next === current) return;
+    current = next;
+    clearTimeout(timer);
+    box.hidden = true;
+    refresh();
+  }
+
+  button.onclick = function() { button.hidden = true; ask(url(current) + '/download', {method: 'POST'}); };
+
+  var select = window.stSelectModel;
+  window.stSelectModel = function() {
+    select.apply(this, arguments);
+    sync();
+  };
+  sync();
+})();
