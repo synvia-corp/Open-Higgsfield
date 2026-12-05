@@ -71,6 +71,9 @@ You need Python 3.9 or newer and a C++ compiler (on a Mac, `xcode-select --insta
    computer). **This computer** is one of its hosts, next to the cloud ones, and is chosen first once the engine is
    installed. Press **Download** (once). The files go to `./models`; set `MODELS_DIR` to keep them elsewhere. An
    interrupted download continues where it stopped. To use a cloud host instead, pick it in the same list.
+
+   ![Choosing a host for z-image-turbo: this computer or a cloud provider](docs/local-model-hosts.jpg)
+
 5. Write a prompt and generate.
 
 ### Image: Z-Image Turbo on a rented RunPod GPU
