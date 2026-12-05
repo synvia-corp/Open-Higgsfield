@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 import audio_routes
 import library
+import localgen
 from common import current, error, json_body, need_key, seen_keys
 from providers import DEFAULT, PROVIDERS, Provider, ProviderError
 import studios_app
@@ -33,7 +34,7 @@ log = logging.getLogger("open-higgsfield")
 
 # what calls a model (and costs money): without a key the page is sent to Settings
 NEEDS_KEY = re.compile(
-    r"^POST /studio/api/(generate/(image|video)|generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"^POST /studio/api/(generate/video|generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")
@@ -65,6 +66,12 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="Open Higgsfield", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
+def key_required() -> JSONResponse:
+    """The page sends you to Settings on this."""
+    return JSONResponse(status_code=401, content={"error": {
+        "message": "Add your API key in Settings first.", "code": "api_key_required"}})
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     """Other websites open in the same browser must not be able to use your key or read your library."""
@@ -75,8 +82,7 @@ async def guard(request: Request, call_next):
     if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
         return error(403, "Cross-origin request refused")
     if NEEDS_KEY.match(f"{request.method} {request.url.path}") and not current(request)[1]:
-        return JSONResponse(status_code=401, content={"error": {
-            "message": "Add your API key in Settings first.", "code": "api_key_required"}})
+        return key_required()
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
@@ -127,8 +133,23 @@ async def forget_key(request: Request):
 
 # ── models ───────────────────────────────────────────────────────────────────────────────
 @app.get("/studio/api/catalog")
-async def catalog(request: Request, kind: str = "video"):
-    return {"models": current(request)[0].catalog(kind)}
+async def catalog(request: Request, kind: str = "video", local: bool = False):
+    models = current(request)[0].catalog(kind)
+    # only the create page asks for local models: the studios' pickers cannot run them
+    return {"models": models + localgen.catalog(kind) if local else models}
+
+
+@app.get("/studio/api/local/models/{name}")
+async def local_model(name: str):
+    if f"local/{name}" not in localgen.MODELS:
+        return error(404, "No such local model")
+    return localgen.status(f"local/{name}")
+
+
+@app.post("/studio/api/local/models/{name}/download")
+async def download_local_model(name: str):
+    localgen.start_download(f"local/{name}")
+    return localgen.status(f"local/{name}")
 
 
 @app.get("/studio/api/task-pin-caps")
@@ -154,7 +175,7 @@ async def elements():
 @app.get("/studio/api/estimate")
 async def estimate(request: Request):
     provider, key = current(request)
-    if not key:
+    if not key or localgen.is_local(request.query_params.get("model")):
         return {"available": False}
     try:
         return await provider.estimate(key, dict(request.query_params))
@@ -230,12 +251,19 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
 
 @app.post("/studio/api/generate/image")
 async def generate_image(request: Request):
-    provider, key = need_key(request)
+    provider, key = current(request)
     body = await json_body(request)
-    creation = library.add_creation(provider=provider.id, mode="images", body=body, running=True,
-                                    params=reuse_params("images", body), tool=tool_of(provider, "images", body))
+    local = localgen.is_local(body.get("model"))
+    if not local and not key:
+        return key_required()
+    creation = library.add_creation(provider=localgen.PROVIDER_ID if local else provider.id, mode="images", body=body,
+                                    running=True, params=reuse_params("images", body),
+                                    tool="" if local else tool_of(provider, "images", body))
     try:
-        outputs = await provider.generate_image(key, await publish_local(provider, key, body, {}))
+        if local:
+            outputs = await localgen.generate_image(body)
+        else:
+            outputs = await provider.generate_image(key, await publish_local(provider, key, body, {}))
         urls = [await keep(o, "png") for o in outputs]
     except ProviderError as exc:
         library.finish_creation(creation, error=exc.message, status=exc.status)

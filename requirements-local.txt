@@ -1,0 +1,2 @@
+# Optional: models that run on this computer (see README, "Local models")
+stable-diffusion-cpp-python==0.4.7
