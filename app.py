@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 import audio_routes
 import clipping
+import vibe
 import hosted
 import library
 import localgen
@@ -529,6 +530,7 @@ async def files(name: str):
 
 app.include_router(audio_routes.router)
 app.include_router(clipping.router)
+app.include_router(vibe.router)
 app.include_router(studios_app.router)
 
 
@@ -545,6 +547,11 @@ async def settings_page():
 @app.get("/studio/apps")
 async def apps_page():
     return page("pages/apps.html")
+
+
+@app.get("/studio/vibe-motion")
+async def vibe_page():
+    return page("pages/vibe-motion.html")
 
 
 @app.get("/studio/clipping")
