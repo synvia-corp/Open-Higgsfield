@@ -1,6 +1,7 @@
 """Turn translated chunks into web/js/i18n-<code>.js.
 
     python scripts/i18n_build.py <code> <folder>   # folder holds <code>-0.json, <code>-1.json ... (English -> translated)
+Entries already in web/js/i18n-<code>.js are kept, so a folder with only the new strings adds to the table.
 Entries whose translation is empty or uses a {0}-style placeholder the English does not have are skipped, and a translation that is
 the same as the English is left out (text without an entry stays as it is)."""
 import glob
@@ -11,6 +12,10 @@ from pathlib import Path
 
 code, folder = sys.argv[1], Path(sys.argv[2])
 merged: dict[str, str] = {}
+target = Path(__file__).resolve().parent.parent / "web" / "js" / f"i18n-{code}.js"
+if target.is_file():
+    text = target.read_text()
+    merged.update(json.loads(text[text.index("= {") + 2:].rstrip().rstrip(";")))
 for path in sorted(glob.glob(str(folder / f"{code}-*.json"))):
     merged.update(json.load(open(path)))
 table, skipped = {}, 0
