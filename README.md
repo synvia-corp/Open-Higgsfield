@@ -358,6 +358,24 @@ defaults. Tell us what you see in an issue.
 The LTX license is not an open-source license: companies with US$10 million or more in yearly revenue need a paid
 licence from Lightricks for commercial use. Read it before you use the videos.
 
+### Video and pictures with Wan2GP (NVIDIA or AMD graphics card)
+
+[Wan2GP](https://github.com/deepbeepmeep/Wan2GP) runs Wan 2.1/2.2, Hunyuan Video 1.5, LTX-2, Flux and Qwen-Image on a
+consumer graphics card. Install it yourself (`git clone` it and run its install script), then on the Video or Image page pick
+a model whose host is **Wan2GP** and enter, in the box under the prompt, either
+
+- **the Wan2GP folder** on this computer: each run is `python wgp.py --process`, or
+- **the address of its MCP server** on another computer (a gaming PC, a rented RunPod), which you start there with
+  `python wgp.py --mcp --mcp-api-version 1 --mcp-transport streamable-http --mcp-host 0.0.0.0 --mcp-port 7866` and reach as
+  `http://<that computer>:7866/mcp`. Use `0.0.0.0` only on a network you trust.
+
+Save checks that Wan2GP answers. Wan2GP downloads a model's weights itself the first time you use it. Wan2GP's own runtime needs
+CUDA or ROCm, so on a Mac use the address option. Models: `wan-2.1-1.3b`, `wan-2.2-t2v`, `wan-2.2-i2v` (start frame required),
+`hunyuan-video-1.5`, `ltx-2-distilled`, `flux-dev`, `qwen-image`; the clip length is the model's own default (about 5 seconds).
+Desktop app only; the hosted version never runs local models.
+
+**Not tested on a real GPU yet.** Written from Wan2GP's documentation and tested against stand-ins for `wgp.py` and its MCP server.
+
 ### Every model stable-diffusion.cpp supports
 
 Open Higgsfield runs local models on [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), which
