@@ -36,13 +36,12 @@ uninstall the app and keep your creations.
 
 ### macOS
 
-The app is not signed or notarized by Apple yet, so macOS asks before it opens it the first time.
+The app is signed with a Developer ID certificate and notarized by Apple, so it opens like any other Mac app.
 
 1. Open the `.dmg` and drag **Open Higgsfield** onto **Applications**.
-2. In Applications, right-click **Open Higgsfield**, choose **Open**, then **Open** again in the box.
+2. Open it from Applications.
 
-You only do this once. If macOS says the app is damaged, run `xattr -cr "/Applications/Open Higgsfield.app"` in the
-Terminal and open it again. Intel Macs are not supported: run the app from source (see [Quick start](#quick-start)).
+Intel Macs are not supported: run the app from source (see [Quick start](#quick-start)).
 
 ### Windows
 
