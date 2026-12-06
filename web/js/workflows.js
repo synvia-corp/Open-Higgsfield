@@ -325,11 +325,37 @@
     }
     return state.steps.length ? "" : "Add a step first.";
   }
+  /* What a step will cost, from the same quote the Image and Video pages show; null when there is none */
+  function quote(step) {
+    var q = "kind=" + step.type + "&model=" + encodeURIComponent(step.model) + "&aspect_ratio=" + encodeURIComponent(step.aspect);
+    q += step.type === "image" ? "&n=1" : "&duration_secs=" + encodeURIComponent(step.duration) + (step.resolution ? "&resolution=" + encodeURIComponent(step.resolution) : "");
+    return fetch("/studio/api/estimate?" + q).then(function(r) { return r.json(); })
+      .then(function(d) { return d && d.available ? d.total : null; }, function() { return null; });
+  }
+  function usd(x) { return "$" + (x < 0.1 ? x.toFixed(3) : x.toFixed(2)); }
+  function sure(quotes) {
+    var n = quotes.length, known = quotes.filter(function(x) { return x !== null; });
+    var text = "Run " + n + " step" + (n === 1 ? "" : "s") + "?";
+    if (known.length) {
+      text += " Estimated cost: about " + usd(known.reduce(function(a, b) { return a + b; }, 0))
+        + (known.length < n ? " plus " + (n - known.length) + " step" + (n - known.length === 1 ? "" : "s") + " with no estimate" : "")
+        + " (" + quotes.map(function(x, i) { return (i + 1) + ": " + (x === null ? "?" : usd(x)); }).join(", ") + ").";
+    }
+    return text + " Each step is billed to your API key like the same generation on the Image or Video page.";
+  }
   function run() {
+    if (running) return;
     var problem = check();
     if (problem) { setStatus(problem); return; }
-    var n = state.steps.length;
-    if (!confirm("Run " + n + " step" + (n === 1 ? "" : "s") + "? Each one is billed to your API key like the same generation on the Image or Video page.")) return;
+    running = true;
+    setStatus("Checking the price…");
+    Promise.all(state.steps.map(quote)).then(function(quotes) {
+      running = false;
+      if (!confirm(sure(quotes))) { setStatus(""); return; }
+      go();
+    });
+  }
+  function go() {
     running = true; stopped = false;
     $("wfRun").hidden = true; $("wfStop").hidden = false;
     state.steps.forEach(function(_, i) { show(i, "wait", [], ""); });
