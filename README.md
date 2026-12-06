@@ -45,6 +45,8 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 
 ## Run models on your own GPU
 
+Models you can run: Z-Image Turbo (image), MiniMax H3, Wan 2.2 and LTX (video).
+
 | | Image: Z-Image Turbo | Video: MiniMax H3 |
 |---|---|---|
 | Runs in | Open Higgsfield itself | Open Higgsfield itself |
@@ -180,6 +182,27 @@ Good to know:
 - One generation runs at a time, and the model is loaded again for each one. Videos wait their turn.
 - If you close or restart the app, a video still being made is lost.
 - Not tested yet: Mac, Windows, AMD, cards with less than 24 GB, and last-frame guidance.
+
+### Video: Wan 2.2 and LTX
+
+These use the same video engine as MiniMax H3: build it as in the [H3 steps](#video-minimax-h3) (steps 1 to 3), then on the
+Video page pick the model and the host **This computer**, and press **Download** (once). Weights are 4-bit GGUF files
+from Hugging Face. Text encoders and VAEs that several models use are kept once in `models/shared`.
+
+| Model | Modes | Download | Memory (graphics + main) | License |
+|---|---|---|---|---|
+| `wan-2.2-ti2v-5b` | Text to video, image to video; 2 or 5 seconds at 24 fps; no sound | 12.9 GB | 12 GB or more + 16 GB | Apache-2.0 |
+| `wan-2.2-a14b` | Text to video; 2 or 5 seconds at 16 fps; no sound | 25.6 GB | 16 GB or more + 32 GB | Apache-2.0 |
+| `Wan2.2-I2V-A14B` | Image to video (start frame required); 2 or 5 seconds at 16 fps; no sound | 25.6 GB | 16 GB or more + 32 GB | Apache-2.0 |
+| `ltx-2.3` | Text to video, image to video, first and last frame; 2 or 5 seconds at 24 fps; with sound | 28.1 GB | 24 GB or more + 32 GB | [LTX-2.x Community License](https://huggingface.co/unsloth/LTX-2.5-GGUF/blob/main/LICENSE) and Gemma terms |
+| `ltx-2.5` | Text to video, image to video; 2 or 5 seconds at 24 fps; with sound | 41.7 GB | 24 GB or more + 48 GB | LTX-2.x Community License and Gemma terms |
+
+**Not tested yet.** These were added from the stable-diffusion.cpp documentation and have not been run on a GPU in
+this app: the memory figures are estimates from file sizes, and sizes (about 480p) and step counts are untested
+defaults. Tell us what you see in an issue.
+
+The LTX license is not an open-source license: companies with US$10 million or more in yearly revenue need a paid
+licence from Lightricks for commercial use. Read it before you use the videos.
 
 ## Your data
 

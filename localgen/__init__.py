@@ -37,12 +37,19 @@ SIZES = {"1:1": (1024, 1024), "16:9": (1344, 768), "9:16": (768, 1344), "4:3": (
 # video sizes, about 0.4 megapixels ("480p"); both sides are multiples of 32
 VIDEO_SIZES = {"16:9": (864, 480), "9:16": (480, 864), "1:1": (640, 640), "4:3": (736, 544), "3:4": (544, 736)}
 VIDEO_FRAMES = {2: 56, 5: 124}              # seconds shown in the page -> frames at 24 fps (H3 takes 17k + 5)
+# A video model may set: "frames" ({seconds: frame count}), "fps", "negative" (a negative prompt), "extra" (more engine
+# arguments), "modes" (default: text and image to video) and "end_image" (last frame; default: yes).
 
 
-def _file(role: str, repo: str, revision: str, path: str, size: int, sha256: str) -> dict:
+def _file(role: str, repo: str, revision: str, path: str, size: int, sha256: str, shared: bool = False) -> dict:
+    """`shared` files (a text encoder or VAE that several models use) are kept once in `models/shared`."""
     return {"role": role, "repo": repo, "revision": revision, "path": path, "size": size, "sha256": sha256,
-            "name": path.rsplit("/", 1)[-1]}
+            "name": path.rsplit("/", 1)[-1], "shared": shared}
 
+
+# the negative prompt the Wan authors recommend
+_WAN_NEGATIVE = (
+    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走")
 
 _H3_REPO, _H3_REV = "Comfy-Org/MiniMax-H3", "4b53a35191437de05370da548e59aeabe2a5a09a"
 _H3_GGUF_REPO, _H3_GGUF_REV = "leejet/MiniMax-H3-GGUF", "eee1dd2f05b755b28bd1b785925cbfeebfcba9d9"
@@ -81,6 +88,109 @@ MODELS = {
                   "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"),
         ],
     },
+    "local/wan2.2-ti2v-5b": {
+        "key": "wan22ti2v5b", "label": "wan-2.2-ti2v-5b", "creator": "Alibaba", "license": "Apache-2.0", "kind": "video",
+        "steps": 20, "cfg_scale": 6.0, "fps": 24, "frames": {2: 49, 5: 121}, "negative": _WAN_NEGATIVE,
+        "extra": ["--sampling-method", "euler", "--flow-shift", "3.0"],
+        "end_image": False,
+        "files": [
+            _file("--diffusion-model", "QuantStack/Wan2.2-TI2V-5B-GGUF", "57437632ddd08bdcbd1508c866aa22e126ed51d2",
+                  "Wan2.2-TI2V-5B-Q8_0.gguf", 5400179040,
+                  "57bece983817ab2f957546683bb670f13be7d99022d45674840cd999a050ea8f"),
+            _file("--vae", "Comfy-Org/Wan_2.2_ComfyUI_Repackaged", "5df3a4a3ed0628002308022198249dbbbd045d09",
+                  "split_files/vae/wan2.2_vae.safetensors", 1409400960,
+                  "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156", shared=True),
+            _file("--t5xxl", "city96/umt5-xxl-encoder-gguf", "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+                  "umt5-xxl-encoder-Q8_0.gguf", 6043068256,
+                  "2521d4de0bf9e1cc6549866463ceae85e4ec3239bc6063f7488810be39033bbc", shared=True),
+        ],
+    },
+    "local/wan2.2-t2v-a14b": {
+        "key": "wan22a14b", "label": "wan-2.2-a14b", "creator": "Alibaba", "license": "Apache-2.0", "kind": "video",
+        "steps": 20, "cfg_scale": 3.5, "fps": 16, "frames": {2: 33, 5: 81}, "negative": _WAN_NEGATIVE,
+        "extra": ["--sampling-method", "euler", "--flow-shift", "3.0"],
+        "modes": ["text_to_video"], "end_image": False,
+        "files": [
+            _file("--diffusion-model", "QuantStack/Wan2.2-T2V-A14B-GGUF", "73eafba53a1a8f29254e4c77f92e74ea27d7cd6f",
+                  "LowNoise/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf", 9650090496,
+                  "091a5bae02e14aa016bc9b10a7892efda4c629346b81c5dcebbe30ea2ac8923a"),
+            _file("--high-noise-diffusion-model", "QuantStack/Wan2.2-T2V-A14B-GGUF", "73eafba53a1a8f29254e4c77f92e74ea27d7cd6f",
+                  "HighNoise/Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf", 9650090496,
+                  "e0c490c6e316fd91ff52034e4ca66b825717e33ff11624585c0ccfcb5d410c59"),
+            _file("--vae", "Comfy-Org/Wan_2.1_ComfyUI_repackaged", "d6258323e18f14c60d37899da97ca555f3118259",
+                  "split_files/vae/wan_2.1_vae.safetensors", 253815318,
+                  "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b", shared=True),
+            _file("--t5xxl", "city96/umt5-xxl-encoder-gguf", "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+                  "umt5-xxl-encoder-Q8_0.gguf", 6043068256,
+                  "2521d4de0bf9e1cc6549866463ceae85e4ec3239bc6063f7488810be39033bbc", shared=True),
+        ],
+    },
+    "local/wan2.2-i2v-a14b": {
+        "key": "wanaiwan22i2va14b", "label": "Wan2.2-I2V-A14B", "creator": "Alibaba", "license": "Apache-2.0", "kind": "video",
+        "steps": 20, "cfg_scale": 3.5, "fps": 16, "frames": {2: 33, 5: 81}, "negative": _WAN_NEGATIVE,
+        "extra": ["--sampling-method", "euler", "--flow-shift", "3.0"],
+        "modes": ["image_to_video"], "end_image": False,
+        "files": [
+            _file("--diffusion-model", "QuantStack/Wan2.2-I2V-A14B-GGUF", "6c6717459277b9cd1f72579d78a0fd62a79e57dc",
+                  "LowNoise/Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf", 9651728896,
+                  "e2f98d834af009d035c6b0918268f2eba0aa8a63025ce942277e2384d40b0866"),
+            _file("--high-noise-diffusion-model", "QuantStack/Wan2.2-I2V-A14B-GGUF", "6c6717459277b9cd1f72579d78a0fd62a79e57dc",
+                  "HighNoise/Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf", 9651728896,
+                  "836250abfaa3411694e2c9cf3a0cc18265329d5156d81aa116d5366b0f8f02e7"),
+            _file("--vae", "Comfy-Org/Wan_2.1_ComfyUI_repackaged", "d6258323e18f14c60d37899da97ca555f3118259",
+                  "split_files/vae/wan_2.1_vae.safetensors", 253815318,
+                  "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b", shared=True),
+            _file("--t5xxl", "city96/umt5-xxl-encoder-gguf", "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+                  "umt5-xxl-encoder-Q8_0.gguf", 6043068256,
+                  "2521d4de0bf9e1cc6549866463ceae85e4ec3239bc6063f7488810be39033bbc", shared=True),
+        ],
+    },
+    "local/ltx-2.3": {
+        "key": "ltx23", "label": "ltx-2.3", "creator": "Lightricks", "kind": "video", "steps": 30, "cfg_scale": 6.0,
+        "fps": 24, "frames": {2: 49, 5: 121}, "negative": "worst quality, low quality, blurry, distorted, artifacts",
+        "extra": ["--sampling-method", "euler"],
+        "license": "LTX-2.x Community License (companies with US$10 million or more in yearly revenue need a paid licence "
+                   "for commercial use) and the Gemma terms of use",
+        "files": [
+            _file("--diffusion-model", "unsloth/LTX-2.3-GGUF", "96e8ed4925ead3db9ff4d0084f165ef6a74f28d0",
+                  "ltx-2.3-22b-dev-UD-Q4_K_M.gguf", 16506438688,
+                  "a6983fcf16cda13ec6dc22711dae47fa7cf160204d5a3b42b0c09d1f13fc853b"),
+            _file("--llm", "unsloth/gemma-3-12b-it-qat-GGUF", "858acec7ec0541a46c39985c95d3b52d8f3ab183",
+                  "gemma-3-12b-it-qat-UD-Q4_K_XL.gguf", 7432229248,
+                  "da98f81c86916ed1c76b3eeda56b25cb7b8352b01093e2edb8028110fe2cb53b"),
+            _file("--embeddings-connectors", "unsloth/LTX-2.3-GGUF", "96e8ed4925ead3db9ff4d0084f165ef6a74f28d0",
+                  "text_encoders/ltx-2.3-22b-dev_embeddings_connectors.safetensors", 2312144712,
+                  "a5c5148788d8d9d5d1e650e4cbf3502a46a2f7f975ce70c59082732c8905a8ae"),
+            _file("--vae", "unsloth/LTX-2.3-GGUF", "96e8ed4925ead3db9ff4d0084f165ef6a74f28d0",
+                  "vae/ltx-2.3-22b-dev_video_vae.safetensors", 1452256522,
+                  "8732bb70cf4343541815f45c9f90f5ff0519d679bd63483afc27bf79a08d3f4e"),
+            _file("--audio-vae", "unsloth/LTX-2.3-GGUF", "96e8ed4925ead3db9ff4d0084f165ef6a74f28d0",
+                  "vae/ltx-2.3-22b-dev_audio_vae.safetensors", 364853140,
+                  "d7711812d9387ce940c2cd5d65a4f5a1e57bf6087cf618d89b56dd3c722c4dea"),
+        ],
+    },
+    "local/ltx-2.5": {
+        "key": "ltx25", "label": "ltx-2.5", "creator": "Lightricks", "kind": "video", "steps": 30, "cfg_scale": 3.0,
+        "fps": 24, "frames": {2: 49, 5: 121}, "negative": "worst quality, low quality, blurry, distorted, artifacts",
+        "extra": ["--sampling-method", "euler"],
+        "end_image": False,
+        "license": "LTX-2.x Community License (companies with US$10 million or more in yearly revenue need a paid licence "
+                   "for commercial use) and the Gemma terms of use",
+        "files": [
+            _file("--diffusion-model", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
+                  "ltx-2.5-22b-dev-Q4_K_M.gguf", 13584703872,
+                  "29eee663a51f49981ecdcc40a4191b0a37b69d24544e863eedc05f7f2bca3f74"),
+            _file("--llm", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
+                  "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors", 26263858182,
+                  "ef7243612fdae7a75cb4d5cee9433e81380675fb6c213bd98ae74a9cd16561d1"),
+            _file("--vae", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
+                  "vae/ltx-2.5-video-vae-conv-bf16.safetensors", 1452269922,
+                  "685b06ee3d9b2039647698fc4ea33175112462fc374e2777312c907897dfce8d"),
+            _file("--audio-vae", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
+                  "vae/ltx-2.5-audio-vae-bf16.safetensors", 364866540,
+                  "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5"),
+        ],
+    },
 }
 
 _downloads: dict[str, dict] = {}        # slug -> {"error": str|None, "running": bool}
@@ -109,12 +219,14 @@ def _host(slug: str) -> dict:
     never chooses it by itself."""
     ready_to_use = installed(slug)
     video = MODELS[slug]["kind"] == "video"
+    model = MODELS[slug]
     return {
         "slug": slug, "provider": "This computer",
-        "modes": ["text_to_video", "image_to_video"] if video else ["text_to_image"],
+        "modes": model.get("modes", ["text_to_video", "image_to_video"]) if video else ["text_to_image"],
         "price": "Free" if ready_to_use else "Free, needs setup", "price_value": 0 if ready_to_use else None,
-        "end_image": video, "ratios": list(VIDEO_SIZES if video else SIZES), "img_tiers": [], "img_qualities": [],
-        "custom_size": "", "durations": [float(s) for s in VIDEO_FRAMES] if video else None,
+        "end_image": video and model.get("end_image", True), "ratios": list(VIDEO_SIZES if video else SIZES),
+        "img_tiers": [], "img_qualities": [], "custom_size": "",
+        "durations": [float(s) for s in model.get("frames", VIDEO_FRAMES)] if video else None,
         "ref_max_total_secs": None, "resolutions": ["480p"] if video else [], "res_prices": None,
         "ref_video_billed": False, "default_resolution": "480p" if video else None, "img_formats": [],
         "img_backgrounds": [], "img_format_text_only": False}
@@ -143,9 +255,13 @@ def _folder(slug: str) -> Path:
     return MODELS_DIR / slug.split("/", 1)[1]
 
 
+def _path(slug: str, file: dict) -> Path:
+    return (MODELS_DIR / "shared" if file.get("shared") else _folder(slug)) / file["name"]
+
+
 def _have(slug: str, file: dict) -> bool:
     """A file gets its final name only after its checksum matched."""
-    path = _folder(slug) / file["name"]
+    path = _path(slug, file)
     return path.is_file() and path.stat().st_size == file["size"]
 
 
@@ -157,7 +273,7 @@ def status(slug: str) -> dict:
     files = MODELS[slug]["files"]
     done = 0
     for file in files:
-        path = _folder(slug) / file["name"]
+        path = _path(slug, file)
         part = path.with_name(path.name + ".part")
         done += file["size"] if _have(slug, file) else part.stat().st_size if part.is_file() else 0
     job = _downloads.get(slug) or {}
@@ -177,7 +293,7 @@ def _sha256(path: Path) -> str:
 
 def _fetch(slug: str, file: dict) -> None:
     """Download one file, continuing a partial one."""
-    target = _folder(slug) / file["name"]
+    target = _path(slug, file)
     part = target.with_name(target.name + ".part")
     have = part.stat().st_size if part.is_file() else 0
     if have > file["size"]:
@@ -220,7 +336,8 @@ def start_download(slug: str) -> None:
     with _download_lock:
         if ready(slug) or (_downloads.get(slug) or {}).get("running"):
             return
-        _folder(slug).mkdir(parents=True, exist_ok=True)
+        for folder in {_path(slug, f).parent for f in MODELS[slug]["files"]}:
+            folder.mkdir(parents=True, exist_ok=True)
         state = status(slug)
         needed = state["total_bytes"] - state["done_bytes"]
         if shutil.disk_usage(MODELS_DIR).free < needed + 1_000_000_000:
@@ -254,7 +371,7 @@ async def generate_image(body: dict) -> list[Output]:
         count = 1
     async with _generating:
         with tempfile.TemporaryDirectory() as out:
-            job = {"files": {f["role"]: str(_folder(slug) / f["name"]) for f in model["files"]},
+            job = {"files": {f["role"]: str(_path(slug, f)) for f in model["files"]},
                    "prompt": str(body.get("prompt") or ""), "width": width, "height": height, "count": count,
                    "steps": model["steps"], "cfg_scale": model["cfg_scale"], "out": out}
             process = await asyncio.create_subprocess_exec(
@@ -281,6 +398,11 @@ def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
     slug = _usable(body, "video")
     if body.get("input_references") or body.get("input_video_references") or body.get("input_audio_references"):
         raise ProviderError("This local model takes text, or a first and last frame, not reference files.", 400)
+    model = MODELS[slug]
+    if model.get("modes") == ["image_to_video"] and not body.get("start_image_url"):
+        raise ProviderError("This model makes a video from a picture: add a start frame.", 400)
+    if body.get("end_image_url") and not model.get("end_image", True):
+        raise ProviderError("This local model takes a first frame, not a last frame.", 400)
     frames = {}
     for flag, field in (("--init-img", "start_image_url"), ("--end-img", "end_image_url")):
         if body.get(field):
@@ -295,7 +417,7 @@ def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
     seed = body.get("seed")
     return {"slug": slug, "prompt": str(body.get("prompt") or ""), "frames": frames,
             "size": VIDEO_SIZES.get(str(body.get("aspect_ratio")), VIDEO_SIZES["16:9"]),
-            "count": VIDEO_FRAMES[2 if seconds < 4 else 5],
+            "count": model.get("frames", VIDEO_FRAMES)[2 if seconds < 4 else 5],
             "seed": seed if isinstance(seed, int) else random.randrange(2**31)}
 
 
@@ -304,12 +426,15 @@ def _video_command(job: dict, output: Path) -> list[str]:
     width, height = job["size"]
     command = [video_engine(), "-M", "vid_gen"]
     for file in model["files"]:
-        command += [file["role"], str(_folder(job["slug"]) / file["name"])]
+        command += [file["role"], str(_path(job["slug"], file))]
     for flag, path in job["frames"].items():
         command += [flag, path]
     # weights wait in main memory until their turn, so a 24 GB graphics card is enough
-    return command + ["-p", job["prompt"], "-W", str(width), "-H", str(height), "--video-frames", str(job["count"]),
-                      "--fps", "24", "--steps", str(model["steps"]), "--cfg-scale", str(model["cfg_scale"]),
+    if model.get("negative"):
+        command += ["-n", model["negative"]]
+    return command + [*model.get("extra", []), "-p", job["prompt"], "-W", str(width), "-H", str(height),
+                      "--video-frames", str(job["count"]), "--fps", str(model.get("fps", 24)),
+                      "--steps", str(model["steps"]), "--cfg-scale", str(model["cfg_scale"]),
                       "-s", str(job["seed"]), "--rng", "cpu", "--offload-to-cpu", "-o", str(output)]
 
 
