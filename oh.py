@@ -12,8 +12,10 @@ everything you make lands in the same library as in the browser, with the same A
 install: Python 3.9+ and the standard library only.
 
 Settings (all optional):
-    OH_URL            where the app runs (default http://127.0.0.1:8787)
-    OH_API_KEY        a key to send with each request (the app uses its own key when this is empty)
+    OH_URL            where the app runs (default http://127.0.0.1:8787; the hosted one is
+                      https://videorouter.sh/open-higgsfield)
+    OH_API_KEY        a key to send with each request (the app on your computer uses its own key when this is empty;
+                      the hosted app always needs it, and it names your library there)
     OH_PROVIDER       videorouter, openrouter or vercel (default: the app's)
     OH_MAX_COST_USD   refuse a video that is quoted above this price (default 5; the MCP server always applies it)
 """
@@ -34,6 +36,8 @@ import uuid
 from pathlib import Path
 
 URL = os.environ.get("OH_URL", "http://127.0.0.1:8787").rstrip("/")
+_parts = urllib.parse.urlparse(URL)
+ORIGIN = f"{_parts.scheme}://{_parts.netloc}"      # links the app hands back start at "/", already with its prefix when hosted
 MAX_COST = float(os.environ.get("OH_MAX_COST_USD") or 5)
 WAIT_SECS = 900
 POLL_SECS = 5
@@ -95,7 +99,7 @@ def download(url: str, folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / Path(urllib.parse.urlparse(url).path).name
     try:
-        with urllib.request.urlopen(URL + url if url.startswith("/") else url, timeout=300) as response:
+        with urllib.request.urlopen(ORIGIN + url if url.startswith("/") else url, timeout=300) as response:
             target.write_bytes(response.read())
     except (urllib.error.URLError, OSError):
         raise OhError("Could not download the result. It is saved in your library.") from None
@@ -141,7 +145,7 @@ def make_images(prompt: str, model: str = "", aspect_ratio: str = "", resolution
     if refs:
         body["input_references"] = [{"type": "image_url", "image_url": {"url": upload(r)}} for r in refs]
     made = call("POST", "/studio/api/generate/image", body)["data"]
-    return [{"url": URL + item["url"], "file": str(download(item["url"], Path(out).expanduser()))} for item in made]
+    return [{"url": ORIGIN + item["url"], "file": str(download(item["url"], Path(out).expanduser()))} for item in made]
 
 
 def start_video(prompt: str, model: str = "", duration: float = 0, aspect_ratio: str = "", resolution: str = "",
@@ -168,7 +172,7 @@ def video_status(job_id: str, out: str = ".") -> dict:
     if status.get("status") == "completed":
         files = [str(download(item["url"], Path(out).expanduser())) for item in status.get("data") or []]
         return {"id": job_id, "status": "completed", "files": files,
-                "urls": [URL + item["url"] for item in status.get("data") or []]}
+                "urls": [ORIGIN + item["url"] for item in status.get("data") or []]}
     if status.get("status") == "failed":
         return {"id": job_id, "status": "failed", "error": status.get("error") or "Generation failed."}
     return {"id": job_id, "status": "running"}
@@ -186,7 +190,7 @@ def wait_video(job_id: str, out: str = ".", timeout: float = WAIT_SECS) -> dict:
 def history(limit: int = 10, tool: str = "") -> list[dict]:
     items = call("GET", "/studio/api/history?" + urllib.parse.urlencode({"limit": max(1, min(limit, 50)), "tool": tool}))["items"]
     return [{"model": i["model"], "prompt": i["prompt"], "kind": i["mode"], "running": i["running"], "error": i["error"],
-             "files": [URL + u for u in i["media_urls"]], "id": i["video_id"], "when": i["ts"]} for i in items]
+             "files": [ORIGIN + u for u in i["media_urls"]], "id": i["video_id"], "when": i["ts"]} for i in items]
 
 
 # ── command line ─────────────────────────────────────────────────────────────────────────

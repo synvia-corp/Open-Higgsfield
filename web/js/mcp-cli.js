@@ -1,22 +1,30 @@
 /* MCP & CLI page: copy-ready commands that use this page's own address. */
 (function() {
-  var origin = location.origin, usual = origin === "http://127.0.0.1:8787" || origin === "http://localhost:8787";
-  var env = usual ? "" : "OH_URL=" + origin + " ";
+  // the app's address: where the site is, plus the prefix when hosted at a sub-path (/open-higgsfield)
+  var base = location.pathname.replace(/\/studio\/mcp-cli\/?$/, "");
+  var app = location.origin + base;
+  var local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  var vars = {};
+  if (app !== "http://127.0.0.1:8787" && app !== "http://localhost:8787") vars.OH_URL = app;
+  if (!local) vars.OH_API_KEY = "your-api-key";
+  var line = Object.keys(vars).map(function(k) { return k + "=" + vars[k] + " "; }).join("");
   var text = {
-    mcGet: "curl -fsSL " + origin + "/oh.py -o oh.py",
+    mcGet: "curl -fsSL " + app + "/oh.py -o oh.py",
     mcCli: [
       "python3 oh.py models --kind video --search kling",
       "python3 oh.py image \"a red panda in a teacup\" --aspect-ratio 1:1",
       "python3 oh.py video \"a red panda surfing\" --duration 5",
       "python3 oh.py history"
-    ].map(function(l) { return env + l; }).join("\n"),
-    mcClaude: "claude mcp add open-higgsfield" + (usual ? "" : " -e OH_URL=" + origin) + " -- python3 /path/to/oh.py mcp",
+    ].map(function(l) { return line + l; }).join("\n"),
+    mcClaude: "claude mcp add open-higgsfield" + Object.keys(vars).map(function(k) { return " -e " + k + "=" + vars[k]; }).join("") +
+      " -- python3 /path/to/oh.py mcp",
     mcCodex: "[mcp_servers.open-higgsfield]\ncommand = \"python3\"\nargs = [\"/path/to/oh.py\", \"mcp\"]" +
-      (usual ? "" : "\nenv = { OH_URL = \"" + origin + "\" }"),
+      (Object.keys(vars).length ? "\nenv = { " + Object.keys(vars).map(function(k) { return k + " = \"" + vars[k] + "\""; }).join(", ") + " }" : ""),
     mcCursor: JSON.stringify({ mcpServers: { "open-higgsfield": Object.assign({ command: "python3", args: ["/path/to/oh.py", "mcp"] },
-      usual ? {} : { env: { OH_URL: origin } }) } }, null, 2)
+      Object.keys(vars).length ? { env: vars } : {}) } }, null, 2)
   };
   document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("mcHosted").style.display = local ? "none" : "";
     Object.keys(text).forEach(function(id) { document.getElementById(id).textContent = text[id]; });
     Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function(btn) {
       btn.onclick = function() {
