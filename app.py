@@ -15,11 +15,13 @@ from urllib.parse import urlparse
 
 from fastapi import FastAPI, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 import audio_routes
+import hosted
 import library
 import localgen
-from common import current, error, json_body, need_key, seen_keys
+from common import cookie_key, current, error, json_body, need_key, seen_keys, seen_name
 from providers import DEFAULT, PROVIDERS, Provider, ProviderError
 import studios_app
 from saving import collect_video, keep, publish_local
@@ -44,27 +46,34 @@ NEEDS_KEY = re.compile(
 async def collector() -> None:
     while True:
         await asyncio.sleep(POLL_SECONDS)
-        for creation in library.pending_jobs():
-            provider = PROVIDERS.get(creation["provider"])
-            key = seen_keys.get(creation["provider"]) or (provider and os.environ.get(provider.key_env))
-            if not provider or not key:
-                continue
-            try:
-                await collect_video(provider, key, creation["job_id"])
-            except Exception as exc:  # noqa: BLE001 — one job must not stop the others
-                log.warning("could not check a video job: %s", exc)
+        # hosted: the unfinished videos of every visitor whose key this process has seen, each in their own library
+        for owner in ({name.split("/")[0] for name in list(seen_keys)} if hosted.HOSTED else {""}):
+            library.tenant.set(owner)
+            for creation in library.pending_jobs():
+                provider = PROVIDERS.get(creation["provider"])
+                key = seen_keys.get(seen_name(creation["provider"])) or (
+                    provider and not hosted.HOSTED and os.environ.get(provider.key_env))
+                if not provider or not key:
+                    continue
+                try:
+                    await collect_video(provider, key, creation["job_id"])
+                except Exception as exc:  # noqa: BLE001 — one job must not stop the others
+                    log.warning("could not check a video job: %s", exc)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     library.init()
     studios_app.init(f"http://127.0.0.1:{PORT}")
+    library.ensure_tenant(hosted.NO_KEY)
     task = asyncio.create_task(collector())
     yield
     task.cancel()
 
 
 app = FastAPI(title="Open Higgsfield", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+COOKIE = {"max_age": YEAR, "httponly": True, "samesite": "strict", "secure": hosted.HOSTED,
+          "path": hosted.BASE or "/"}
 
 
 def key_required() -> JSONResponse:
@@ -82,12 +91,24 @@ async def guard(request: Request, call_next):
     origin = request.headers.get("origin")
     if request.method not in ("GET", "HEAD") and origin and urlparse(origin).netloc != host:
         return error(403, "Cross-origin request refused")
+    if hosted.HOSTED:
+        # whose library this is; a visitor without a key sees an empty one and cannot save anything
+        key = cookie_key(request.cookies)
+        owner = hosted.tenant_of(key) if key else hosted.NO_KEY
+        library.tenant.set(owner)
+        await run_in_threadpool(library.ensure_tenant, owner)
+        if (not key and request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith("/studio/api/")
+                and request.url.path != "/studio/api/key"):
+            return key_required()
     if NEEDS_KEY.match(f"{request.method} {request.url.path}") and not current(request)[1]:
         return key_required()
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     return response
+
+
+app.add_middleware(hosted.PathPrefix)   # added last, so it is the outermost: it sees what the guard sends and gets
 
 
 @app.exception_handler(ProviderError)
@@ -119,16 +140,16 @@ async def set_key(request: Request):
     await provider.check_key(key)
     response = JSONResponse({"ok": True})
     for name, value in (("oh_provider", provider.id), (f"oh_key_{provider.id}", key)):
-        response.set_cookie(name, value, max_age=YEAR, httponly=True, samesite="strict")
+        response.set_cookie(name, value, **COOKIE)
     return response
 
 
 @app.delete("/studio/api/key")
 async def forget_key(request: Request):
     provider, _ = current(request)
-    seen_keys.pop(provider.id, None)
+    seen_keys.pop(seen_name(provider.id), None)
     response = JSONResponse({"ok": True})
-    response.delete_cookie(f"oh_key_{provider.id}")
+    response.delete_cookie(f"oh_key_{provider.id}", path=COOKIE["path"])
     return response
 
 
@@ -137,12 +158,12 @@ async def forget_key(request: Request):
 async def catalog(request: Request, kind: str = "video", local: bool = False):
     models = current(request)[0].catalog(kind)
     # only the create page asks for local models: the studios' pickers cannot run them
-    return {"models": localgen.add_to_catalog(models, kind) if local else models}
+    return {"models": localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED else models}
 
 
 @app.get("/studio/api/local/models/{name}")
 async def local_model(name: str):
-    if f"local/{name}" not in localgen.MODELS:
+    if hosted.HOSTED or f"local/{name}" not in localgen.MODELS:
         return error(404, "No such local model")
     return localgen.status(f"local/{name}")
 
@@ -155,6 +176,8 @@ async def install_local_engine():
 
 @app.post("/studio/api/local/models/{name}/download")
 async def download_local_model(name: str):
+    if hosted.HOSTED:
+        return error(404, "No such local model")
     localgen.start_download(f"local/{name}")
     return localgen.status(f"local/{name}")
 

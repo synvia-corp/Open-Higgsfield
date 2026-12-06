@@ -5,6 +5,8 @@ and models are called with your own API key — [VideoRouter](https://videoroute
 Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your own GPU, with no API key:** pick
 **This computer** as the host of a model that supports it (see [Run models on your own GPU](#run-models-on-your-own-gpu)).
 
+Join the community on [Discord](https://discord.gg/wQ69enqVuq) for questions, feedback and what you make.
+
 ## Showcase
 
 **Create images** with GPT Image, FLUX, Seedream and more:
@@ -45,7 +47,7 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 
 ## Run models on your own GPU
 
-Models you can run: Z-Image Turbo (image), MiniMax H3, Wan 2.2 and LTX (video).
+Models you can run: Z-Image Turbo and Z-Image, Stable Diffusion 1.5 models (DreamShaper 8, Realistic Vision, Anything v5) and SDXL (image); MiniMax H3, Wan 2.2 and LTX (video).
 
 | | Image: Z-Image Turbo | Video: MiniMax H3 |
 |---|---|---|
@@ -139,6 +141,26 @@ Good to know:
 - Lettering inside a picture can be misspelled.
 - One request is generated at a time, and the model is loaded again for each request.
 - Not tested yet: generating on a Mac, Windows, AMD, and cards with 8 GB or less.
+
+### Image: Stable Diffusion 1.5, SDXL and Z-Image
+
+These run in the app itself, like Z-Image Turbo: install the optional package once (`pip install -r requirements-local.txt`),
+then on the Image page pick the model, the host **This computer**, and press **Download** (once). Text to image only.
+
+| Model | Good for | Download | Memory | License |
+|---|---|---|---|---|
+| `dreamshaper-8` | All round: portraits, landscapes, art (SD 1.5, 512 px) | 2.1 GB | 4 GB | No license is stated on its [Hugging Face page](https://huggingface.co/Lykon/DreamShaper); check its [Civitai page](https://civitai.com/models/4384/dreamshaper) |
+| `realistic-vision-v5.1` | Photorealistic people (SD 1.5, 512 px) | 2.1 GB | 4 GB | [CreativeML OpenRAIL-M](https://huggingface.co/spaces/CompVis/stable-diffusion-license) |
+| `anything-v5` | Anime and illustration (SD 1.5, 512 px) | 2.1 GB | 4 GB | CreativeML OpenRAIL-M |
+| `sdxl-base-1.0` | Higher resolution (about 1 megapixel) | 6.9 GB | 10 GB | [CreativeML OpenRAIL++-M](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md) |
+| `z-image` | Z-Image at full quality, 28 steps (Turbo takes 8) | 3.9 GB, plus the 2.8 GB of text encoder and VAE it shares with Turbo | 12 GB | Apache-2.0 |
+
+**What we ran.** `dreamshaper-8` on an Apple Silicon Mac: the download matched its checksum and a 768x448 picture took
+67 seconds, loading included. The other four were added with the same code and have not been run: the memory figures
+are estimates from file sizes, and the steps and settings are untested defaults. Tell us what you see in an issue.
+
+SD 1.5 models make 512 pixel pictures (the sizes follow the aspect ratio you pick), so for larger pictures use SDXL or
+Z-Image. The Stable Diffusion models come with a built-in negative prompt against bad hands and low quality.
 
 ### Video: MiniMax H3
 
@@ -242,7 +264,7 @@ cannot pick it in the model list. Adding one is a row in the model table: see [A
 
 | Model | In Open Higgsfield |
 |---|---|
-| [Z-Image (Turbo)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image.md) | **In the app**, tested (`z-image-turbo`) |
+| [Z-Image (Turbo and full)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image.md) | **In the app**: `z-image-turbo` (tested), `z-image` (not run) |
 | [Z-Image L2P](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image_l2p.md) | Engine only |
 | [MiniMax-H3-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3_image.md) | Engine only |
 | [P-H3-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/p_h3_image.md) | Engine only |
@@ -274,7 +296,7 @@ cannot pick it in the model list. Adding one is a row in the model table: see [A
 | [SeFi-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sefi_image.md) | Engine only |
 | [SenseNova U1.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sensenova_u1.md) | Engine only |
 | [Stable Diffusion 3 / 3.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sd3.md) | Engine only |
-| [Stable Diffusion 1.x, 2.x, SDXL (and Turbo)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sd.md) | Engine only |
+| [Stable Diffusion 1.x, 2.x, SDXL (and Turbo)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sd.md) | **In the app**: `dreamshaper-8` (tested), `realistic-vision-v5.1`, `anything-v5`, `sdxl-base-1.0` (not run); 2.x and Turbo: engine only |
 
 **Image editing**
 
@@ -292,6 +314,23 @@ cannot pick it in the model list. Adding one is a row in the model table: see [A
 | [Kandinsky ImageSR 2.0](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/kandinsky_imagesr.md) | Engine only |
 | [SeedVR2 (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/seedvr2.md) | Engine only |
 | [RelayVSR (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/relay_vsr.md) | Engine only |
+
+## Hosted version
+
+You can also run one copy for many people. Each visitor pastes their own API key; nothing is shared between visitors.
+
+- A visitor's library and studios live in their own database, found by a keyed hash of their key. Nobody can list another visitor's library.
+- Files get random names, so a link is only known to the person it was shown to.
+- Nobody can generate or save anything before adding a key, and the server's own keys are never used for visitors.
+- Each visitor gets a storage limit (`HOSTED_QUOTA_MB`, default 2048).
+- Models on this computer are switched off.
+
+```bash
+docker build -t open-higgsfield-hosted .
+docker run -p 8787:8787 -v oh-data:/data -e OH_TENANT_SECRET="$(openssl rand -hex 24)" open-higgsfield-hosted
+```
+
+To serve it under a path such as `/open-higgsfield`, set `OH_BASE_PATH` and have your proxy strip that prefix and pass the `Host` header through. Keep `OH_TENANT_SECRET` stable: changing it makes every visitor's library look empty.
 
 ## Your data
 
