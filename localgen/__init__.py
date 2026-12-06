@@ -35,9 +35,15 @@ ENGINE_DIR = ROOT / "engine"                # where scripts/build_video_engine.s
 # width x height for each aspect ratio, all about one megapixel
 SIZES = {"1:1": (1024, 1024), "16:9": (1344, 768), "9:16": (768, 1344), "4:3": (1152, 896), "3:4": (896, 1152),
          "3:2": (1216, 832), "2:3": (832, 1216)}
+# Stable Diffusion 1.5 models were trained on 512 pixel pictures: about a quarter of a megapixel
+SD15_SIZES = {"1:1": (512, 512), "16:9": (768, 448), "9:16": (448, 768), "4:3": (640, 512), "3:4": (512, 640),
+              "3:2": (704, 448), "2:3": (448, 704)}
+_SD15_NEGATIVE = "lowres, bad anatomy, bad hands, extra fingers, cropped, worst quality, low quality, watermark, text"
 # video sizes, about 0.4 megapixels ("480p"); both sides are multiples of 32
 VIDEO_SIZES = {"16:9": (864, 480), "9:16": (480, 864), "1:1": (640, 640), "4:3": (736, 544), "3:4": (544, 736)}
 VIDEO_FRAMES = {2: 56, 5: 124}              # seconds shown in the page -> frames at 24 fps (H3 takes 17k + 5)
+# An image model may set: "sizes" (width x height for each aspect ratio; default: about one megapixel), "sample_method"
+# and "negative".
 # A video model may set: "frames" ({seconds: frame count}), "fps", "negative" (a negative prompt), "extra" (more engine
 # arguments), "modes" (default: text and image to video) and "end_image" (last frame; default: yes).
 
@@ -67,10 +73,50 @@ MODELS = {
                   "14b375ab4f226bc5378f68f37e899ef3c2242b8541e61e2bc1aff40976086fbd"),
             _file("llm_path", "unsloth/Qwen3-4B-Instruct-2507-GGUF", "a06e946bb6b655725eafa393f4a9745d460374c9",
                   "Qwen3-4B-Instruct-2507-Q4_K_M.gguf", 2497281120,
-                  "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"),
+                  "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597", shared=True),
             _file("vae_path", "Comfy-Org/Z-Image-Turbo", "6fc90a3b1b653e935a0d175e260736de25b84df5",
                   "split_files/vae/ae.safetensors", 335304388,
-                  "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38"),
+                  "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38", shared=True),
+        ],
+    },
+    "local/dreamshaper-8": {
+        "key": "dreamshaper8", "label": "dreamshaper-8", "creator": "Lykon", "license": "No license is stated on its Hugging Face page. Check the model's page on Civitai before you use its pictures", "kind": "image",
+        "steps": 20, "cfg_scale": 7.0, "sample_method": "euler_a", "sizes": SD15_SIZES, "negative": _SD15_NEGATIVE,
+        "files": [_file("model_path", "Lykon/DreamShaper", "228d79cb20811466f5c5710aa91f05dabd0b8a14", "DreamShaper_8_pruned.safetensors", 2132625894,
+                        "879db523c30d3b9017143d56705015e15a2cb5628762c11d086fed9538abd7fd")],
+    },
+    "local/realistic-vision-v5.1": {
+        "key": "realisticvision51", "label": "realistic-vision-v5.1", "creator": "SG161222", "license": 'CreativeML OpenRAIL-M', "kind": "image",
+        "steps": 25, "cfg_scale": 7.0, "sample_method": "euler_a", "sizes": SD15_SIZES, "negative": _SD15_NEGATIVE,
+        "files": [_file("model_path", "SG161222/Realistic_Vision_V5.1_noVAE", "1e9f017a7b1eaefb63a1900ea6c5953d2739fd21", "Realistic_Vision_V5.1_fp16-no-ema.safetensors", 2132625894,
+                        "99a75a901f4fec732056930a89fa34cf360f6f72d75ce5bf333ddf82adf8dd2a")],
+    },
+    "local/anything-v5": {
+        "key": "anythingv5", "label": "anything-v5", "creator": "Yntec (mirror of Anything V5)", "license": 'CreativeML OpenRAIL-M', "kind": "image",
+        "steps": 20, "cfg_scale": 7.0, "sample_method": "euler_a", "sizes": SD15_SIZES, "negative": _SD15_NEGATIVE,
+        "files": [_file("model_path", "Yntec/AnythingV5", "ca6595b27b8dce279b8f2b075a1e373907fda95b", "Anything-v5.0-PRT.safetensors", 2132625616,
+                        "23b41e5091ffe1c9ee25f807771b6a007306fe185ecbc21d1fab835f5655a4f7")],
+    },
+    "local/sdxl-base-1.0": {
+        "key": "sdxlbase10", "label": "sdxl-base-1.0", "creator": "Stability AI", "license": "CreativeML OpenRAIL++-M",
+        "kind": "image", "steps": 30, "cfg_scale": 7.0, "sample_method": "euler_a", "negative": _SD15_NEGATIVE,
+        "files": [_file("model_path", "stabilityai/stable-diffusion-xl-base-1.0", "462165984030d82259a11f4367a4eed129e94a7b",
+                        "sd_xl_base_1.0.safetensors", 6938078334,
+                        "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b")],
+    },
+    "local/z-image-base": {
+        "key": "tongyimaizimage", "label": "z-image", "creator": "Alibaba", "license": "Apache-2.0", "kind": "image",
+        "steps": 28, "cfg_scale": 4.0,
+        "files": [
+            _file("diffusion_model_path", "unsloth/Z-Image-GGUF", "a84a5f4e7dcff6bc446c0a54a477a4a21aa800b0",
+                  "z-image-Q4_K_M.gguf", 3850115136,
+                  "e7fe0cd70917d8f266df936672210b5397bca8092a22608cf2c1fdc266f78a8c"),
+            _file("llm_path", "unsloth/Qwen3-4B-Instruct-2507-GGUF", "a06e946bb6b655725eafa393f4a9745d460374c9",
+                  "Qwen3-4B-Instruct-2507-Q4_K_M.gguf", 2497281120,
+                  "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597", shared=True),
+            _file("vae_path", "Comfy-Org/Z-Image-Turbo", "6fc90a3b1b653e935a0d175e260736de25b84df5",
+                  "split_files/vae/ae.safetensors", 335304388,
+                  "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38", shared=True),
         ],
     },
     "local/minimax-h3": {
@@ -225,7 +271,7 @@ def _host(slug: str) -> dict:
         "slug": slug, "provider": "This computer",
         "modes": model.get("modes", ["text_to_video", "image_to_video"]) if video else ["text_to_image"],
         "price": "Free" if ready_to_use else "Free, needs setup", "price_value": 0 if ready_to_use else None,
-        "end_image": video and model.get("end_image", True), "ratios": list(VIDEO_SIZES if video else SIZES),
+        "end_image": video and model.get("end_image", True), "ratios": list(VIDEO_SIZES if video else model.get("sizes", SIZES)),
         "img_tiers": [], "img_qualities": [], "custom_size": "",
         "durations": [float(s) for s in model.get("frames", VIDEO_FRAMES)] if video else None,
         "ref_max_total_secs": None, "resolutions": ["480p"] if video else [], "res_prices": None,
@@ -257,7 +303,14 @@ def _folder(slug: str) -> Path:
 
 
 def _path(slug: str, file: dict) -> Path:
-    return (MODELS_DIR / "shared" if file.get("shared") else _folder(slug)) / file["name"]
+    if not file.get("shared"):
+        return _folder(slug) / file["name"]
+    shared = MODELS_DIR / "shared" / file["name"]
+    if not shared.is_file():        # a copy kept in a model's own folder from before the file was shared is reused
+        for kept in MODELS_DIR.glob(f"*/{file['name']}"):
+            if kept.stat().st_size == file["size"]:
+                return kept
+    return shared
 
 
 def _have(slug: str, file: dict) -> bool:
@@ -365,7 +418,8 @@ async def generate_image(body: dict) -> list[Output]:
     if body.get("input_references"):
         raise ProviderError("This local model makes pictures from text only.", 400)
     model = MODELS[slug]
-    width, height = SIZES.get(str(body.get("aspect_ratio")), SIZES["1:1"])
+    sizes = model.get("sizes", SIZES)
+    width, height = sizes.get(str(body.get("aspect_ratio")), sizes["1:1"])
     try:
         count = max(1, min(int(body.get("n") or 1), 4))
     except (TypeError, ValueError):
@@ -374,7 +428,8 @@ async def generate_image(body: dict) -> list[Output]:
         with tempfile.TemporaryDirectory() as out:
             job = {"files": {f["role"]: str(_path(slug, f)) for f in model["files"]},
                    "prompt": str(body.get("prompt") or ""), "width": width, "height": height, "count": count,
-                   "steps": model["steps"], "cfg_scale": model["cfg_scale"], "out": out}
+                   "steps": model["steps"], "cfg_scale": model["cfg_scale"], "out": out,
+                   "sample_method": model.get("sample_method", "default"), "negative": model.get("negative", "")}
             process = await asyncio.create_subprocess_exec(
                 sys.executable, "-m", "localgen.worker", cwd=ROOT, stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
