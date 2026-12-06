@@ -552,6 +552,17 @@ async def apps_page():
     return page("pages/apps.html")
 
 
+@app.get("/studio/mcp-cli")
+async def mcp_cli_page():
+    return page("pages/mcp-cli.html")
+
+
+@app.get("/oh.py")
+async def oh_script():
+    """The command line tool and MCP server, so the page can hand it out (the desktop app has no source tree)."""
+    return FileResponse(Path(__file__).parent / "oh.py", media_type="text/x-python", filename="oh.py")
+
+
 @app.get("/studio/influencer")
 async def influencer_page():
     return page("pages/influencer.html")
