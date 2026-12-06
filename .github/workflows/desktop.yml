@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-14, name: mac-apple-silicon, webview: true}
+          - {os: macos-latest, name: mac-apple-silicon, webview: true}
           - {os: windows-latest, name: windows, webview: true}
           - {os: ubuntu-22.04, name: linux, webview: false}   # no window toolkit: the app opens in the browser
     runs-on: ${{ matrix.os }}
