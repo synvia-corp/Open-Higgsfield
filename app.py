@@ -532,6 +532,11 @@ async def settings_page():
     return page("pages/settings.html")
 
 
+@app.get("/studio/apps")
+async def apps_page():
+    return page("pages/apps.html")
+
+
 @app.get("/studio/clipping")
 async def clipping_page():
     return page("pages/clipping.html")

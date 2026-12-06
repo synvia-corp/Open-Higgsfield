@@ -363,7 +363,11 @@
     $("wfNew").addEventListener("click", function() { if (!running) { state = { id: null, name: "", steps: [] }; view = {}; addStep(); } });
     Promise.all([catalogOf("image"), catalogOf("video"), reload()]).then(function(parts) {
       catalog.image = parts[0]; catalog.video = parts[1];
-      if (saved.length) open(saved[0]); else open({ id: null, name: TEMPLATES[0].name, steps: JSON.parse(JSON.stringify(TEMPLATES[0].steps)) });
+      var wanted = (location.search.match(/[?&]app=([\w-]+)/) || [])[1];
+      var app = (window.OH_APPS || []).filter(function(a) { return a.id === wanted; })[0];
+      if (app) open({ id: null, name: app.name, steps: JSON.parse(JSON.stringify(app.steps)) });
+      else if (saved.length) open(saved[0]);
+      else open({ id: null, name: TEMPLATES[0].name, steps: JSON.parse(JSON.stringify(TEMPLATES[0].steps)) });
     });
   });
 })();
