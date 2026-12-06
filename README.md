@@ -48,10 +48,11 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 
 The same app in its own window, with nothing to install: no Python and no terminal. Each version on the
 [Releases page](https://github.com/synvia-corp/Open-Higgsfield/releases) has a file for macOS (Apple silicon, a `.dmg`),
-Windows and Linux. On a Mac, open the `.dmg` and drag **Open Higgsfield** onto **Applications**; on the others, unpack the
-file and open **Open Higgsfield**. Your library, models and the local engine are kept in your user folder
+Windows (a `-setup.exe`) and Linux. On a Mac, open the `.dmg` and drag **Open Higgsfield** onto **Applications**.
+On Windows, run the setup: it installs for your user only (no administrator needed), adds a Start menu entry and an
+uninstaller. On Linux, unpack the file and open **Open Higgsfield**. Your library, models and the local engine are kept in your user folder
 (`~/Library/Application Support/Open Higgsfield` on a Mac, `%APPDATA%\Open Higgsfield` on Windows,
-`~/.local/share/Open Higgsfield` on Linux), so you can delete the app and keep your creations.
+`~/.local/share/Open Higgsfield` on Linux), so you can delete or uninstall the app and keep your creations.
 
 - The apps are **not signed**. On a Mac, right-click the app in Applications and choose **Open** the first time. On
   Windows, choose **More info, Run anyway** in the SmartScreen box.
