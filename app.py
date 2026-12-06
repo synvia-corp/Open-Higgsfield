@@ -415,6 +415,26 @@ async def tool_job_status(request: Request, job_id: str):
 
 
 # ── library ──────────────────────────────────────────────────────────────────────────────
+@app.get("/studio/api/workflows")
+async def workflows_list():
+    return {"workflows": library.list_workflows()}
+
+
+@app.post("/studio/api/workflows")
+async def workflows_save(request: Request):
+    body = await json_body(request)
+    workflow_id = body.get("id")
+    if workflow_id is not None and not isinstance(workflow_id, int):
+        return error(400, "Bad workflow id.")
+    return {"id": library.save_workflow(workflow_id, body.get("name"), body.get("steps"))}
+
+
+@app.delete("/studio/api/workflows/{workflow_id}")
+async def workflows_delete(workflow_id: int):
+    library.delete_workflow(workflow_id)
+    return {"ok": True}
+
+
 @app.get("/studio/api/history")
 async def history(limit: int = 60, offset: int = 0, tool: str = "", kind: str = "", q: str = ""):
     rows = library.list_creations(limit=max(1, min(limit, 200)), offset=max(0, offset), tool=tool, kind=kind, query=q)
@@ -508,6 +528,11 @@ def page(name: str) -> FileResponse:
 @app.get("/settings")
 async def settings_page():
     return page("pages/settings.html")
+
+
+@app.get("/studio/workflows")
+async def workflows_page():
+    return page("pages/workflows.html")
 
 
 @app.get("/")

@@ -113,6 +113,9 @@ def _create_tables() -> None:
             CREATE TABLE IF NOT EXISTS voices (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL, name TEXT NOT NULL, voice TEXT NOT NULL,
                 model TEXT NOT NULL, sample TEXT NOT NULL, created_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS workflows (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, steps TEXT NOT NULL DEFAULT '[]',
+                created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
         """)
         # an image request that was still open when the app stopped cannot be picked up again
         conn.execute("UPDATE creations SET running = 0, status = 500, error = 'Interrupted: the app was restarted.' "
@@ -372,3 +375,40 @@ def delete_voice(voice_id: int) -> None:
     path = file_path(row["sample"])
     if path:
         path.unlink()
+
+
+# ── workflows: a saved chain of generation steps ──────────────
+MAX_WORKFLOWS, MAX_STEPS = 200, 20
+
+
+def list_workflows() -> list[dict]:
+    with _db() as conn:
+        rows = conn.execute("SELECT * FROM workflows ORDER BY updated_at DESC").fetchall()
+    return [{"id": r["id"], "name": r["name"], "steps": json.loads(r["steps"]), "updated_at": r["updated_at"]} for r in rows]
+
+
+def save_workflow(workflow_id: Optional[int], name: str, steps: object) -> int:
+    name = str(name or "").strip()[:80]
+    if not name:
+        raise LibraryError(400, "Give the workflow a name.")
+    if not isinstance(steps, list) or len(steps) > MAX_STEPS or not all(isinstance(s, dict) for s in steps):
+        raise LibraryError(400, f"A workflow has up to {MAX_STEPS} steps.")
+    text = json.dumps(steps)
+    if len(text) > 200_000:
+        raise LibraryError(400, "That workflow is too large.")
+    with _db() as conn:
+        if workflow_id:
+            done = conn.execute("UPDATE workflows SET name = ?, steps = ?, updated_at = ? WHERE id = ?",
+                                (name, text, now(), workflow_id))
+            if not done.rowcount:
+                raise LibraryError(404, "That workflow is not in your library.")
+            return workflow_id
+        if conn.execute("SELECT COUNT(*) FROM workflows").fetchone()[0] >= MAX_WORKFLOWS:
+            raise LibraryError(400, f"You can keep up to {MAX_WORKFLOWS} workflows: delete one first.")
+        return conn.execute("INSERT INTO workflows (name, steps, created_at, updated_at) VALUES (?,?,?,?)",
+                            (name, text, now(), now())).lastrowid
+
+
+def delete_workflow(workflow_id: int) -> None:
+    with _db() as conn:
+        conn.execute("DELETE FROM workflows WHERE id = ?", (workflow_id,))

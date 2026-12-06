@@ -109,6 +109,10 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 - **AI Agent:** describe what you want; it plans, asks you to confirm, then generates. Pick a Skill for a guided flow
 - **Studios:** Ads (product and presenter ads), Marketing (ready-to-post content), Shorts (short videos from presets),
   Faceless (narrated, illustrated channel videos)
+- **Workflows:** save a chain of steps and run it again: make a picture, change it, turn it into a video. Each step
+  can start from the result of an earlier one. Write `{{idea}}` in a prompt and type the value when you run it.
+  Steps run one after another in your browser (close the tab and it stops); each one is billed like the same
+  generation on the Image or Video page, and you confirm before it starts. Results also land in Assets.
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
 
 ## What is in the box
