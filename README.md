@@ -1,11 +1,17 @@
 <div align="center">
 
-# Open Higgsfield
+# Open Higgsfield: Unrestricted Open-Source Alternative to Higgsfield
 
-### The free, open-source alternative to Higgsfield
+</div>
 
-Image, video, audio, an AI agent and four production studios in one app. 240+ models, no subscription, no sign-in.<br>
-Your files stay on your computer. You pay your model provider only for what you generate.
+> **The free, open-source alternative to Higgsfield.** Make images, videos, audio and finished clips with more than 240
+> image and video models and four production studios, from one app: no content filters of its own, no closed ecosystem,
+> no subscription. You pay your model provider only for what you generate. What a model will make is up to the model and
+> the host that runs it: some filter, and the app does not add to that.
+
+<p align="center"><img src="docs/free-open-source.jpg" width="720" alt="Free and open source. Uncensored."></p>
+
+<div align="center">
 
 [![Stars](https://img.shields.io/github/stars/synvia-corp/Open-Higgsfield?style=flat&logo=github&color=6d5df6)](https://github.com/synvia-corp/Open-Higgsfield/stargazers)
 [![Release](https://img.shields.io/github/v/release/synvia-corp/Open-Higgsfield?color=6d5df6)](https://github.com/synvia-corp/Open-Higgsfield/releases/latest)
