@@ -133,6 +133,11 @@ run with a real key yet.
   short clips (optionally cropped to vertical 9:16). You can change titles and times before cutting. Listening and
   picking are billed to your API key (speech to text is a fraction of a cent a minute); cutting needs
   [ffmpeg](https://ffmpeg.org) on your computer (already in the hosted version), and videos up to 200 MB and 2 hours.
+- **Vibe Motion:** describe an animated graphic (kinetic typography, a chart, a logo reveal, a title card) and a chat model
+  writes it as a small canvas animation. It plays at once in a sandboxed frame (no network, no access to the page);
+  ask for changes with Remix, then **Make the video**: your browser draws it frame by frame (1280x720 at 30 fps for 16:9)
+  and [ffmpeg](https://ffmpeg.org) makes the MP4. Only the writing is billed to your API key (about a cent); the result
+  has no sound. Needs a provider with a chat model (VideoRouter or OpenRouter).
 - **Explore Apps:** ten ready-made workflows (product photo to ad, logo reveal, storyboard, album cover that moves, and
   more). Pick one, fill in a few words, and run it in Workflows; change any step first if you like.
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
