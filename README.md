@@ -45,14 +45,21 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Image](docs/screenshots/image.jpg)<br>**Image**: pick any model, edit with references | ![Video](docs/screenshots/video.jpg)<br>**Video**: start and end frame, references, your history |
-| ![Edit Video](docs/screenshots/edit-video.jpg)<br>**Edit Video**: change a clip by describing the change | ![Motion Control](docs/screenshots/motion-control.jpg)<br>**Motion Control**: copy a motion onto your character |
-| ![Voice changer](docs/screenshots/voice-changer.jpg)<br>**Voice changer**: say it in another voice | ![Music](docs/screenshots/music.jpg)<br>**Music**: describe a track, vocals and all |
-| ![AI Agent](docs/screenshots/agent.jpg)<br>**AI Agent**: describe it, confirm, it generates | ![CLI & MCP](docs/screenshots/cli.jpg)<br>**CLI &amp; MCP**: let an assistant drive it |
-| ![Ads Studio](docs/screenshots/ads-studio.jpg)<br>**Ads Studio**: every ad format, ready to launch | ![Marketing Studio](docs/screenshots/marketing-studio.jpg)<br>**Marketing Studio**: any product into ready-to-post content |
-| ![Shorts Studio](docs/screenshots/shorts-studio.jpg)<br>**Shorts Studio**: short videos from presets | ![Faceless Studio](docs/screenshots/faceless-studio.jpg)<br>**Faceless Studio**: a narrated channel video from an idea |
+**Video**: start and end frame, references, edit, extend and motion control, with everything you made kept in History
+
+<img src="docs/screenshots/video.jpg" alt="Video">
+
+**Edit Video**: change a clip by describing the change
+
+<img src="docs/screenshots/edit-video.jpg" alt="Edit Video">
+
+**Marketing Studio**: turn any product into ready-to-post content
+
+<img src="docs/screenshots/marketing-studio.jpg" alt="Marketing Studio">
+
+**Shorts Studio**: short videos from presets. Ads and Faceless studios sit next to it
+
+<img src="docs/screenshots/shorts-studio.jpg" alt="Shorts Studio">
 
 An independent project: Open Higgsfield is not affiliated with, endorsed by or connected to Higgsfield. What a model will make is up to the model and the host that runs it: some filter, and the app does not add to that.
 
