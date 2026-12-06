@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
 import audio_routes
+import clipping
 import hosted
 import library
 import localgen
@@ -517,6 +518,7 @@ async def files(name: str):
 
 
 app.include_router(audio_routes.router)
+app.include_router(clipping.router)
 app.include_router(studios_app.router)
 
 
@@ -528,6 +530,11 @@ def page(name: str) -> FileResponse:
 @app.get("/settings")
 async def settings_page():
     return page("pages/settings.html")
+
+
+@app.get("/studio/clipping")
+async def clipping_page():
+    return page("pages/clipping.html")
 
 
 @app.get("/studio/workflows")

@@ -113,6 +113,10 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
   can start from the result of an earlier one. Write `{{idea}}` in a prompt and type the value when you run it.
   Steps run one after another in your browser (close the tab and it stops); each one is billed like the same
   generation on the Image or Video page, and you confirm before it starts. Results also land in Assets.
+- **AI Clipping:** add a long video with someone talking in it; it listens, picks the best moments, and cuts them into
+  short clips (optionally cropped to vertical 9:16). You can change titles and times before cutting. Listening and
+  picking are billed to your API key (speech to text is a fraction of a cent a minute); cutting needs
+  [ffmpeg](https://ffmpeg.org) on your computer (already in the hosted version), and videos up to 200 MB and 2 hours.
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
 
 ## What is in the box
