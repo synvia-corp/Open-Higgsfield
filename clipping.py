@@ -32,8 +32,6 @@ log = logging.getLogger("open-higgsfield")
 MAX_VIDEO_SECS = 120 * 60        # longer than this and the sound no longer fits one transcription upload
 MIN_CLIP, MAX_CLIP = 8.0, 180.0
 MAX_CLIPS = 8
-TRANSCRIBE_MODELS = ["openai/whisper-large-v3-turbo", "whisper-1"]      # the cheap one first
-CHAT_MODELS = ["google/gemini-3.8-flash", "zhipu-ai/GLM-5.3-Flash"]
 JOB_KEEP_SECS = 3600
 
 _jobs: dict[str, dict] = {}
@@ -191,7 +189,7 @@ def _source(url: str) -> Path:
 
 async def _transcribe(provider, key: str, audio: bytes) -> dict:
     last: Optional[ProviderError] = None
-    for model in TRANSCRIBE_MODELS:
+    for model in provider.transcribe_models:
         try:
             return await provider.transcribe(key, model, audio, "sound.mp3")
         except ProviderError as exc:
@@ -203,7 +201,7 @@ async def _transcribe(provider, key: str, audio: bytes) -> dict:
 
 async def _choose(provider, key: str, prompt: str) -> str:
     last: Optional[ProviderError] = None
-    for model in CHAT_MODELS:
+    for model in provider.chat_models:
         status, data = await provider.chat(key, {"model": model, "temperature": 0.3,
                                                  "messages": [{"role": "user", "content": prompt}]})
         if status < 400:
@@ -222,6 +220,8 @@ async def _choose(provider, key: str, prompt: str) -> str:
 @router.post("/studio/api/clipping/find")
 async def find(request: Request):
     provider, key = need_key(request)
+    if not (provider.transcribe_models and provider.chat_models):
+        raise ProviderError(f"AI Clipping is not available with {provider.name}. Switch to another provider in Settings.", 400)
     body = await json_body(request)
     path = _source(body.get("url"))
     count = max(1, min(int(body.get("count") or 4), MAX_CLIPS))

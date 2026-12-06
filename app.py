@@ -128,7 +128,8 @@ async def providers(request: Request):
     provider, key = current(request)
     return {"current": provider.id, "has_key": bool(key), "key_hint": key[-4:] if key else "",
             "from_env": bool(key) and not request.cookies.get(f"oh_key_{provider.id}"), "providers": [
-        {"id": p.id, "name": p.name, "key_url": p.key_url, "placeholder": p.key_placeholder} for p in PROVIDERS.values()]}
+        {"id": p.id, "name": p.name, "key_url": p.key_url, "placeholder": p.key_placeholder}
+        for p in sorted(PROVIDERS.values(), key=lambda p: (p.id != DEFAULT, p.name))]}
 
 
 @app.post("/studio/api/key")

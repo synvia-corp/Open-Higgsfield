@@ -95,7 +95,23 @@ python app.py
 ```
 
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
-**Settings** for your API key ([create one](https://videorouter.sh/api-keys)); generations are billed to it.
+**Settings** for your API key ([VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel AI Gateway); generations are billed to it.
+
+### Pick your API provider
+
+You do not have to use VideoRouter. In **Settings**, choose where your key is from; each key is kept in your browser and
+sent only to that provider.
+
+| Provider | Pictures | Video | AI Clipping | Voices, music, lip sync, face swap |
+|---|---|---|---|---|
+| [VideoRouter](https://videorouter.sh/api-keys) | yes | yes | yes | yes |
+| [OpenRouter](https://openrouter.ai/keys) | yes, with reference pictures | yes: text, first frame, references | yes | no |
+| [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) | yes (edits with the 5 models Vercel lists for it) | no: Vercel publishes video only for its JavaScript SDK | no | no |
+
+The model lists for OpenRouter and Vercel are read from their public model endpoints (cached for six hours), so new models
+appear without an update. Prices show where the provider gives a plain per-picture or per-second price; otherwise
+the real cost is whatever your provider bills. Vercel support is written from Vercel's documentation and has not been
+run with a real key yet.
 
 ## What you can do
 

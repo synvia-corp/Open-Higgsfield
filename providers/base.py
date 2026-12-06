@@ -39,6 +39,8 @@ class Provider:
     key_env: str                                 # environment variable that may hold the key
     key_url: str                                 # where a user creates a key
     key_placeholder: str = ""
+    transcribe_models: list = []                 # speech-to-text models AI Clipping tries, cheapest first
+    chat_models: list = []                       # chat models AI Clipping tries to pick the moments
 
     # ── models ───────────────────────────────────────────────────────────────────────────
     def catalog(self, kind: str) -> list[dict]:
