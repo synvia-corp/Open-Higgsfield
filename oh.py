@@ -338,11 +338,26 @@ def build_video(a: dict) -> dict:
     return {"path": "/studio/api/generate/video", "body": body, "query": query}
 
 
+# Edit defaults go by what does the edit, not by price: the cheapest row (Pika Additions) ignored "make it rain".
+EDIT_DEFAULT = "fal/flux-3-edit-video"                  # words only; takes no photos
+EDIT_PHOTO_DEFAULT = "botsmart/seedance-2.5-flash"      # takes reference photos
+
+
+def pick_edit_model(models: dict, photos: int, secs: float | None) -> str | None:
+    """The default for this edit if it fits, else the first row that does, in the studio's own order."""
+    def fits(m):
+        if secs and m.get("max_clip_secs") and secs > m["max_clip_secs"]:
+            return False
+        return (m.get("photos") or 0) >= photos if photos else bool(m.get("uses_prompt") and not m.get("needs_photo"))
+    first = EDIT_PHOTO_DEFAULT if photos else EDIT_DEFAULT
+    return next((slug for slug in (first, *models) if slug in models and fits(models[slug])), None)
+
+
 def build_edit_video(a: dict) -> dict:
     photos = [source(p) for p in a.get("photos") or []]
     models = {m["slug"]: m for m in call("GET", "/studio/api/edit-video/models?photos=1")["models"]}
-    model = a.get("model") or cheapest(models.values(), (lambda m: (m.get("photos") or 0) > 0) if photos else
-                                       (lambda m: m.get("uses_prompt") and not m.get("needs_photo")))
+    secs = probe(a["video"]).get("secs")
+    model = a.get("model") or pick_edit_model(models, len(photos), secs)
     if model not in models:
         raise OhError("Pick an edit model with `oh models --kind edit-video`.")
     m, video = models[model], source(a["video"])
@@ -362,7 +377,6 @@ def build_edit_video(a: dict) -> dict:
         body["task_type"] = "edit"
     if inputs:
         body["input_references"] = inputs
-    secs = probe(a["video"]).get("secs")
     return {"path": "/studio/api/generate/video", "body": body,
             "query": {"kind": "video", "model": model, "resolution": body.get("resolution"), "duration_secs": secs,
                       "ref_video_secs": secs}}
@@ -584,7 +598,8 @@ TOOLS = {
         F("start_image", "a picture to animate", flag="image")]),
     "edit_video": dict(cli="edit-video", kind="job", build=build_edit_video, about=(
         "Change a video you already have by describing the change; reference photos can bring in a person or object."), fields=[
-        VIDEO_IN, F("prompt", "the change you want", pos=True), MODEL, RES,
+        VIDEO_IN, F("prompt", "the change you want", pos=True),
+        F("model", f"a name from `oh models`; default: {EDIT_DEFAULT}, or {EDIT_PHOTO_DEFAULT} with photos"), RES,
         F("photos", "reference photos", "array", flag="photo")]),
     "extend_video": dict(cli="extend-video", kind="job", build=build_extend_video, about=(
         "Continue a video: describe what happens next."), fields=[
