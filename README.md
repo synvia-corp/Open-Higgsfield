@@ -18,6 +18,51 @@ generations are billed to it. Your library is kept apart from everyone else's an
 
 Developer docs: [videorouter.sh/open-higgsfield/docs](https://videorouter.sh/open-higgsfield/docs).
 
+## Download the desktop app
+
+One-click installers: no Python and no terminal required. The same app in its own window.
+
+| Platform | Download |
+|---|---|
+| macOS, Apple silicon (M1 and later) | [Open-Higgsfield-mac-apple-silicon.dmg](https://github.com/synvia-corp/Open-Higgsfield/releases/latest/download/Open-Higgsfield-mac-apple-silicon.dmg) |
+| Windows (x64) | [Open-Higgsfield-windows-setup.exe](https://github.com/synvia-corp/Open-Higgsfield/releases/latest/download/Open-Higgsfield-windows-setup.exe) |
+| Linux (x64) | [Open-Higgsfield-linux.tar.gz](https://github.com/synvia-corp/Open-Higgsfield/releases/latest/download/Open-Higgsfield-linux.tar.gz), or build it yourself with `./packaging/build.sh` |
+
+All releases: [github.com/synvia-corp/Open-Higgsfield/releases](https://github.com/synvia-corp/Open-Higgsfield/releases)
+
+Your library, models and the local engine are kept in your user folder (`~/Library/Application Support/Open Higgsfield`
+on a Mac, `%APPDATA%\Open Higgsfield` on Windows, `~/.local/share/Open Higgsfield` on Linux), so you can delete or
+uninstall the app and keep your creations.
+
+### macOS
+
+The app is not signed or notarized by Apple yet, so macOS asks before it opens it the first time.
+
+1. Open the `.dmg` and drag **Open Higgsfield** onto **Applications**.
+2. In Applications, right-click **Open Higgsfield**, choose **Open**, then **Open** again in the box.
+
+You only do this once. If macOS says the app is damaged, run `xattr -cr "/Applications/Open Higgsfield.app"` in the
+Terminal and open it again. Intel Macs are not supported: run the app from source (see [Quick start](#quick-start)).
+
+### Windows
+
+Run `Open-Higgsfield-windows-setup.exe`. It installs for your user only (no administrator needed), adds a Start menu
+entry and an uninstaller in Settings, Apps. The installer is not code-signed, so SmartScreen may warn you: choose
+**More info**, then **Run anyway**.
+
+### Linux
+
+Unpack the file and run `Open Higgsfield/Open Higgsfield`. The Linux app has no window toolkit built in: it opens in
+your browser and keeps running until you stop it (Ctrl+C in the terminal).
+
+### Good to know
+
+- Faceless Studio and pet lip-sync songs still need [ffmpeg](https://ffmpeg.org) installed on your computer.
+- Models on your own GPU use the one-click engine install (see [Run models on your own GPU](#run-models-on-your-own-gpu));
+  the Python package route is not in the desktop app.
+- To build it yourself: `pip install -r requirements.txt pyinstaller pywebview`, then `./packaging/build.sh`; the app is
+  in `dist/`.
+
 ## Showcase
 
 **Create images** with GPT Image, FLUX, Seedream and more:
@@ -43,26 +88,6 @@ python app.py
 
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
 **Settings** for your API key ([create one](https://videorouter.sh/api-keys)); generations are billed to it.
-
-## Desktop app
-
-The same app in its own window, with nothing to install: no Python and no terminal. Each version on the
-[Releases page](https://github.com/synvia-corp/Open-Higgsfield/releases) has a file for macOS (Apple silicon, a `.dmg`),
-Windows (a `-setup.exe`) and Linux. On a Mac, open the `.dmg` and drag **Open Higgsfield** onto **Applications**.
-On Windows, run the setup: it installs for your user only (no administrator needed), adds a Start menu entry and an
-uninstaller. On Linux, unpack the file and open **Open Higgsfield**. Your library, models and the local engine are kept in your user folder
-(`~/Library/Application Support/Open Higgsfield` on a Mac, `%APPDATA%\Open Higgsfield` on Windows,
-`~/.local/share/Open Higgsfield` on Linux), so you can delete or uninstall the app and keep your creations.
-
-- The apps are **not signed**. On a Mac, right-click the app in Applications and choose **Open** the first time. On
-  Windows, choose **More info, Run anyway** in the SmartScreen box.
-- The Mac and Windows apps open their own window. The Linux app has no window toolkit built in: it opens in your browser
-  and keeps running until you stop it.
-- Faceless Studio and pet lip-sync songs still need [ffmpeg](https://ffmpeg.org) installed on your computer.
-- Models on your own GPU use the one-click engine install (see [Run models on your own GPU](#run-models-on-your-own-gpu));
-  the Python package route is not in the desktop app.
-
-To build it yourself: `pip install -r requirements.txt pyinstaller pywebview`, then `./packaging/build.sh`; the app is in `dist/`.
 
 ## What you can do
 
