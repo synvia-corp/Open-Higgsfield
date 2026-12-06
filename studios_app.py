@@ -14,6 +14,7 @@ from gateway.studio import (agent_routes, ads_studio, elements, faceless_studio,
                             shorts_studio)
 from gateway.studio._router import router  # noqa: E402
 
+import hosted  # noqa: E402
 import library  # noqa: E402
 
 __all__ = ["router", "init"]
@@ -32,8 +33,15 @@ class _LocalAwareHttpx:
         return httpx.AsyncClient(*args, base_url=self._base, **kwargs)
 
 
-def init(base_url: str) -> None:
+def init_stores() -> None:
     for store in (agent_store, ads_store, marketing_store, shorts_store, faceless_store):
         store.init_db()
+
+
+def init(base_url: str) -> None:
+    if not hosted.HOSTED:
+        init_stores()
+    else:
+        library.tenant_hooks.append(init_stores)   # each visitor's own database is set up when they first arrive
     for module in (ads_studio, faceless_studio):
         module.httpx = _LocalAwareHttpx(base_url)

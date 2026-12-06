@@ -55,7 +55,7 @@ class _Connection:
 def connection() -> Iterator[_Connection]:
     """One transaction per block."""
     with _lock:
-        conn = sqlite3.connect(library.DATA / "studios.db")
+        conn = sqlite3.connect(library.data_dir() / "studios.db")
         conn.row_factory = sqlite3.Row
         try:
             with conn:
