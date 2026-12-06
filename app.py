@@ -633,7 +633,7 @@ async def static(path: str):
     target = (WEB / path).resolve()
     if WEB.resolve() not in target.parents or not target.is_file():
         return error(404, "Not found")
-    return FileResponse(target)
+    return FileResponse(target, headers={"Cache-Control": "no-cache"})   # always check for a newer copy, so a deploy shows at once
 
 
 if __name__ == "__main__":
