@@ -19,6 +19,8 @@ jobs:
           - {os: windows-latest, name: windows, webview: true}
           - {os: ubuntu-22.04, name: linux, webview: false}   # no window toolkit: the app opens in the browser
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write   # to attach the files to a release when a version tag is pushed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
