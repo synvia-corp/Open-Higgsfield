@@ -58,13 +58,28 @@ Models you can run: Z-Image Turbo and Z-Image, Stable Diffusion 1.5 models (Drea
 
 Running a model yourself needs no API key.
 
+### One-click engine (Mac with Apple silicon, Windows)
+
+Models run on [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). On a Mac with Apple silicon and
+on Windows you do not have to build it: start the app, pick a model that can run on your computer (type `local` in the
+model list), choose the host **This computer** and press **Install engine**. The app downloads the release this app was
+tested with (48 MB on a Mac, 32 MB on Windows with Vulkan, about 1 GB on Windows with an NVIDIA card), checks its
+SHA-256 and puts it in `./engine-prebuilt`. Then press **Download** for the model. Making videos also needs
+[ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`, or `winget install ffmpeg`).
+
+On Linux there is no ready-made NVIDIA build: follow the steps below to compile the engine.
+
+What we tested: on a Mac with an M-series chip and 17 GB of memory, the one-click install and a Z-Image Turbo picture
+(1024x1024, 8 steps) took about 5.5 minutes, loading the model included. Windows and the video models through the
+one-click engine are not tested yet.
+
 ### Image: Z-Image Turbo on your own computer
 
 You need Python 3.9 or newer and a C++ compiler (on a Mac, `xcode-select --install`; on Linux, `g++`).
 
 1. Follow the [Quick start](#quick-start) up to `pip install -r requirements.txt`.
-2. Install the engine ([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)). It is compiled on your
-   machine, which takes about 10 minutes:
+2. Install the engine, unless you use the one-click install above. It is compiled on your machine, which takes about
+   10 minutes:
 
    ```bash
    CMAKE_ARGS="-DSD_METAL=ON" pip install -r requirements-local.txt   # Mac with Apple silicon
@@ -226,6 +241,80 @@ defaults. Tell us what you see in an issue.
 The LTX license is not an open-source license: companies with US$10 million or more in yearly revenue need a paid
 licence from Lightricks for commercial use. Read it before you use the videos.
 
+### Every model stable-diffusion.cpp supports
+
+Open Higgsfield runs local models on [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), which
+supports all of the models below (as of December 2026; see its [model guides](https://github.com/leejet/stable-diffusion.cpp/tree/master/docs/models)
+for the current list). **Engine only** means the engine can run the model but this app has no entry for it yet, so you
+cannot pick it in the model list. Adding one is a row in the model table: see [Adding a local model](#adding-a-local-model).
+
+**Video**
+
+| Model | In Open Higgsfield |
+|---|---|
+| [MiniMax-H3](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3.md) | **In the app**, tested (`minimax/h3`) |
+| [Wan 2.2 (TI2V 5B, T2V A14B, I2V A14B)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md) | **In the app**, not tested (`wan-2.2-ti2v-5b`, `wan-2.2-a14b`, `Wan2.2-I2V-A14B`) |
+| [Wan 2.2 (S2V, FLF2V, VACE-Fun), Wan 2.1 (T2V, I2V, FLF2V), Wan 2.1 VACE](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md) | Engine only |
+| [LTX-2.3](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ltx2.md) | **In the app**, not tested (`ltx-2.3`) |
+| [LTX-2.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ltx2.md) | **In the app**, not tested (`ltx-2.5`) |
+| [HunyuanVideo 1.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/hunyuan_video.md) | Engine only |
+| [LingBot-Video](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/lingbot_video.md) | Engine only |
+
+**Image**
+
+| Model | In Open Higgsfield |
+|---|---|
+| [Z-Image (Turbo and full)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image.md) | **In the app**: `z-image-turbo` (tested), `z-image` (not run) |
+| [Z-Image L2P](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image_l2p.md) | Engine only |
+| [MiniMax-H3-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minimax_h3_image.md) | Engine only |
+| [P-H3-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/p_h3_image.md) | Engine only |
+| [MOSS-Image-Base, MOSS-Image-SFT](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/moss_image.md) | Engine only |
+| [FLUX.3 Image Klein, FLUX.3 Image Klein Base](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/flux3.md) | Engine only |
+| [FLUX.2-klein, FLUX.2-dev](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/flux2.md) | Engine only |
+| [FLUX.1 (dev, schnell)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/flux.md) | Engine only |
+| [Qwen-Image-2.1](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/qwen_image_2.1.md) | Engine only |
+| [Qwen-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/qwen_image.md) | Engine only |
+| [Krea2](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/krea2.md) | Engine only |
+| [Ideogram4](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ideogram4.md) | Engine only |
+| [PiD](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/pid.md) | Engine only |
+| [Lens](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/lens.md) | Engine only |
+| [Chroma, Chroma1-Radiance](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/chroma.md) | Engine only |
+| [Anima](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/anima.md) | Engine only |
+| [Boogu Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/boogu_image.md) | Engine only |
+| [ERNIE-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ernie_image.md) | Engine only |
+| [Fibo 2.0](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/fibo2.md) | Engine only |
+| [HiDream-O1-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/hidream_o1_image.md) | Engine only |
+| [Iris-3B](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/iris.md) | Engine only |
+| [LLaDA-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/llada_image.md) | Engine only |
+| [LongCat Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/longcat_image.md) | Engine only |
+| [Mage-Flow](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/mage_flow.md) | Engine only |
+| [Ming-Image Design](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ming_image.md) | Engine only |
+| [MiniT2I](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/minit2i.md) | Engine only |
+| [Nucleus-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/nucleus_image.md) | Engine only |
+| [Ovis-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/ovis_image.md) | Engine only |
+| [PixArt](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/pixart.md) | Engine only |
+| [SeFi-Image](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sefi_image.md) | Engine only |
+| [SenseNova U1.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sensenova_u1.md) | Engine only |
+| [Stable Diffusion 3 / 3.5](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sd3.md) | Engine only |
+| [Stable Diffusion 1.x, 2.x, SDXL (and Turbo)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/sd.md) | **In the app**: `dreamshaper-8` (tested), `realistic-vision-v5.1`, `anything-v5`, `sdxl-base-1.0` (not run); 2.x and Turbo: engine only |
+
+**Image editing**
+
+| Model | In Open Higgsfield |
+|---|---|
+| [Qwen-Image-Edit, Qwen-Image-Edit 2509 (the Qwen Image Edit series)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/qwen_image_edit.md) | Engine only |
+| [FLUX.1-Kontext-dev](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/kontext.md) | Engine only |
+| [Qwen-Image-2.1, MiniMax-H3-Image, FLUX.2, FLUX.3 and MOSS-Image also edit with reference pictures](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/guides/edit.md) | Engine only |
+
+**Upscaling**
+
+| Model | In Open Higgsfield |
+|---|---|
+| [ESRGAN and MoSR](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/esrgan.md) | Engine only |
+| [Kandinsky ImageSR 2.0](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/kandinsky_imagesr.md) | Engine only |
+| [SeedVR2 (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/seedvr2.md) | Engine only |
+| [RelayVSR (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/relay_vsr.md) | Engine only |
+
 ## Hosted version
 
 You can also run one copy for many people. Each visitor pastes their own API key; nothing is shared between visitors.
@@ -261,6 +350,17 @@ pictures). The Agent asks before it generates; the studios show an estimate wher
 Add one module to `providers/` that defines `provider = YourProvider()`. `providers/base.py` lists what it has to
 do, and `providers/videorouter.py` is a complete example. With more than one provider, the key screen shows a
 picker.
+
+## Adding a local model
+
+Add a row to the `MODELS` table in `localgen/__init__.py` under the key `local/<name>`. A row has a `label`, `creator`,
+`license` (shown before the download), `kind` (`"image"` or `"video"`), `steps`, `cfg_scale`, and `files`: every file
+the model needs, each with the engine argument that takes it (`role`), the Hugging Face `repo`, a pinned `revision`,
+the `path`, the exact `size` and the `sha256`. Set `key` to the cloud catalog's key for the same model to make
+**This computer** one of its hosts. Video rows can also set `frames`, `fps`, `negative`, `extra` (more engine
+arguments), `modes` and `end_image`. Take the files and arguments from the model's
+[stable-diffusion.cpp guide](https://github.com/leejet/stable-diffusion.cpp/tree/master/docs/models). Then run the model
+on a GPU before you rely on it.
 
 ## Configuration
 

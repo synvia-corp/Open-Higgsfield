@@ -12,11 +12,13 @@ import importlib.util
 import json
 import logging
 import os
+import platform
 import random
 import shutil
 import sys
 import tempfile
 import threading
+import zipfile
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -240,6 +242,102 @@ MODELS = {
     },
 }
 
+# ── the engine ───────────────────────────────────────────────────────────────────────────
+# Mac (Apple silicon) and Windows can install the engine with one click: the stable-diffusion.cpp release this app was
+# tested with (the same commit as scripts/build_video_engine.sh). Linux builds it from source.
+ENGINE_TAG = "master-1198-c7e2aaa"
+PREBUILT_DIR = ROOT / "engine-prebuilt"   # not inside ./engine: the build script clones into that
+_ENGINE_ASSETS = {
+    "MAC": {"name": "sd-master-c7e2aaa-bin-Darwin-macOS-26.7.2-arm64.zip", "size": 47932767,
+        "sha256": "07e28d7e00869787d60a0be0f9d64a2694030c6c05b90d197dadfa3daec79699"},
+    "WIN_CUDA": {"name": "sd-master-c7e2aaa-bin-win-cuda12-x64.zip", "size": 429629026,
+        "sha256": "2bb17434d10609fc5272cf78eacad2387ff1ecdf72248774bbe23026560043ff"},
+    "WIN_CUDART": {"name": "cudart-sd-bin-win-cu12-x64.zip", "size": 563452046,
+        "sha256": "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d"},
+    "WIN_VULKAN": {"name": "sd-master-c7e2aaa-bin-win-vulkan-x64.zip", "size": 32495124,
+        "sha256": "8b31f34fa08a62908a6fc533cbb490cf32d44baf63d07ec40baabce373d4285d"},
+}
+_engine_job: dict = {"running": False, "error": None}
+
+
+def _engine_assets() -> list[dict]:
+    """The release files for this computer, or none when it has to build the engine itself."""
+    machine = platform.machine().lower()
+    if platform.system() == "Darwin" and machine == "arm64":
+        return [_ENGINE_ASSETS["MAC"]]
+    if platform.system() == "Windows" and machine in ("amd64", "x86_64"):
+        if shutil.which("nvidia-smi"):
+            return [_ENGINE_ASSETS["WIN_CUDA"], _ENGINE_ASSETS["WIN_CUDART"]]
+        return [_ENGINE_ASSETS["WIN_VULKAN"]]
+    return []
+
+
+def _prebuilt_cli() -> Optional[str]:
+    name = "sd-cli.exe" if platform.system() == "Windows" else "sd-cli"
+    found = PREBUILT_DIR / name
+    return str(found) if found.is_file() else None
+
+
+def engine_status() -> dict:
+    assets = _engine_assets()
+    done = 0
+    for asset in assets:
+        target = PREBUILT_DIR / "download" / asset["name"]
+        part = target.with_name(target.name + ".part")
+        done += asset["size"] if target.is_file() else part.stat().st_size if part.is_file() else 0
+    installing = bool(_engine_job["running"])
+    return {"installed": bool(video_engine()), "installable": bool(assets), "installing": installing,
+            "error": _engine_job["error"], "done_bytes": done, "total_bytes": sum(a["size"] for a in assets),
+            "ffmpeg": bool(shutil.which("ffmpeg"))}
+
+
+def _unzip(archive: Path, folder: Path) -> None:
+    with zipfile.ZipFile(archive) as bundle:
+        for member in bundle.infolist():
+            target = (folder / member.filename).resolve()
+            if folder.resolve() not in target.parents and target != folder.resolve():
+                raise ProviderError("The engine download is damaged. Try again.")
+        bundle.extractall(folder)
+
+
+def _install_engine(assets: list[dict]) -> None:
+    error = None
+    try:
+        download = PREBUILT_DIR / "download"
+        download.mkdir(parents=True, exist_ok=True)
+        for asset in assets:
+            url = f"https://github.com/leejet/stable-diffusion.cpp/releases/download/{ENGINE_TAG}/{asset['name']}"
+            _get(url, download / asset["name"], asset["size"], asset["sha256"])
+        for asset in assets:
+            _unzip(download / asset["name"], PREBUILT_DIR)
+            (download / asset["name"]).unlink()
+        cli = _prebuilt_cli()
+        if not cli:
+            raise ProviderError("The engine download has no sd-cli. Build it instead: see the README.")
+        os.chmod(cli, 0o755)
+    except ProviderError as exc:
+        error = exc.message
+    except (httpx.HTTPError, OSError, zipfile.BadZipFile) as exc:
+        log.warning("engine install failed: %s", exc)
+        error = "The engine download failed. Check your connection and try again."
+    _engine_job.update(running=False, error=error)
+
+
+def start_engine_install() -> None:
+    assets = _engine_assets()
+    if not assets:
+        raise ProviderError("This computer has to build the engine: see the README.", 400)
+    with _download_lock:
+        if video_engine() or _engine_job["running"]:
+            return
+        status_ = engine_status()
+        PREBUILT_DIR.mkdir(parents=True, exist_ok=True)
+        if shutil.disk_usage(PREBUILT_DIR).free < status_["total_bytes"] * 2:
+            raise ProviderError(f"Not enough disk space: this needs {status_['total_bytes'] * 2 / 1e9:.1f} GB free.", 400)
+        _engine_job.update(running=True, error=None)
+        threading.Thread(target=_install_engine, args=(assets,), daemon=True).start()
+
+
 _downloads: dict[str, dict] = {}        # slug -> {"error": str|None, "running": bool}
 _download_lock = threading.Lock()
 _generating = asyncio.Lock()            # one at a time: a second model would not fit in memory
@@ -248,13 +346,14 @@ _generating = asyncio.Lock()            # one at a time: a second model would no
 def video_engine() -> Optional[str]:
     """The stable-diffusion.cpp command line program that makes videos."""
     built = ENGINE_DIR / "build" / "bin" / "sd-cli"
-    return os.environ.get("SD_CLI") or (str(built) if built.is_file() else shutil.which("sd-cli"))
+    return (os.environ.get("SD_CLI") or _prebuilt_cli() or (str(built) if built.is_file() else None)
+            or shutil.which("sd-cli"))
 
 
 def installed(slug: str) -> bool:
     if MODELS[slug]["kind"] == "video":
         return bool(video_engine() and shutil.which("ffmpeg"))
-    return importlib.util.find_spec("stable_diffusion_cpp") is not None
+    return importlib.util.find_spec("stable_diffusion_cpp") is not None or bool(video_engine())
 
 
 def is_local(model: object) -> bool:
@@ -334,7 +433,7 @@ def status(slug: str) -> dict:
     return {"slug": slug, "label": MODELS[slug]["label"], "license": MODELS[slug]["license"], "ready": ready(slug),
             "installed": installed(slug), "kind": MODELS[slug]["kind"],
             "downloading": bool(job.get("running")), "error": job.get("error"), "done_bytes": done,
-            "total_bytes": sum(f["size"] for f in files)}
+            "total_bytes": sum(f["size"] for f in files), "engine": engine_status()}
 
 
 def _sha256(path: Path) -> str:
@@ -345,16 +444,14 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _fetch(slug: str, file: dict) -> None:
-    """Download one file, continuing a partial one."""
-    target = _path(slug, file)
+def _get(url: str, target: Path, size: int, sha256: str) -> None:
+    """Download one file, continuing a partial one. It gets its final name only after its checksum matched."""
     part = target.with_name(target.name + ".part")
     have = part.stat().st_size if part.is_file() else 0
-    if have > file["size"]:
+    if have > size:
         part.unlink()
         have = 0
-    if have < file["size"]:
-        url = f"https://huggingface.co/{file['repo']}/resolve/{file['revision']}/{file['path']}"
+    if have < size:
         headers = {"Range": f"bytes={have}-"} if have else {}
         with httpx.stream("GET", url, headers=headers, follow_redirects=True,
                           timeout=httpx.Timeout(60.0, connect=15.0)) as response:
@@ -362,12 +459,17 @@ def _fetch(slug: str, file: dict) -> None:
             with part.open("ab" if response.status_code == 206 else "wb") as handle:
                 for chunk in response.iter_bytes(1 << 20):
                     handle.write(chunk)
-    if part.stat().st_size < file["size"]:
+    if part.stat().st_size < size:
         raise ProviderError("The download stopped early. Try again to continue it.")
-    if _sha256(part) != file["sha256"]:
+    if _sha256(part) != sha256:
         part.unlink()
         raise ProviderError("The downloaded file is damaged. Try again.")
     part.replace(target)
+
+
+def _fetch(slug: str, file: dict) -> None:
+    url = f"https://huggingface.co/{file['repo']}/resolve/{file['revision']}/{file['path']}"
+    _get(url, _path(slug, file), file["size"], file["sha256"])
 
 
 def _download(slug: str) -> None:
@@ -426,27 +528,63 @@ async def generate_image(body: dict) -> list[Output]:
         count = 1
     async with _generating:
         with tempfile.TemporaryDirectory() as out:
-            job = {"files": {f["role"]: str(_path(slug, f)) for f in model["files"]},
-                   "prompt": str(body.get("prompt") or ""), "width": width, "height": height, "count": count,
-                   "steps": model["steps"], "cfg_scale": model["cfg_scale"], "out": out,
-                   "sample_method": model.get("sample_method", "default"), "negative": model.get("negative", "")}
-            process = await asyncio.create_subprocess_exec(
-                sys.executable, "-m", "localgen.worker", cwd=ROOT, stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
-            try:
-                _, stderr = await asyncio.wait_for(process.communicate(json.dumps(job).encode()), timeout=30 * 60)
-            except asyncio.TimeoutError as exc:
-                raise ProviderError("The local model took too long.") from exc
-            finally:
-                if process.returncode is None:
-                    process.kill()
-            pictures = sorted(Path(out).glob("*.png"))
-            if process.returncode != 0 or len(pictures) != count:
-                log.warning("local model failed (exit %s): %s", process.returncode,
-                            stderr.decode(errors="replace")[-2000:])
-                raise ProviderError("The local model failed. It may have run out of memory: close other apps and "
-                                    "try again.")
+            if importlib.util.find_spec("stable_diffusion_cpp"):
+                pictures = await _image_with_package(slug, body, width, height, count, out)
+            else:
+                pictures = await _image_with_engine(slug, body, width, height, count, out)
             return [Output(content=p.read_bytes(), content_type="image/png") for p in pictures]
+
+
+async def _image_with_package(slug: str, body: dict, width: int, height: int, count: int, out: str) -> list[Path]:
+    model = MODELS[slug]
+    job = {"files": {f["role"]: str(_path(slug, f)) for f in model["files"]},
+           "prompt": str(body.get("prompt") or ""), "width": width, "height": height, "count": count,
+           "steps": model["steps"], "cfg_scale": model["cfg_scale"], "out": out,
+           "sample_method": model.get("sample_method", "default"), "negative": model.get("negative", "")}
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, "-m", "localgen.worker", cwd=ROOT, stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
+    try:
+        _, stderr = await asyncio.wait_for(process.communicate(json.dumps(job).encode()), timeout=30 * 60)
+    except asyncio.TimeoutError as exc:
+        raise ProviderError("The local model took too long.") from exc
+    finally:
+        if process.returncode is None:
+            process.kill()
+    pictures = sorted(Path(out).glob("*.png"))
+    if process.returncode != 0 or len(pictures) != count:
+        log.warning("local model failed (exit %s): %s", process.returncode, stderr.decode(errors="replace")[-2000:])
+        raise ProviderError("The local model failed. It may have run out of memory: close other apps and try again.")
+    return pictures
+
+
+# the Python package names each file by its argument; the engine program uses these flags
+_IMAGE_FLAGS = {"model_path": "-m", "diffusion_model_path": "--diffusion-model", "llm_path": "--llm",
+                "vae_path": "--vae"}
+
+
+async def _image_with_engine(slug: str, body: dict, width: int, height: int, count: int, out: str) -> list[Path]:
+    """The engine program, one picture at a time: used when the Python package is not installed (one-click install)."""
+    model = MODELS[slug]
+    pictures = []
+    for number in range(count):
+        picture = Path(out) / f"{number}.png"
+        command = [video_engine(), "-M", "img_gen"]
+        for file in model["files"]:
+            command += [_IMAGE_FLAGS[file["role"]], str(_path(slug, file))]
+        command += ["-p", str(body.get("prompt") or ""), "-W", str(width), "-H", str(height),
+                    "--steps", str(model["steps"]), "--cfg-scale", str(model["cfg_scale"]),
+                    "-s", str(random.randrange(2**31)), "--offload-to-cpu", "--diffusion-fa", "--vae-tiling",
+                    "-o", str(picture)]
+        if model.get("sample_method"):
+            command += ["--sampling-method", model["sample_method"]]
+        if model.get("negative"):
+            command += ["-n", model["negative"]]
+        await _run(command, Path(out) / "engine.log")
+        if not picture.is_file():
+            raise ProviderError("The local model made no picture.")
+        pictures.append(picture)
+    return pictures
 
 
 def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
