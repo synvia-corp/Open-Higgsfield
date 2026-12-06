@@ -46,7 +46,7 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 | **Audio** | Text to speech (82 voices), voice cloning, voice changer (a recording or live), music |
 | **Apps** | AI Agent, Ads, Marketing, Shorts and Faceless studios, Workflows, AI Clipping, AI Influencer, Vibe Motion |
 | **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
-| **On your own GPU (no key)** | Z-Image Turbo, Stable Diffusion 1.5 and SDXL (pictures); MiniMax H3, Wan 2.2, LTX (video), through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). One-click engine on a Mac with Apple silicon and on Windows; build it yourself on Linux. [Details](#run-models-on-your-own-gpu) |
+| **On your own GPU (no key)** | 19 models: Z-Image, SDXL, Stable Diffusion 1.5, FLUX, Qwen-Image (pictures); MiniMax H3, Wan 2.1 and 2.2, LTX, HunyuanVideo (video), through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) or [Wan2GP](https://github.com/deepbeepmeep/Wan2GP). One-click engine on a Mac with Apple silicon and on Windows; build it yourself on Linux. [Details](#run-models-on-your-own-gpu) |
 | **For developers** | A [CLI and an MCP server](#command-line-and-mcp-for-developers-and-ai-assistants) (Claude Code, Cursor, Codex), an HTTP API, and a code base where a new provider or local model is a few lines |
 
 ## Screenshots
@@ -253,14 +253,34 @@ Counts are from the model catalog that ships with the app (one entry per model; 
 
 ## Run models on your own GPU
 
-Models you can run: Z-Image Turbo and Z-Image, Stable Diffusion 1.5 models (DreamShaper 8, Realistic Vision, Anything v5) and SDXL (image); MiniMax H3, Wan 2.2 and LTX (video).
+19 image and video models can run on your own hardware. 12 run in Open Higgsfield itself:
 
-| | Image: Z-Image Turbo | Video: MiniMax H3 |
-|---|---|---|
-| Runs in | Open Higgsfield itself | Open Higgsfield itself |
-| GPU we tested | RTX A4000 16 GB | NVIDIA L4 24 GB |
-| Download | 6.7 GB | 35.5 GB |
-| License | Apache-2.0 | [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), **with excluded countries** (see below) |
+| Model | Makes | Download | Memory | License |
+|---|---|---|---|---|
+| [`z-image-turbo`](#image-z-image-turbo-on-your-own-computer) | Pictures | 6.7 GB | 4.6 GB graphics at peak (1024x1024) | Apache-2.0 |
+| [`z-image`](#image-stable-diffusion-15-sdxl-and-z-image) | Pictures | 6.7 GB | 12 GB | Apache-2.0 |
+| [`sdxl-base-1.0`](#image-stable-diffusion-15-sdxl-and-z-image) | Pictures | 6.9 GB | 10 GB | CreativeML OpenRAIL++-M |
+| [`dreamshaper-8`](#image-stable-diffusion-15-sdxl-and-z-image) | Pictures | 2.1 GB | 4 GB | None stated |
+| [`realistic-vision-v5.1`](#image-stable-diffusion-15-sdxl-and-z-image) | Pictures | 2.1 GB | 4 GB | CreativeML OpenRAIL-M |
+| [`anything-v5`](#image-stable-diffusion-15-sdxl-and-z-image) | Pictures | 2.1 GB | 4 GB | CreativeML OpenRAIL-M |
+| [`minimax/h3`](#video-minimax-h3) | Video with sound | 35.5 GB | 24 GB graphics | [MiniMax H3 Community License](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE), **with excluded countries** |
+| [`ltx-2.5`](#video-wan-22-and-ltx) | Video with sound | 41.7 GB | 24 GB graphics + 48 GB main | LTX-2.x Community License and Gemma terms |
+| [`ltx-2.3`](#video-wan-22-and-ltx) | Video with sound | 28.1 GB | 24 GB graphics + 32 GB main | LTX-2.x Community License and Gemma terms |
+| [`wan-2.2-a14b`](#video-wan-22-and-ltx) | Text to video | 25.6 GB | 16 GB graphics + 32 GB main | Apache-2.0 |
+| [`Wan2.2-I2V-A14B`](#video-wan-22-and-ltx) | Image to video | 25.6 GB | 16 GB graphics + 32 GB main | Apache-2.0 |
+| [`wan-2.2-ti2v-5b`](#video-wan-22-and-ltx) | Text and image to video | 12.9 GB | 12 GB graphics + 16 GB main | Apache-2.0 |
+
+7 more run through [Wan2GP](#video-and-pictures-with-wan2gp-nvidia-or-amd-graphics-card), which you install yourself (NVIDIA or AMD card):
+
+- **Pictures:** `flux-dev`, `qwen-image`
+- **Video:** `wan-2.1-1.3b`, `wan-2.2-t2v`, `wan-2.2-i2v`, `hunyuan-video-1.5`, `ltx-2-distilled`
+
+The engine itself supports [many more model families](#every-model-stable-diffusioncpp-supports), and
+[adding one](#adding-a-local-model) is a row in a table.
+
+**What we have run:** `z-image-turbo` (RTX A4000 16 GB, and a Mac with an M-series chip), `minimax/h3` (NVIDIA L4
+24 GB) and `dreamshaper-8` (Apple silicon Mac). The other models are not tested on a real GPU yet, and their memory
+figures are estimates.
 
 Running a model yourself needs no API key.
 
@@ -346,7 +366,7 @@ Good to know:
 - The studios and the AI Agent do not use local models.
 - Lettering inside a picture can be misspelled.
 - One request is generated at a time, and the model is loaded again for each request.
-- Not tested yet: generating on a Mac, Windows, AMD, and cards with 8 GB or less.
+- Not tested yet: Windows, AMD, and cards with 8 GB or less.
 
 ### Image: Stable Diffusion 1.5, SDXL and Z-Image
 
