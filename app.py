@@ -147,6 +147,12 @@ async def local_model(name: str):
     return localgen.status(f"local/{name}")
 
 
+@app.post("/studio/api/local/engine/install")
+async def install_local_engine():
+    localgen.start_engine_install()
+    return localgen.engine_status()
+
+
 @app.post("/studio/api/local/models/{name}/download")
 async def download_local_model(name: str):
     localgen.start_download(f"local/{name}")

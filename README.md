@@ -56,13 +56,28 @@ Models you can run: Z-Image Turbo (image), MiniMax H3, Wan 2.2 and LTX (video).
 
 Running a model yourself needs no API key.
 
+### One-click engine (Mac with Apple silicon, Windows)
+
+Models run on [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). On a Mac with Apple silicon and
+on Windows you do not have to build it: start the app, pick a model that can run on your computer (type `local` in the
+model list), choose the host **This computer** and press **Install engine**. The app downloads the release this app was
+tested with (48 MB on a Mac, 32 MB on Windows with Vulkan, about 1 GB on Windows with an NVIDIA card), checks its
+SHA-256 and puts it in `./engine-prebuilt`. Then press **Download** for the model. Making videos also needs
+[ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`, or `winget install ffmpeg`).
+
+On Linux there is no ready-made NVIDIA build: follow the steps below to compile the engine.
+
+What we tested: on a Mac with an M-series chip and 17 GB of memory, the one-click install and a Z-Image Turbo picture
+(1024x1024, 8 steps) took about 5.5 minutes, loading the model included. Windows and the video models through the
+one-click engine are not tested yet.
+
 ### Image: Z-Image Turbo on your own computer
 
 You need Python 3.9 or newer and a C++ compiler (on a Mac, `xcode-select --install`; on Linux, `g++`).
 
 1. Follow the [Quick start](#quick-start) up to `pip install -r requirements.txt`.
-2. Install the engine ([stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp)). It is compiled on your
-   machine, which takes about 10 minutes:
+2. Install the engine, unless you use the one-click install above. It is compiled on your machine, which takes about
+   10 minutes:
 
    ```bash
    CMAKE_ARGS="-DSD_METAL=ON" pip install -r requirements-local.txt   # Mac with Apple silicon
