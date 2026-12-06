@@ -47,7 +47,7 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
 
 ## Run models on your own GPU
 
-Models you can run: Z-Image Turbo (image), MiniMax H3, Wan 2.2 and LTX (video).
+Models you can run: Z-Image Turbo and Z-Image, Stable Diffusion 1.5 models (DreamShaper 8, Realistic Vision, Anything v5) and SDXL (image); MiniMax H3, Wan 2.2 and LTX (video).
 
 | | Image: Z-Image Turbo | Video: MiniMax H3 |
 |---|---|---|
@@ -126,6 +126,26 @@ Good to know:
 - Lettering inside a picture can be misspelled.
 - One request is generated at a time, and the model is loaded again for each request.
 - Not tested yet: generating on a Mac, Windows, AMD, and cards with 8 GB or less.
+
+### Image: Stable Diffusion 1.5, SDXL and Z-Image
+
+These run in the app itself, like Z-Image Turbo: install the optional package once (`pip install -r requirements-local.txt`),
+then on the Image page pick the model, the host **This computer**, and press **Download** (once). Text to image only.
+
+| Model | Good for | Download | Memory | License |
+|---|---|---|---|---|
+| `dreamshaper-8` | All round: portraits, landscapes, art (SD 1.5, 512 px) | 2.1 GB | 4 GB | No license is stated on its [Hugging Face page](https://huggingface.co/Lykon/DreamShaper); check its [Civitai page](https://civitai.com/models/4384/dreamshaper) |
+| `realistic-vision-v5.1` | Photorealistic people (SD 1.5, 512 px) | 2.1 GB | 4 GB | [CreativeML OpenRAIL-M](https://huggingface.co/spaces/CompVis/stable-diffusion-license) |
+| `anything-v5` | Anime and illustration (SD 1.5, 512 px) | 2.1 GB | 4 GB | CreativeML OpenRAIL-M |
+| `sdxl-base-1.0` | Higher resolution (about 1 megapixel) | 6.9 GB | 10 GB | [CreativeML OpenRAIL++-M](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md) |
+| `z-image` | Z-Image at full quality, 28 steps (Turbo takes 8) | 3.9 GB, plus the 2.8 GB of text encoder and VAE it shares with Turbo | 12 GB | Apache-2.0 |
+
+**What we ran.** `dreamshaper-8` on an Apple Silicon Mac: the download matched its checksum and a 768x448 picture took
+67 seconds, loading included. The other four were added with the same code and have not been run: the memory figures
+are estimates from file sizes, and the steps and settings are untested defaults. Tell us what you see in an issue.
+
+SD 1.5 models make 512 pixel pictures (the sizes follow the aspect ratio you pick), so for larger pictures use SDXL or
+Z-Image. The Stable Diffusion models come with a built-in negative prompt against bad hands and low quality.
 
 ### Video: MiniMax H3
 
