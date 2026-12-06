@@ -5,6 +5,8 @@ and models are called with your own API key — [VideoRouter](https://videoroute
 Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your own GPU, with no API key:** pick
 **This computer** as the host of a model that supports it (see [Run models on your own GPU](#run-models-on-your-own-gpu)).
 
+Join the community on [Discord](https://discord.gg/wQ69enqVuq) for questions, feedback and what you make.
+
 ## Showcase
 
 **Create images** with GPT Image, FLUX, Seedream and more:
