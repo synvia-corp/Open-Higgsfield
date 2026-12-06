@@ -47,10 +47,12 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 
 | | |
 |---|---|
-| ![Image](docs/screenshots/image.jpg)<br>**Image**: pick any model, edit with references | ![Video](docs/screenshots/video.jpg)<br>**Video**: start and end frame, references, edit, extend, motion control |
-| ![Audio](docs/screenshots/audio.jpg)<br>**Audio**: speech, voice changer, music | ![AI Agent](docs/screenshots/agent.jpg)<br>**AI Agent**: describe it, confirm, it generates |
-| ![Workflows](docs/screenshots/workflows.jpg)<br>**Workflows**: chain steps and run them again | ![AI Clipping](docs/screenshots/clipping.jpg)<br>**AI Clipping**: long video in, short clips out |
-| ![AI Influencer](docs/screenshots/influencer.jpg)<br>**AI Influencer**: a character you can reuse | ![CLI and MCP](docs/screenshots/cli.jpg)<br>**CLI &amp; MCP**: let an assistant drive it |
+| ![Image](docs/screenshots/image.jpg)<br>**Image**: pick any model, edit with references | ![Video](docs/screenshots/video.jpg)<br>**Video**: start and end frame, references, your history |
+| ![Edit Video](docs/screenshots/edit-video.jpg)<br>**Edit Video**: change a clip by describing the change | ![Motion Control](docs/screenshots/motion-control.jpg)<br>**Motion Control**: copy a motion onto your character |
+| ![Voice changer](docs/screenshots/voice-changer.jpg)<br>**Voice changer**: say it in another voice | ![Music](docs/screenshots/music.jpg)<br>**Music**: describe a track, vocals and all |
+| ![AI Agent](docs/screenshots/agent.jpg)<br>**AI Agent**: describe it, confirm, it generates | ![CLI & MCP](docs/screenshots/cli.jpg)<br>**CLI &amp; MCP**: let an assistant drive it |
+| ![Ads Studio](docs/screenshots/ads-studio.jpg)<br>**Ads Studio**: every ad format, ready to launch | ![Marketing Studio](docs/screenshots/marketing-studio.jpg)<br>**Marketing Studio**: any product into ready-to-post content |
+| ![Shorts Studio](docs/screenshots/shorts-studio.jpg)<br>**Shorts Studio**: short videos from presets | ![Faceless Studio](docs/screenshots/faceless-studio.jpg)<br>**Faceless Studio**: a narrated channel video from an idea |
 
 An independent project: Open Higgsfield is not affiliated with, endorsed by or connected to Higgsfield. What a model will make is up to the model and the host that runs it: some filter, and the app does not add to that.
 
