@@ -312,6 +312,7 @@
 "Destination reel": "Reiseziel-Reel",
 "Detect automatically": "Automatisch erkennen",
 "Did you know? Colosseum": "Schon gewusst? Kolosseum",
+"Docs": "Doku",
 "Dominant, Firm": "Dominant, bestimmt",
 "Don't get the cheapest tattoo": "Hol dir nicht das billigste Tattoo",
 "Done. The results are also in Assets.": "Fertig. Die Ergebnisse findest du auch in Assets.",

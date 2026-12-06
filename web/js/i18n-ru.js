@@ -347,6 +347,7 @@
 "Detect automatically": "Определять автоматически",
 "Did you know? Colosseum": "Знаете ли вы? Колизей",
 "Diligent Man": "Усердный мужчина",
+"Docs": "Документация",
 "Dominant, Firm": "Властный, твёрдый",
 "Don't get the cheapest tattoo": "Не делайте самую дешёвую татуировку",
 "Done. The results are also in Assets.": "Готово. Результаты также есть в «Ассетах».",

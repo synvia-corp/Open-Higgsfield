@@ -350,6 +350,7 @@
 "Detect automatically": "自动检测",
 "Did you know? Colosseum": "你知道吗？罗马斗兽场",
 "Diligent Man": "勤奋的男人",
+"Docs": "文档",
 "Dominant, Firm": "强势、坚定",
 "Don't get the cheapest tattoo": "别选最便宜的纹身",
 "Done. The results are also in Assets.": "完成。结果也已保存在素材中。",

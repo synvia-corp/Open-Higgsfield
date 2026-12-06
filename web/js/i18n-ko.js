@@ -330,6 +330,7 @@
 "Details": "디테일",
 "Detect automatically": "자동 감지",
 "Did you know? Colosseum": "알고 계셨나요? 콜로세움",
+"Docs": "문서",
 "Don't get the cheapest tattoo": "가장 싼 타투는 하지 마세요",
 "Done. The results are also in Assets.": "완료했어요. 결과는 에셋에도 있어요.",
 "Done: it is below, and in Assets.": "완료: 아래와 에셋에 있어요.",

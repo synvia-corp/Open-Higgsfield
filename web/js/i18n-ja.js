@@ -346,6 +346,7 @@
 "Detect automatically": "自動検出",
 "Did you know? Colosseum": "知っていましたか?コロッセオ",
 "Diligent Man": "勤勉な男性",
+"Docs": "ドキュメント",
 "Dominant, Firm": "威厳があり、きっぱりとした",
 "Don't get the cheapest tattoo": "一番安いタトゥーはやめておこう",
 "Done. The results are also in Assets.": "完了しました。結果はアセットにもあります。",

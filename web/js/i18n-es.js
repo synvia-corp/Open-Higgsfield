@@ -318,6 +318,7 @@
 "Details": "Detalles",
 "Detect automatically": "Detectar automáticamente",
 "Did you know? Colosseum": "¿Sabías que? Coliseo",
+"Docs": "Documentación",
 "Don't get the cheapest tattoo": "No te hagas el tatuaje más barato",
 "Done. The results are also in Assets.": "Listo. Los resultados también están en Recursos.",
 "Done: it is below, and in Assets.": "Listo: está abajo y en Recursos.",

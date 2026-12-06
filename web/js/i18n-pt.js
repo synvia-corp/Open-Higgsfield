@@ -321,6 +321,7 @@
 "Details": "Detalhes",
 "Detect automatically": "Detectar automaticamente",
 "Did you know? Colosseum": "Você sabia? Coliseu",
+"Docs": "Documentação",
 "Dominant, Firm": "Dominante, firme",
 "Don't get the cheapest tattoo": "Não faça a tatuagem mais barata",
 "Done. The results are also in Assets.": "Pronto. Os resultados também estão em Assets.",
