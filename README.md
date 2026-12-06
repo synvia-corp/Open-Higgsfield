@@ -470,6 +470,56 @@ cannot pick it in the model list. Adding one is a row in the model table: see [A
 | [SeedVR2 (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/seedvr2.md) | Engine only |
 | [RelayVSR (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/relay_vsr.md) | Engine only |
 
+## Command line and MCP (for developers and AI assistants)
+
+`oh.py` is a small command line tool and an [MCP](https://modelcontextprotocol.io) server in one file. It talks to the
+Open Higgsfield that is running on your computer (`python app.py`, or the desktop app), so everything it makes lands in
+your library, with the API key and provider you already set up. There is nothing to install: Python 3.9 or newer, no
+extra packages.
+
+```bash
+python oh.py models --kind video --search kling      # models and prices, cheapest first
+python oh.py image "a red panda in a teacup" --aspect-ratio 1:1 -n 2 --out ./pictures
+python oh.py video "a red panda surfing" --model fal/kling-v4.0 --duration 5 --out ./clips
+python oh.py video "the panda waves" --image panda.png        # image to video
+python oh.py video status <id>                       # a job that was still running (exit code 3)
+python oh.py history --limit 5
+```
+
+Add `--json` to any command for output a script can read. A video asks `Make this video ... for up to $X? [y/N]`
+before it starts (`-y` skips the question); a video quoted above `OH_MAX_COST_USD` (default 5) is refused.
+
+**Use it from an AI assistant.** Register `oh.py mcp` as a stdio MCP server; the assistant can then list models, make
+pictures and videos, and look at your recent creations. The same price limit applies, so an assistant cannot start a
+video above it.
+
+```bash
+# Claude Code
+claude mcp add open-higgsfield -- python3 /path/to/Open-Higgsfield/oh.py mcp
+```
+
+```toml
+# Codex: ~/.codex/config.toml
+[mcp_servers.open-higgsfield]
+command = "python3"
+args = ["/path/to/Open-Higgsfield/oh.py", "mcp"]
+```
+
+```json
+// Cursor (.cursor/mcp.json) and other clients that use mcpServers
+{ "mcpServers": { "open-higgsfield": { "command": "python3", "args": ["/path/to/Open-Higgsfield/oh.py", "mcp"] } } }
+```
+
+Tools: `generate_image` (returns the pictures inline), `generate_video` (waits about 50 seconds, then hands back an id),
+`check_video`, `list_models` and `recent_creations`. Both tools that take a picture read it from a path on your
+computer and send it to your API provider, like the Add button in the app.
+
+| Setting | Meaning |
+|---|---|
+| `OH_URL` | Where the app runs (default `http://127.0.0.1:8787`) |
+| `OH_API_KEY`, `OH_PROVIDER` | Send a key and provider with each request (`videorouter`, `openrouter`, `vercel`); by default the app uses its own |
+| `OH_MAX_COST_USD` | Refuse a video quoted above this price (default 5) |
+
 ## Turn this into your own product
 
 Open Higgsfield is MIT licensed: you can rebrand it and run it as your own AI studio.
