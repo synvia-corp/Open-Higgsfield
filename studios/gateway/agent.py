@@ -184,7 +184,7 @@ _TOOLS: list[dict] = [
                     "e.g. machgen/seedance-2.5 (no references), fal/seedance-2.5-reference or "
                     "atlascloud/seedance-2.5 (multi-reference — images/video/audio), "
                     "fal/wan-3.0-prime (moderation-rejection fallback, also reference-capable), "
-                    "pika/pikadditions (video edit), fal/seedvr2-upscale-video (video upscale, "
+                    "fal/flux-3-edit-video (video edit), fal/seedvr2-upscale-video (video upscale, "
                     "general quality restoration), fal/crystal-video-upscale (video upscale, "
                     "resolution-focused), novita/kling-motion-control-std or "
                     "-pro (motion control — a still character image driven by a motion clip). "
@@ -440,7 +440,7 @@ async def _run_turn(session_id: int, api_user: dict, user_text: str,
             "\n\n--- user's model selection for this conversation ---\n"
             + "; ".join(prefs) + ". A Skill that REQUIRES a specific model for its own "
             "capability (e.g. Video Upscale's fal/seedvr2-upscale-video, Video Edit's "
-            "pika/pikadditions, a lip-sync model) still takes precedence for that specific "
+            "fal/flux-3-edit-video, a lip-sync model) still takes precedence for that specific "
             "call — this selection is about which model does plain generation, not about "
             "breaking a utility Skill."
         )

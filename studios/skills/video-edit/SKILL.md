@@ -22,9 +22,9 @@ at the edit instruction from a vague request.
 Use `generate_video` with:
 - `input_video_url`: the source video's URL (singular field — this is a video-to-video call,
   not `input_video_urls`/reference-to-video).
-- `model`: `pika/pikadditions` (default) — other edit-capable rows exist
-  (`atlascloud/grok-imagine-video-edit`, `runway/aleph-2`,
-  `fal/flux-3-edit-video`) if the user names one or the default rejects the request.
+- `model`: `fal/flux-3-edit-video` (default, source clips up to 15 s) — other edit-capable rows exist
+  (`botsmart/seedance-2.5-flash`, `atlascloud/grok-imagine-video-edit`, `runway/aleph-2`,
+  `pika/pikadditions`) if the user names one or the default rejects the request.
 - `prompt`: the edit instruction itself, rewritten as a clear, specific imperative describing
   the END STATE (what the video should look like after the edit), not a diff/patch
   description — e.g. "Replace the red car with a blue motorcycle, keep everything else
