@@ -1,0 +1,16 @@
+.mc{width:100%;box-sizing:border-box;max-width:820px;margin:0 auto;padding:28px 24px 80px}
+.mc h1{margin:0 0 6px;font-size:26px}
+.mc-lead{margin:0 0 22px;max-width:640px;line-height:1.55;color:var(--text-muted)}
+.mc-step{margin:0 0 18px;padding:18px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+.mc-step h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:16px}
+.mc-step h2 span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:12px}
+.mc-step h3{margin:16px 0 6px;font-size:13px;color:var(--text-muted);font-weight:600}
+.mc-step p{margin:0 0 10px;line-height:1.55;color:var(--text-muted);font-size:14px}
+.mc-step code{font-size:12.5px;padding:1px 5px;border-radius:5px;background:var(--surface-3)}
+.mc-code{position:relative}
+.mc-code pre{margin:0;padding:14px 76px 14px 14px;border-radius:10px;background:var(--surface-3);overflow-x:auto;font-size:12.5px;line-height:1.6;white-space:pre}
+.mc-code .btn{position:absolute;top:8px;right:8px}
+.mc-note{margin:12px 0 0;font-size:13px}
+.mc-tools{margin:0 0 4px;padding:0;list-style:none;line-height:1.55;font-size:14px;color:var(--text-muted)}
+.mc-tools li{margin:0 0 10px}
+.mc-tools b{display:block;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}

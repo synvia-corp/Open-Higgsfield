@@ -5,7 +5,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
 root = Path(SPECPATH).parent
-datas = [(str(root / "web"), "web"), (str(root / "studios"), "studios")]
+datas = [(str(root / "web"), "web"), (str(root / "studios"), "studios"), (str(root / "oh.py"), ".")]
 datas += [(str(p), "providers") for p in (root / "providers").glob("*.json")]
 hidden = collect_submodules("providers") + collect_submodules("uvicorn") + collect_submodules("websockets") + ["multipart", "pypdf"]
 
