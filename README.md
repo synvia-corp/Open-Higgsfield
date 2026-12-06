@@ -1,4 +1,11 @@
-# Open Higgsfield
+# Open Higgsfield: Unrestricted Open-Source Alternative to Higgsfield
+
+> **The free, open-source alternative to Higgsfield.** Make images, videos, audio and finished clips with more than 240
+> image and video models and four production studios, from one app: no content filters of its own, no closed ecosystem,
+> no subscription. You pay your model provider only for what you generate. What a model will make is up to the model and
+> the host that runs it: some filter, and the app does not add to that.
+
+<p align="center"><img src="docs/free-open-source.jpg" width="720" alt="Free and open source. Uncensored."></p>
 
 An open-source AI creative studio (image, video, audio, agent and production studios) that runs on your own computer. Your creations and files stay with you,
 and models are called with your own API key — [VideoRouter](https://videorouter.sh) by default, with Seedance,
@@ -6,6 +13,8 @@ Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your 
 **This computer** as the host of a model that supports it (see [Run models on your own GPU](#run-models-on-your-own-gpu)).
 
 Join the community on [Discord](https://discord.gg/wQ69enqVuq) for questions, feedback and what you make.
+
+Open Higgsfield is an independent project. It is not affiliated with, endorsed by or connected to Higgsfield.
 
 ## Try it online: no install
 
