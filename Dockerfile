@@ -1,6 +1,7 @@
-# The hosted version: visitors paste their own API key, nothing is shared between them.
-# Not for running on your own computer; for that, see the README ("Run it").
-FROM python:3.12-slim
+# Two images from one file. `docker build .` (no --target) builds the last stage: the HOSTED version, where visitors paste
+# their own API key and nothing is shared between them (not for running on your own computer). `--target local` builds
+# the one for your own computer: no sign-in, one library, your own key in Settings. See the README ("Run it with Docker").
+FROM python:3.12-slim AS local
 
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
@@ -12,8 +13,11 @@ COPY . .
 RUN mkdir /data && chown oh /data
 
 USER oh
-ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data \
-    OH_HOSTED=1 OH_BASE_PATH=/open-higgsfield
+ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data
 VOLUME /data
 EXPOSE 8787
 CMD ["python", "app.py"]
+
+
+FROM local AS hosted
+ENV OH_HOSTED=1 OH_BASE_PATH=/open-higgsfield
