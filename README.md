@@ -50,6 +50,8 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
   object from your photos into a clip); lip sync (a photo that talks or sings, for people and pets); face swap
   (only with faces you have the right to use)
 - **Image:** text to image, edit with reference images, upscale
+- **Camera:** on the Image and Video pages, pick a camera, lens, focal length and aperture. The choice is added to the
+  prompt that is sent; what you typed stays as it is. It only steers models that follow camera words in a prompt.
 - **Audio:** text to speech, voice cloning, voice changer (a recording, or your microphone live), music
 - **AI Agent:** describe what you want; it plans, asks you to confirm, then generates. Pick a Skill for a guided flow
 - **Studios:** Ads (product and presenter ads), Marketing (ready-to-post content), Shorts (short videos from presets),

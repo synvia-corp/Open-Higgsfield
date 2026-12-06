@@ -2824,6 +2824,7 @@ function stGenerate() {
     }
     url = "/studio/api/generate/video";
   }
+  if (window.ohCameraPrompt) body.prompt = window.ohCameraPrompt(body.prompt);
   var dupKey = url + "|" + JSON.stringify(body);
   var last = ST.lastSubmit;
   if (last && last.key === dupKey && Date.now() - last.at < ST_DUP_SUBMIT_WINDOW_MS && String(body.model).indexOf("local/") !== 0) {
