@@ -22,6 +22,7 @@ from typing import Callable, Optional
 
 import httpx
 
+import hosted
 from providers import ProviderError
 from providers.base import Output
 
@@ -211,7 +212,7 @@ def installed(slug: str) -> bool:
 
 
 def is_local(model: object) -> bool:
-    return str(model or "").startswith("local/")
+    return not hosted.HOSTED and str(model or "").startswith("local/")
 
 
 def _host(slug: str) -> dict:

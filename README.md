@@ -206,6 +206,23 @@ defaults. Tell us what you see in an issue.
 The LTX license is not an open-source license: companies with US$10 million or more in yearly revenue need a paid
 licence from Lightricks for commercial use. Read it before you use the videos.
 
+## Hosted version
+
+You can also run one copy for many people. Each visitor pastes their own API key; nothing is shared between visitors.
+
+- A visitor's library and studios live in their own database, found by a keyed hash of their key. Nobody can list another visitor's library.
+- Files get random names, so a link is only known to the person it was shown to.
+- Nobody can generate or save anything before adding a key, and the server's own keys are never used for visitors.
+- Each visitor gets a storage limit (`HOSTED_QUOTA_MB`, default 2048).
+- Models on this computer are switched off.
+
+```bash
+docker build -t open-higgsfield-hosted .
+docker run -p 8787:8787 -v oh-data:/data -e OH_TENANT_SECRET="$(openssl rand -hex 24)" open-higgsfield-hosted
+```
+
+To serve it under a path such as `/open-higgsfield`, set `OH_BASE_PATH` and have your proxy strip that prefix and pass the `Host` header through. Keep `OH_TENANT_SECRET` stable: changing it makes every visitor's library look empty.
+
 ## Your data
 
 Everything is in `./data`: a SQLite index and the files themselves. Results are downloaded as soon as they are
