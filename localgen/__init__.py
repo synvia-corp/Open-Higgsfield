@@ -32,7 +32,8 @@ ROOT = Path(__file__).parent.parent
 MODELS_DIR = Path(os.environ.get("MODELS_DIR") or ROOT / "models").resolve()
 PROVIDER_ID = "local"
 log = logging.getLogger("open-higgsfield")
-ENGINE_DIR = ROOT / "engine"                # where scripts/build_video_engine.sh puts stable-diffusion.cpp
+ENGINE_HOME = Path(os.environ.get("ENGINE_HOME") or ROOT)   # the desktop app keeps the engine in your user folder
+ENGINE_DIR = ENGINE_HOME / "engine"                # where scripts/build_video_engine.sh puts stable-diffusion.cpp
 
 # width x height for each aspect ratio, all about one megapixel
 SIZES = {"1:1": (1024, 1024), "16:9": (1344, 768), "9:16": (768, 1344), "4:3": (1152, 896), "3:4": (896, 1152),
@@ -246,7 +247,7 @@ MODELS = {
 # Mac (Apple silicon) and Windows can install the engine with one click: the stable-diffusion.cpp release this app was
 # tested with (the same commit as scripts/build_video_engine.sh). Linux builds it from source.
 ENGINE_TAG = "master-1198-c7e2aaa"
-PREBUILT_DIR = ROOT / "engine-prebuilt"   # not inside ./engine: the build script clones into that
+PREBUILT_DIR = ENGINE_HOME / "engine-prebuilt"   # not inside ./engine: the build script clones into that
 _ENGINE_ASSETS = {
     "MAC": {"name": "sd-master-c7e2aaa-bin-Darwin-macOS-26.7.2-arm64.zip", "size": 47932767,
         "sha256": "07e28d7e00869787d60a0be0f9d64a2694030c6c05b90d197dadfa3daec79699"},

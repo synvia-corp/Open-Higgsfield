@@ -1,0 +1,70 @@
+name: Desktop app
+
+# Builds the desktop app on macOS (Apple silicon), Windows and Linux. Pull requests that touch it get a build to
+# download and try; pushing a tag such as v0.1.0 also puts the three files on a GitHub release.
+on:
+  pull_request:
+    paths: [desktop.py, packaging/**, requirements.txt, localgen/**, ".github/workflows/desktop.yml"]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-14, name: mac-apple-silicon, webview: true}
+          - {os: windows-latest, name: windows, webview: true}
+          - {os: ubuntu-22.04, name: linux, webview: false}   # no window toolkit: the app opens in the browser
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install
+        shell: bash
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          if [ "${{ matrix.webview }}" = "true" ]; then python -m pip install pywebview; fi
+      - name: Build
+        shell: bash
+        run: ./packaging/build.sh
+      - name: Pack
+        shell: bash
+        run: |
+          name="Open-Higgsfield-${{ matrix.name }}"
+          case "${{ matrix.name }}" in
+            mac-apple-silicon) ditto -c -k --keepParent "dist/Open Higgsfield.app" "$name.zip" ;;
+            windows) 7z a -tzip "$name.zip" "./dist/Open Higgsfield" ;;
+            linux) tar -czf "$name.tar.gz" -C dist "Open Higgsfield" ;;
+          esac
+          ls -la "$name".*
+      - name: Start it and ask for the page
+        shell: bash
+        env: {OH_BROWSER: "1", BROWSER: "true"}
+        run: |
+          case "${{ matrix.name }}" in
+            mac-apple-silicon) exe="dist/Open Higgsfield.app/Contents/MacOS/Open Higgsfield" ;;
+            windows) exe="dist/Open Higgsfield/Open Higgsfield.exe" ;;
+            linux) exe="dist/Open Higgsfield/Open Higgsfield" ;;
+          esac
+          "$exe" > run.log 2>&1 &
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8787/studio || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          cat run.log
+          test "$code" = "200"
+          curl -fs http://127.0.0.1:8787/studio/api/agent/skills > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Open-Higgsfield-${{ matrix.name }}
+          path: Open-Higgsfield-${{ matrix.name }}.*
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Open-Higgsfield-${{ matrix.name }}.*
