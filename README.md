@@ -51,6 +51,10 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 
 ## Screenshots
 
+**Image**: create pictures with GPT Image, FLUX, Seedream and more
+
+<img src="docs/showcase-image.jpg" alt="Image">
+
 **Video**: start and end frame, references, edit, extend and motion control, with everything you made kept in History
 
 <img src="docs/screenshots/video.jpg" alt="Video">
@@ -123,16 +127,6 @@ your browser and keeps running until you stop it (Ctrl+C in the terminal).
   the Python package route is not in the desktop app.
 - To build it yourself: `pip install -r requirements.txt pyinstaller pywebview`, then `./packaging/build.sh`; the app is
   in `dist/`.
-
-## Showcase
-
-**Create images** with GPT Image, FLUX, Seedream and more:
-
-![Creating an image from a prompt](docs/showcase-image.jpg)
-
-**Create videos** with MiniMax, Seedance, Kling, Veo and more:
-
-![Creating a video from a prompt](docs/showcase-video.jpg)
 
 ## Quick start
 
