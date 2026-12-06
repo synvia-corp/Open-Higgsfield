@@ -191,6 +191,10 @@ class VideoRouter(Provider):
         output, _ = await self._audio_reply(key, "/v1/audio/speech", json={"model": model, "voice": voice, "input": text})
         return output
 
+    async def transcribe(self, key: str, model: str, audio: bytes, filename: str) -> dict:
+        return await self._ok(key, "POST", "/v1/audio/transcriptions", files={"file": (filename, audio, "audio/mpeg")},
+                              data={"model": model, "response_format": "verbose_json"})
+
     async def music(self, key: str, body: dict) -> tuple[Output, Optional[float]]:
         return await self._audio_reply(key, "/v1/audio/music", json=body)
 

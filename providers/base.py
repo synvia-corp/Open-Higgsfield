@@ -83,6 +83,10 @@ class Provider:
     async def speech(self, key: str, model: str, voice: str, text: str) -> Output:
         raise ProviderError("This provider has no text to speech.", 400)
 
+    async def transcribe(self, key: str, model: str, audio: bytes, filename: str) -> dict:
+        """Speech to text. Returns {"text", "duration", "segments": [{"start", "end", "text"}]}."""
+        raise ProviderError("This provider has no speech to text.", 400)
+
     async def music(self, key: str, body: dict) -> tuple[Output, Optional[float]]:
         """The track and what it cost in USD, if known."""
         raise ProviderError("This provider has no music generation.", 400)
