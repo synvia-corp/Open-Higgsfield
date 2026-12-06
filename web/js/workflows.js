@@ -270,10 +270,20 @@
     });
   }
   function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+  /* The size and quality the Image page starts on for this host (its cheapest), so a workflow costs what the same
+     picture costs there; without these the gateway picks its own, larger, default. */
+  function imageOptions(step) {
+    var host = hostsFor(step).filter(function(h) { return h.slug === step.model; })[0], p = host ? host.p : {};
+    var tiers = p.img_tiers || [], quals = p.img_qualities || [], out = {};
+    if (tiers.length > 1) out.resolution = tiers[0];
+    if (quals.length > 1) out.quality = quals.indexOf("medium") >= 0 ? "medium" : quals[0];
+    return out;
+  }
   function body(step, from) {
     var b = { model: step.model, prompt: fill(step.prompt), aspect_ratio: step.aspect };
     if (step.type === "image") {
       b.n = 1;
+      Object.assign(b, imageOptions(step));
       if (from) b.input_references = [{ type: "image_url", image_url: { url: from } }];
     } else {
       b.duration_secs = Number(step.duration);
@@ -328,7 +338,8 @@
   /* What a step will cost, from the same quote the Image and Video pages show; null when there is none */
   function quote(step) {
     var q = "kind=" + step.type + "&model=" + encodeURIComponent(step.model) + "&aspect_ratio=" + encodeURIComponent(step.aspect);
-    q += step.type === "image" ? "&n=1" : "&duration_secs=" + encodeURIComponent(step.duration) + (step.resolution ? "&resolution=" + encodeURIComponent(step.resolution) : "");
+    var opts = step.type === "image" ? imageOptions(step) : {};
+    q += step.type === "image" ? "&n=1" + (opts.resolution ? "&img_resolution=" + encodeURIComponent(opts.resolution) : "") + (opts.quality ? "&img_quality=" + encodeURIComponent(opts.quality) : "") : "&duration_secs=" + encodeURIComponent(step.duration) + (step.resolution ? "&resolution=" + encodeURIComponent(step.resolution) : "");
     return fetch("/studio/api/estimate?" + q).then(function(r) { return r.json(); })
       .then(function(d) { return d && d.available ? d.total : null; }, function() { return null; });
   }
