@@ -36,18 +36,29 @@ jobs:
         run: |
           name="Open-Higgsfield-${{ matrix.name }}"
           case "${{ matrix.name }}" in
-            mac-apple-silicon) ditto -c -k --keepParent "dist/Open Higgsfield.app" "$name.zip" ;;
-            windows) 7z a -tzip "$name.zip" "./dist/Open Higgsfield" ;;
+            mac-apple-silicon)
+              # a disk image with the app and a shortcut to Applications: drag one onto the other
+              mkdir stage && cp -R "dist/Open Higgsfield.app" stage/ && ln -s /Applications stage/Applications
+              hdiutil create -volname "Open Higgsfield" -srcfolder stage -ov -format UDZO "$name.dmg" ;;
+            windows)
+              # an installer for the current user: no administrator needed, a Start menu entry, an uninstaller
+              iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+              [ -f "$iscc" ] || { choco install innosetup -y --no-progress; }
+              version="0.0.0"; case "$GITHUB_REF_NAME" in v*) version="${GITHUB_REF_NAME#v}" ;; esac
+              MSYS_NO_PATHCONV=1 "$iscc" "/DVersion=$version" packaging/windows.iss ;;
             linux) tar -czf "$name.tar.gz" -C dist "Open Higgsfield" ;;
           esac
-          ls -la "$name".*
+          ls -la "$name"*
       - name: Start it and ask for the page
         shell: bash
         env: {OH_BROWSER: "1", BROWSER: "true"}
         run: |
           case "${{ matrix.name }}" in
             mac-apple-silicon) exe="dist/Open Higgsfield.app/Contents/MacOS/Open Higgsfield" ;;
-            windows) exe="dist/Open Higgsfield/Open Higgsfield.exe" ;;
+            windows)
+              # the real thing: run the installer silently, then start what it installed
+              MSYS_NO_PATHCONV=1 ./Open-Higgsfield-windows-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART "/DIR=$(cygpath -w "$RUNNER_TEMP/oh")"
+              exe="$RUNNER_TEMP/oh/Open Higgsfield.exe" ;;
             linux) exe="dist/Open Higgsfield/Open Higgsfield" ;;
           esac
           "$exe" > run.log 2>&1 &
@@ -62,9 +73,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Open-Higgsfield-${{ matrix.name }}
-          path: Open-Higgsfield-${{ matrix.name }}.*
+          path: Open-Higgsfield-${{ matrix.name }}*
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: Open-Higgsfield-${{ matrix.name }}.*
+          files: Open-Higgsfield-${{ matrix.name }}*
