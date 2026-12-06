@@ -126,7 +126,8 @@ run with a real key yet.
 ## What you can do
 
 - **Video:** text, image and reference to video; edit, extend, upscale; motion control; remix (put the person or
-  object from your photos into a clip); lip sync (a photo that talks or sings, for people and pets); face swap
+  object from your photos into a clip); lip sync (a photo that talks or sings, for people and pets; or dub a video you already have with new
+  speech, keeping the footage); face swap
   (only with faces you have the right to use)
 - **Image:** text to image, edit with reference images, upscale
 - **Camera:** on the Image and Video pages, pick a camera, lens, focal length and aperture. The choice is added to the
