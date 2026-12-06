@@ -44,6 +44,24 @@ python app.py
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
 **Settings** for your API key ([create one](https://videorouter.sh/api-keys)); generations are billed to it.
 
+## Desktop app
+
+The same app in its own window, with nothing to install: no Python and no terminal. Each version on the
+[Releases page](https://github.com/synvia-corp/Open-Higgsfield/releases) has a file for macOS (Apple silicon), Windows and Linux:
+unpack the one for your system and open **Open Higgsfield**. Your library, models and the local engine are kept in your user folder
+(`~/Library/Application Support/Open Higgsfield` on a Mac, `%APPDATA%\Open Higgsfield` on Windows,
+`~/.local/share/Open Higgsfield` on Linux), so you can delete the app and keep your creations.
+
+- The apps are **not signed**. On a Mac, right-click the app and choose **Open** the first time. On Windows, choose
+  **More info, Run anyway** in the SmartScreen box.
+- The Mac and Windows apps open their own window. The Linux app has no window toolkit built in: it opens in your browser
+  and keeps running until you stop it.
+- Faceless Studio and pet lip-sync songs still need [ffmpeg](https://ffmpeg.org) installed on your computer.
+- Models on your own GPU use the one-click engine install (see [Run models on your own GPU](#run-models-on-your-own-gpu));
+  the Python package route is not in the desktop app.
+
+To build it yourself: `pip install -r requirements.txt pyinstaller pywebview`, then `./packaging/build.sh`; the app is in `dist/`.
+
 ## What you can do
 
 - **Video:** text, image and reference to video; edit, extend, upscale; motion control; remix (put the person or
