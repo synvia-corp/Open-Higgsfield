@@ -1,0 +1,13 @@
+# Open Higgsfield on your own computer:  docker compose up -d   then open http://localhost:8787
+# Your library is kept in ./data. The app has no sign-in, so it is published on this computer only (127.0.0.1).
+services:
+  open-higgsfield:
+    build:
+      context: .
+      target: local
+    image: ghcr.io/synvia-corp/open-higgsfield:latest
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

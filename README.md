@@ -1,20 +1,58 @@
-# Open Higgsfield: Unrestricted Open-Source Alternative to Higgsfield
+<div align="center">
 
-> **The free, open-source alternative to Higgsfield.** Make images, videos, audio and finished clips with more than 240
-> image and video models and four production studios, from one app: no content filters of its own, no closed ecosystem,
-> no subscription. You pay your model provider only for what you generate. What a model will make is up to the model and
-> the host that runs it: some filter, and the app does not add to that.
+# Open Higgsfield
 
-<p align="center"><img src="docs/free-open-source.jpg" width="720" alt="Free and open source. Uncensored."></p>
+### The free, open-source alternative to Higgsfield
 
-An open-source AI creative studio (image, video, audio, agent and production studios) that runs on your own computer. Your creations and files stay with you,
-and models are called with your own API key — [VideoRouter](https://videorouter.sh) by default, with Seedance,
-Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your own GPU, with no API key:** pick
-**This computer** as the host of a model that supports it (see [Run models on your own GPU](#run-models-on-your-own-gpu)).
+Image, video, audio, an AI agent and four production studios in one app. 240+ models, no subscription, no sign-in.<br>
+Your files stay on your computer. You pay your model provider only for what you generate.
 
-Join the community on [Discord](https://discord.gg/wQ69enqVuq) for questions, feedback and what you make.
+[![Stars](https://img.shields.io/github/stars/synvia-corp/Open-Higgsfield?style=flat&logo=github&color=6d5df6)](https://github.com/synvia-corp/Open-Higgsfield/stargazers)
+[![Release](https://img.shields.io/github/v/release/synvia-corp/Open-Higgsfield?color=6d5df6)](https://github.com/synvia-corp/Open-Higgsfield/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6d5df6)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-join-6d5df6?logo=discord&logoColor=white)](https://discord.gg/wQ69enqVuq)
 
-Open Higgsfield is an independent project. It is not affiliated with, endorsed by or connected to Higgsfield.
+**[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
+
+<a href="https://github.com/synvia-corp/Open-Higgsfield/releases/download/v0.1.0/Open-Higgsfield-product-demo.mp4"><img src="docs/demo.gif" width="760" alt="Open Higgsfield: image, video, edit, motion control, remix, voice, music and the studios"></a>
+
+<sub>40 seconds of the app. Click for the full-quality video.</sub>
+
+</div>
+
+## Get started in a minute
+
+| | | |
+|---|---|---|
+| **In your browser** | Nothing to install. Paste your API key and go. | [videorouter.sh/open-higgsfield](https://videorouter.sh/open-higgsfield/) |
+| **Desktop app** | Mac (Apple silicon), Windows, Linux. No Python, no terminal. | [Download](#download-the-desktop-app) |
+| **One line** (macOS, Linux) | Installs into `~/Open-Higgsfield` with its own Python environment. | `curl -fsSL https://raw.githubusercontent.com/synvia-corp/Open-Higgsfield/main/install.sh \| sh` |
+| **Docker** | One command, your library in `./data`. | `docker compose up -d` ([details](#run-it-with-docker)) |
+
+Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel key in Settings, and make something. No key? [Run a model on your own GPU](#run-models-on-your-own-gpu) instead.
+
+## Supported models, APIs and local inference
+
+| | What is supported |
+|---|---|
+| **Image** | Text to image and edit with reference pictures (GPT Image, FLUX.3, Seedream 5.5, Nano Banana, Qwen-Image, Ideogram and more), upscale |
+| **Video** | Text, image (start and end frame) and reference to video (Seedance 2.5, Kling 4.0, Veo 3.1, Wan 2.5, MiniMax H3, Hailuo, Vidu, PixVerse and more); edit, extend, upscale, motion control, remix, lip sync, face swap |
+| **Audio** | Text to speech (82 voices), voice cloning, voice changer (a recording or live), music |
+| **Apps** | AI Agent, Ads, Marketing, Shorts and Faceless studios, Workflows, AI Clipping, AI Influencer, Vibe Motion |
+| **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
+| **On your own GPU (no key)** | Z-Image Turbo, Stable Diffusion 1.5 and SDXL (pictures); MiniMax H3, Wan 2.2, LTX (video), through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). One-click engine on a Mac with Apple silicon and on Windows; build it yourself on Linux. [Details](#run-models-on-your-own-gpu) |
+| **For developers** | A [CLI and an MCP server](#command-line-and-mcp-for-developers-and-ai-assistants) (Claude Code, Cursor, Codex), an HTTP API, and a code base where a new provider or local model is a few lines |
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Image](docs/screenshots/image.jpg)<br>**Image**: pick any model, edit with references | ![Video](docs/screenshots/video.jpg)<br>**Video**: start and end frame, references, edit, extend, motion control |
+| ![Audio](docs/screenshots/audio.jpg)<br>**Audio**: speech, voice changer, music | ![AI Agent](docs/screenshots/agent.jpg)<br>**AI Agent**: describe it, confirm, it generates |
+| ![Workflows](docs/screenshots/workflows.jpg)<br>**Workflows**: chain steps and run them again | ![AI Clipping](docs/screenshots/clipping.jpg)<br>**AI Clipping**: long video in, short clips out |
+| ![AI Influencer](docs/screenshots/influencer.jpg)<br>**AI Influencer**: a character you can reuse | ![CLI and MCP](docs/screenshots/cli.jpg)<br>**CLI &amp; MCP**: let an assistant drive it |
+
+An independent project: Open Higgsfield is not affiliated with, endorsed by or connected to Higgsfield. What a model will make is up to the model and the host that runs it: some filter, and the app does not add to that.
 
 ## Try it online: no install
 
@@ -96,6 +134,22 @@ python app.py
 
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
 **Settings** for your API key ([VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel AI Gateway); generations are billed to it.
+
+### Run it with Docker
+
+```bash
+git clone https://github.com/synvia-corp/Open-Higgsfield.git
+cd Open-Higgsfield
+docker compose up -d
+```
+
+Open http://localhost:8787. Your library is kept in `./data`, so removing the container keeps your work. The app has no
+sign-in, so the compose file publishes it on this computer only (`127.0.0.1`); do not expose the port to a network you
+do not trust. Update with `git pull && docker compose up -d --build`. Once a version is released, the image is also
+published as `ghcr.io/synvia-corp/open-higgsfield` (`docker run -p 127.0.0.1:8787:8787 -v "$PWD/data:/data" ghcr.io/synvia-corp/open-higgsfield`).
+Models on your own GPU need the app on your computer, not in a container.
+
+For a copy that many people share, see [Hosted version](#hosted-version).
 
 ### Languages
 
