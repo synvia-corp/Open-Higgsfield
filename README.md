@@ -20,9 +20,9 @@
 
 **[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
 
-<a href="https://github.com/synvia-corp/Open-Higgsfield/releases/download/v0.1.0/Open-Higgsfield-product-demo.mp4"><img src="docs/demo-poster.jpg" width="760" alt="Watch the tour: image, video, edit, motion control, remix, voice, music and the studios"></a>
+<a href="https://www.youtube.com/watch?v=N2uzu5WOcKc"><img src="https://img.youtube.com/vi/N2uzu5WOcKc/maxresdefault.jpg" width="760" alt="Watch the Open Higgsfield video on YouTube"></a>
 
-<sub>A 48 second tour of the app in full quality. Click to watch.</sub>
+<sub>Click to watch the video on YouTube.</sub>
 
 </div>
 
