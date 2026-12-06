@@ -11,6 +11,11 @@
     python oh.py remix clip.mp4 new-person.png              put another person or object into a video
     python oh.py lip-sync --image face.png --text "Hello"   a photo talks (or --video clip.mp4 to dub a video)
     python oh.py face-swap clip.mp4 face.png --i-have-the-rights
+    python oh.py speech "Hello there" --voice nova          text to speech (`oh voices` lists the voices)
+    python oh.py music "calm piano, rain" --instrumental     a song (add --lyrics for vocals)
+    python oh.py change-voice me.m4a --voice jessica         say a recording in another voice
+    python oh.py clone-voice sample.wav --name "My voice" --i-have-the-rights
+    python oh.py voices                                      the voices you can use, yours included
     python oh.py models --kind edit-video                   what you can pick, with prices
     python oh.py status <id>                                check a video that was still running
     python oh.py history                                    your latest creations
@@ -70,12 +75,14 @@ def _cookies() -> str:
     return ""
 
 
-def call(method: str, path: str, body=None, form: tuple = None, timeout: float = 900) -> dict:
+def call(method: str, path: str, body=None, form: tuple = None, timeout: float = 900, fields: dict = None, raw: bool = False):
+    """JSON in, JSON out. `form` is a file to upload (with text `fields`); `raw` answers (bytes, headers) instead."""
     headers, data = {"Cookie": _cookies()} if _cookies() else {}, None
     if form:
         boundary = uuid.uuid4().hex
         name, content, content_type = form
-        data = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
+        text = "".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in (fields or {}).items())
+        data = (text + f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{name}"\r\n'
                 f"Content-Type: {content_type}\r\n\r\n").encode() + content + f"\r\n--{boundary}--\r\n".encode()
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
     elif body is not None:
@@ -83,7 +90,7 @@ def call(method: str, path: str, body=None, form: tuple = None, timeout: float =
     request = urllib.request.Request(URL + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read()
+            payload, reply_headers = response.read(), response.headers
     except urllib.error.HTTPError as exc:
         try:
             message = json.loads(exc.read()).get("error", {}).get("message")
@@ -93,8 +100,10 @@ def call(method: str, path: str, body=None, form: tuple = None, timeout: float =
     except (urllib.error.URLError, OSError):
         raise OhError(f"Open Higgsfield is not running at {URL}. Start it with `python app.py` (or open the desktop app), "
                       "or set OH_URL.") from None
+    if raw:
+        return payload, reply_headers
     try:
-        return json.loads(raw)
+        return json.loads(payload)
     except ValueError:
         raise OhError("The app sent an answer that is not JSON. Is OH_URL the Open Higgsfield app?") from None
 
@@ -161,7 +170,8 @@ LIPSYNC_IMAGE = {"fal/h3-max-lipsync": "480P", "atlascloud/infinitetalk": "480p"
                  "wavespeed/pruna-p-video-2-pro-avatar": "768p", "wavespeed/infinitetalk-fast": None}
 LIPSYNC_VIDEO = ["fal/sync-lipsync-v3", "fal/sync-lipsync-react-1", "fal/sync-lipsync-v2-pro", "fal/sync-lipsync-v2",
                  "fal/sync-lipsync", "fal/veed-lipsync-v2", "fal/heygen-v3-lipsync-precision", "fal/heygen-v3-lipsync-speed"]
-KINDS = ("image", "video", "edit-video", "extend-video", "upscale-video", "motion-control", "remix", "lip-sync")
+KINDS = ("image", "video", "edit-video", "extend-video", "upscale-video", "motion-control", "remix", "lip-sync",
+         "speech", "music", "voice-changer")
 
 
 def money(text) -> float | None:
@@ -193,6 +203,18 @@ def list_models(kind: str = "video", search: str = "", limit: int = 40) -> list[
     elif kind == "lip-sync":
         rows = ([{"model": m, "name": "photo + audio", "resolution": r} for m, r in LIPSYNC_IMAGE.items()] +
                 [{"model": m, "name": "video + audio"} for m in LIPSYNC_VIDEO])
+    elif kind == "speech":
+        rows = [{"model": v["id"], "name": v["label"], "by": v["source"], "engine": v.get("model")}
+                for v in call("GET", "/studio/api/pet-lipsync/options")["voices"]]
+    elif kind == "music":
+        for m in call("GET", "/studio/api/music/options")["models"]:
+            rows.append({"model": m["id"], "name": m.get("label"), "by": m.get("creator"), "price": m.get("price"),
+                         "_cost": m.get("usd_per_song"), "lyrics": m.get("lyrics"), "instrumental": m.get("instrumental"),
+                         "durations": m.get("duration")})
+    elif kind == "voice-changer":
+        options = call("GET", "/studio/api/voice-changer/options")
+        rows = [{"model": v["id"], "name": v["name"], "by": v.get("source"), "style": ", ".join(
+            x for x in (v.get("gender"), v.get("accent"), v.get("style")) if x)} for v in options["voices"]]
     else:
         raise OhError("kind must be one of: " + ", ".join(KINDS))
     words = search.lower().split()
@@ -221,24 +243,38 @@ def quote(query: dict | None) -> float | None:
     return answer.get("max_total") or answer.get("total") if answer.get("available") else None
 
 
-def start_job(path: str, body: dict, query: dict | None = None, confirm=None) -> dict:
+def start_job(path: str, body: dict, query: dict | None = None, confirm=None, price: float | None = None,
+              prefix: str = "") -> dict:
     """Quote it, refuse it above OH_MAX_COST_USD, let `confirm(model, price)` say no, then start it."""
-    price = quote(query)
+    price = price if price is not None else quote(query)
     if price is not None and price > MAX_COST:
         raise OhError(f"This is quoted at up to ${price:.2f}, above your limit of ${MAX_COST:.2f}. "
                       "Raise OH_MAX_COST_USD to allow it, or pick a cheaper model.")
     if confirm and not confirm(body["model"], price):
         raise OhError("Cancelled. Nothing was charged.")
-    return {"id": call("POST", path, body)["id"], "model": body["model"], "price": price}
+    answer = call("POST", path, body)
+    return {"id": prefix + (answer.get("id") or answer["job_id"]), "model": body["model"], "price": price}
 
 
 def video_status(job_id: str, out: str = ".") -> dict:
+    if job_id.startswith("music:"):
+        return music_status(job_id, out)
     status = call("GET", "/studio/api/generate/video/" + urllib.parse.quote(job_id, safe=""))
     if status.get("status") == "completed":
         files = [str(download(item["url"], Path(out).expanduser())) for item in status.get("data") or []]
         return {"id": job_id, "status": "completed", "files": files,
                 "urls": [ORIGIN + item["url"] for item in status.get("data") or []]}
     if status.get("status") == "failed":
+        return {"id": job_id, "status": "failed", "error": status.get("error") or "Generation failed."}
+    return {"id": job_id, "status": "running"}
+
+
+def music_status(job_id: str, out: str = ".") -> dict:
+    status = call("GET", "/studio/api/music/jobs/" + urllib.parse.quote(job_id.split(":", 1)[1], safe=""))
+    if status["status"] == "done":
+        url = status["result"]["url"]
+        return {"id": job_id, "status": "completed", "files": [str(download(url, Path(out).expanduser()))], "urls": [ORIGIN + url]}
+    if status["status"] == "failed":
         return {"id": job_id, "status": "failed", "error": status.get("error") or "Generation failed."}
     return {"id": job_id, "status": "running"}
 
@@ -436,6 +472,92 @@ def build_face_swap(a: dict) -> dict:
         "face_image_url": source(a["face"]), "source_face_consent": True}}
 
 
+def find_voice(wanted: str) -> dict:
+    """A voice by id or by name (case does not matter); `oh voices` lists them."""
+    voices = call("GET", "/studio/api/pet-lipsync/options")["voices"]
+    for v in voices:
+        if wanted.lower() in (str(v["id"]).lower(), str(v["label"]).lower(), str(v.get("voice") or "").lower()):
+            return v
+    raise OhError(f"No voice called {wanted!r}. See `oh voices`.")
+
+
+def run_speech(a: dict, out: str, confirm=None) -> dict:
+    voice = find_voice(a.get("voice") or "alloy")
+    answer = call("POST", "/studio/api/pet-lipsync/tts", {"text": a["text"], "model": voice["model"], "voice": voice["voice"]})
+    return {"files": [str(download(answer["url"], Path(out).expanduser()))], "urls": [ORIGIN + answer["url"]],
+            "voice": voice["id"], "model": voice["model"]}
+
+
+def run_change_voice(a: dict, out: str, confirm=None) -> dict:
+    options = call("GET", "/studio/api/voice-changer/options")
+    voice, model = a.get("voice") or options["default_voice"], a.get("model") or options["default_model"]
+    if voice not in {v["id"] for v in options["voices"]}:
+        raise OhError(f"No voice called {voice!r}. See `oh models --kind voice-changer`.")
+    rate = next((m["usd_per_minute"] for m in options["models"] if m["id"] == model), None)
+    if rate is None:
+        raise OhError("That model is not in `oh models --kind voice-changer`. Leave --model out for the default.")
+    file = Path(a["audio"]).expanduser()
+    if not file.is_file():
+        raise OhError(f"File not found: {a['audio']}")
+    secs = probe(a["audio"]).get("secs")
+    price = round(rate * secs / 60, 4) if secs else None
+    if price is not None and price > MAX_COST:
+        raise OhError(f"This is quoted at up to ${price:.2f}, above your limit of ${MAX_COST:.2f}. Raise OH_MAX_COST_USD to allow it.")
+    if confirm and not confirm(model, price):
+        raise OhError("Cancelled. Nothing was charged.")
+    content, headers = call("POST", "/studio/api/voice-changer/convert", form=(
+        file.name, file.read_bytes(), mimetypes.guess_type(file.name)[0] or "audio/mpeg"),
+        fields={"voice": voice, "model": model}, raw=True)
+    kind = (headers.get("content-type") or "audio/mpeg").split(";")[0]
+    target = Path(out).expanduser()
+    target.mkdir(parents=True, exist_ok=True)
+    saved = target / f"{file.stem}-{voice}{mimetypes.guess_extension(kind) or '.mp3'}"
+    saved.write_bytes(content)
+    return {"files": [str(saved)], "voice": voice, "model": model, "price_usd": price,
+            "cost_usd": float(headers["x-llmrouter-cost-usd"]) if headers.get("x-llmrouter-cost-usd") else None}
+
+
+def build_music(a: dict) -> dict:
+    options = call("GET", "/studio/api/music/options")
+    models = {m["id"]: m for m in options["models"]}
+    model = a.get("model") or options.get("default")
+    if model not in models:
+        raise OhError("Pick a model from `oh models --kind music`.")
+    m = models[model]
+    if a.get("lyrics") and not m.get("lyrics"):
+        raise OhError("This model does not take lyrics. Pick another with `oh models --kind music`.")
+    if a.get("instrumental") and not m.get("instrumental"):
+        raise OhError("This model cannot make an instrumental. Pick another with `oh models --kind music`.")
+    body = {"model": model, "prompt": a["prompt"]}
+    for field in ("lyrics", "title", "style", "vocal_gender"):
+        if a.get(field):
+            body[field] = a[field]
+    if a.get("instrumental"):
+        body["instrumental"] = True
+    if a.get("duration"):
+        body["duration"] = a["duration"]
+    secs = a.get("duration") or (m.get("duration") or [0, 0])[0] or 60
+    price = round(m["usd_per_minute"] * secs / 60, 4) if m.get("usd_per_minute") else m.get("usd_per_song")
+    return {"path": "/studio/api/music/generate", "body": body, "price": price, "prefix": "music:"}
+
+
+def clone_voice(a: dict, out: str, confirm=None) -> dict:
+    if a.get("i_have_the_rights") is not True:
+        raise OhError("Only clone a voice you have the right to use. Confirm with --i-have-the-rights (i_have_the_rights).")
+    price = call("GET", "/studio/api/voices/clone-price").get("usd")
+    if price is not None and price > MAX_COST:
+        raise OhError(f"Cloning a voice costs ${price:.2f}, above your limit of ${MAX_COST:.2f}. Raise OH_MAX_COST_USD to allow it.")
+    if confirm and not confirm("voice cloning", price):
+        raise OhError("Cancelled. Nothing was charged.")
+    file = Path(a["sample"]).expanduser()
+    if not file.is_file():
+        raise OhError(f"File not found: {a['sample']}")
+    key = call("POST", "/studio/api/voices/upload", form=(file.name, file.read_bytes(),
+                                                          mimetypes.guess_type(file.name)[0] or "audio/mpeg"))["key"]
+    made = call("POST", "/studio/api/voices", {"name": a["name"], "sample_key": key})
+    return {"voice": f"cloned:{made['id']}", "name": made["name"], "price_usd": price}
+
+
 def F(name, help, type="string", **kw) -> dict:
     return {"name": name, "help": help, "type": type, **kw}
 
@@ -487,6 +609,29 @@ TOOLS = {
         F("image", "a portrait photo"), F("video", "a video to dub"), F("audio", "a speech file"),
         F("text", "words to say (made into speech)"), F("voice", "voice for text, default alloy"), MODEL,
         F("prompt", "optional, for some models")]),
+    "text_to_speech": dict(cli="speech", kind="audio", run=run_speech, about=(
+        "Text to speech. Pick a voice from list_models kind speech (or a cloned one). Costs a little on the user's API key."),
+        fields=[F("text", "the words to say", pos=True, required=True),
+                F("voice", "a voice id or name from `oh voices` (default alloy)")]),
+    "generate_music": dict(cli="music", kind="job", build=build_music, about=(
+        "Make a song from a description, with or without lyrics. Costs money on the user's API key; refused above "
+        "OH_MAX_COST_USD. Waits up to wait_secs, then returns an id for check_video."), fields=[
+        F("prompt", "genre, mood and instruments, or what the song is about", pos=True, required=True),
+        F("model", "a name from `oh models --kind music`; default: the app's (Suno V5.5)"),
+        F("lyrics", "the words to sing (models that take lyrics)"), F("instrumental", "no vocals", "boolean"),
+        F("duration", "length in seconds, for the models that have a range", "integer"),
+        F("title", "song title (Suno models)"), F("style", "style tags (Suno models)"),
+        F("vocal_gender", "m or f (Suno models)", enum=["m", "f"])]),
+    "change_voice": dict(paid=True, cli="change-voice", kind="audio", run=run_change_voice, about=(
+        "Say a recording in another voice (voice changer). Costs money on the user's API key, by the minute."), fields=[
+        F("audio", "a recording on this computer", pos=True, required=True),
+        F("voice", "a voice id from `oh models --kind voice-changer`"), F("model", "a model name; default: the app's")]),
+    "clone_voice": dict(paid=True, cli="clone-voice", kind="audio", run=clone_voice, about=(
+        "Clone a voice from a sample so text to speech can use it. A paid service: the price is charged even if the voice is "
+        "never used. Only clone a voice you have the right to use."), fields=[
+        F("sample", "a clear recording of the voice (30 seconds or more)", pos=True, required=True),
+        F("name", "what to call the voice", required=True),
+        F("i_have_the_rights", "confirm you have the right to use this voice", "boolean", flag="i-have-the-rights")]),
     "face_swap": dict(cli="face-swap", kind="job", build=build_face_swap, about=(
         "Replace the face in a video. Only use a face you have the right to use."), fields=[
         VIDEO_IN, F("face", "a photo of the face", pos=True, required=True), MODEL,
@@ -497,12 +642,14 @@ TOOLS = {
 def run_tool(name: str, a: dict, out: str = ".", wait: float = WAIT_SECS, confirm=None, say=None) -> dict:
     """Run one tool. A picture comes back finished; a job is waited for up to `wait` seconds."""
     spec = TOOLS[name]
+    if spec["kind"] == "audio":
+        return spec["run"](a, out, confirm)
     plan = spec["build"](a)
     if spec["kind"] == "images":
         made = call("POST", "/studio/api/generate/image", plan["body"])["data"]
         return {"files": [str(download(item["url"], Path(out).expanduser())) for item in made],
                 "urls": [ORIGIN + item["url"] for item in made]}
-    job = start_job(plan["path"], plan["body"], plan.get("query"), confirm)
+    job = start_job(plan["path"], plan["body"], plan.get("query"), confirm, plan.get("price"), plan.get("prefix", ""))
     if say:
         say(job)
     result = wait_video(job["id"], out, wait) if wait > 0 else {"id": job["id"], "status": "running"}
@@ -521,6 +668,15 @@ def cmd_models(a) -> None:
     for r in rows:
         print(f"{r['model']:<52} {str(r.get('price') or ''):<22} {', '.join(r.get('modes') or [r.get('name') or ''])}")
     print(f"\n{len(rows)} shown. Use a model name with --model.", file=sys.stderr)
+
+
+def cmd_voices(a) -> None:
+    rows = list_models("speech", a.search, 1000)
+    if a.json:
+        return show(rows, True)
+    for r in rows:
+        print(f"{r['model']:<34} {r['name']:<28} {r['by']}")
+    print(f"\n{len(rows)} voices. Use one with `oh speech TEXT --voice ID`.", file=sys.stderr)
 
 
 def cmd_status(a) -> None:
@@ -561,7 +717,9 @@ def cmd_tool(name: str, a) -> None:
         sys.exit(3)
     if result.get("status") == "failed":
         raise OhError(result["error"])
-    show(result if a.json or a.no_wait else "\n".join(result["files"]), a.json or a.no_wait)
+    if a.json or a.no_wait:
+        return show(result, True)
+    show("\n".join(result.get("files") or [f"{result['voice']}  ({result['name']})"]), False)
 
 
 def add_tool(sub, common, name: str) -> None:
@@ -584,7 +742,11 @@ def add_tool(sub, common, name: str) -> None:
         p.add_argument("--timeout", type=float, default=WAIT_SECS, help="seconds to wait for the result")
         p.add_argument("-y", "--yes", action="store_true", help="do not ask before starting")
     else:
-        p.set_defaults(no_wait=False, timeout=0, yes=True)
+        p.set_defaults(no_wait=False, timeout=0)
+        if spec.get("paid"):
+            p.add_argument("-y", "--yes", action="store_true", help="do not ask before starting")
+        else:
+            p.set_defaults(yes=True)
     p.set_defaults(run=lambda a, name=name: cmd_tool(name, a))
 
 
@@ -602,6 +764,9 @@ def build_parser() -> argparse.ArgumentParser:
     m.add_argument("--search", default="", help="words that must appear in the name")
     m.add_argument("--limit", type=int, default=40)
     m.set_defaults(run=cmd_models)
+    v = sub.add_parser("voices", parents=[common], help="voices for text to speech, yours included")
+    v.add_argument("--search", default="", help="words that must appear in the name")
+    v.set_defaults(run=cmd_voices)
     s = sub.add_parser("status", parents=[common], help="check a video that was still running")
     s.add_argument("id")
     s.set_defaults(run=cmd_status)
@@ -690,7 +855,7 @@ def serve_mcp() -> None:
         if method == "initialize":
             send({"jsonrpc": "2.0", "id": ident, "result": {
                 "protocolVersion": (request.get("params") or {}).get("protocolVersion") or "2024-11-05",
-                "capabilities": {"tools": {}}, "serverInfo": {"name": "open-higgsfield", "version": "1.1.0"}}})
+                "capabilities": {"tools": {}}, "serverInfo": {"name": "open-higgsfield", "version": "1.2.0"}}})
         elif method == "tools/list":
             send({"jsonrpc": "2.0", "id": ident, "result": {"tools": TOOL_LIST}})
         elif method == "tools/call":

@@ -560,7 +560,12 @@ python oh.py motion-control dance.mp4 person.png                  # the photo pe
 python oh.py remix clip.mp4 new-person.png [--mode swap]
 python oh.py lip-sync --image face.png --text "Hello"             # or --audio speech.mp3, or --video clip.mp4 to dub
 python oh.py face-swap clip.mp4 face.png --i-have-the-rights
-python oh.py models --kind edit-video                             # also extend-video, upscale-video, motion-control, remix, lip-sync
+python oh.py speech "Hello there" --voice nova                    # text to speech; `oh voices` lists the voices
+python oh.py music "calm piano, rain" --instrumental              # a song; --lyrics "..." for vocals, --duration for the length
+python oh.py change-voice me.m4a --voice jessica                  # say a recording in another voice
+python oh.py clone-voice sample.wav --name "My voice" --i-have-the-rights   # a paid service, about $1.54
+python oh.py voices --search narrator
+python oh.py models --kind music                                  # also image, video, edit-video, extend-video, upscale-video, motion-control, remix, lip-sync, speech, voice-changer
 python oh.py status <id>                                          # a job that was still running (exit code 3)
 python oh.py history --limit 5
 ```
@@ -592,9 +597,9 @@ args = ["/path/to/Open-Higgsfield/oh.py", "mcp"]
 ```
 
 Tools: `generate_image` (returns the pictures inline), `upscale_image`, `generate_video`, `edit_video`, `extend_video`,
-`upscale_video`, `motion_control`, `remix_video`, `lip_sync`, `face_swap` (each waits about 50 seconds, then hands back an id),
-`check_video`, `list_models` and `recent_creations`. Pictures, videos and audio you pass are read from paths on your
-computer and sent to your API provider, like the Add button in the app. `face_swap` needs `i_have_the_rights`: only use a face you may use.
+`upscale_video`, `motion_control`, `remix_video`, `lip_sync`, `generate_music`, `face_swap` (each waits about 50 seconds, then hands back an id),
+`text_to_speech`, `change_voice` and `clone_voice` (these answer at once), `check_video`, `list_models` and `recent_creations`. Pictures, videos and audio you pass are read from paths on your
+computer and sent to your API provider, like the Add button in the app. `face_swap` and `clone_voice` need `i_have_the_rights`: only use a face or a voice you may use. A voice changer recording is priced by its length, and cloning a voice costs about $1.54 even if you never use it.
 
 | Setting | Meaning |
 |---|---|

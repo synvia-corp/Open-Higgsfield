@@ -1275,5 +1275,6 @@
 "✳ Launch ad campaign": "✳ 启动广告投放",
 "🎙 Record": "🎙 录制",
 "🎙 Record a new voice": "🎙 录制新声音",
-"🎙 Record again": "🎙 再次录制"
+"🎙 Record again": "🎙 再次录制",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "朗读文字，创作歌曲，把录音换成另一个声音，克隆你有权使用的声音。"
 };
