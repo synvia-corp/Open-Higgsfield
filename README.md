@@ -111,6 +111,31 @@ Open http://localhost:8787 and look around. There is no sign-in. The first time 
   Faceless (narrated, illustrated channel videos)
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
 
+## What is in the box
+
+Counts are from the model catalog that ships with the app (one entry per model; several hosts can serve the same model).
+
+| Category | Models | Examples |
+|---|---|---|
+| Text to image | 150 | gpt-image-1, FLUX.3 Image, Seedream 5.5, Nano Banana 2.1, Qwen-Image 2.0, Ideogram 4.6 |
+| Image to image (edit with reference pictures) | 103 | the same families, with the models that take reference pictures |
+| Text to video | 90 | Seedance 2.5, Kling 4.0, Veo 3.1, Wan 2.5, MiniMax H3, Hailuo 2.3, Vidu Q3, PixVerse V6 |
+| Image to video (start and end frame) | 75 | the same families |
+| Reference to video (people and objects from your photos, videos and audio) | 34 | the models that accept references |
+| Audio | 82 voices, 2 music, 4 voice-changer and 2 voice-clone models | text to speech, music, voice changer, cloning |
+| On your own computer | 12 | Z-Image, Stable Diffusion 1.5 and SDXL, MiniMax H3, Wan 2.2, LTX (see below) |
+
+## How is it different from a hosted AI video platform?
+
+| | A hosted platform | Open Higgsfield |
+|---|---|---|
+| Cost | Usually a subscription | The app is free. You pay your model provider for what you generate |
+| Content filters | Set by the platform | None of its own. A model's host may filter |
+| Models | The ones the platform offers | 240+ image and video models from many creators, and models on your own GPU |
+| Where your work lives | On the platform | On your computer (`./data` or your user folder); the hosted version keeps a library per API key |
+| Running it | Their website | Desktop app, `python app.py`, Docker, or the [hosted version](#try-it-online-no-install) |
+| Changing it | No | The code is MIT licensed: add a provider or a local model in a few lines |
+
 ## Run models on your own GPU
 
 Models you can run: Z-Image Turbo and Z-Image, Stable Diffusion 1.5 models (DreamShaper 8, Realistic Vision, Anything v5) and SDXL (image); MiniMax H3, Wan 2.2 and LTX (video).
