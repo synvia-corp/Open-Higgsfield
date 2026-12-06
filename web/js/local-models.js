@@ -2,6 +2,8 @@
 (function() {
   var box = document.getElementById('ohLocal'), text = document.getElementById('ohLocalText'),
       bar = document.getElementById('ohLocalBar'), button = document.getElementById('ohLocalBtn');
+  var wan = document.getElementById('ohLocalWan'), wanPath = document.getElementById('ohLocalWanPath'),
+      wanSave = document.getElementById('ohLocalWanSave');
   var current = '', timer = null;
 
   function gb(bytes) { return (bytes / 1e9).toFixed(1) + ' GB'; }
@@ -11,6 +13,16 @@
   function show(state) {
     if (state.slug !== current) return;
     var engine = state.engine || {}, video = state.kind === 'video';
+    if (state.wan2gp) {
+      // Wan2GP runs on your own graphics card: all this app needs to know is where it is
+      box.hidden = false; bar.hidden = true; button.hidden = true; wan.hidden = false;
+      if (document.activeElement !== wanPath) wanPath.value = state.wan2gp.target || '';
+      text.textContent = state.installed
+        ? 'Runs through your Wan2GP. Free, nothing is uploaded. The first use of a model downloads it (several GB) and one run takes minutes.'
+        : 'This runs on your own NVIDIA or AMD graphics card with Wan2GP. Enter the folder where you installed it, or the address of its MCP server on another computer.';
+      return;
+    }
+    wan.hidden = true;
     var needsFfmpeg = video && engine.installed && !engine.ffmpeg;
     var needsEngine = !state.installed && !needsFfmpeg;
     box.hidden = false;
@@ -58,6 +70,18 @@
     box.hidden = true;
     refresh();
   }
+
+  wanSave.onclick = function() {
+    var slug = current;
+    wanSave.disabled = true; text.textContent = 'Checking Wan2GP…';
+    fetch('/studio/api/local/wan2gp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({target: wanPath.value})})
+      .then(function(r) { return r.json().then(function(d) { return {ok: r.ok, d: d}; }); })
+      .then(function(res) {
+        wanSave.disabled = false;
+        if (res.ok) return refresh();
+        if (slug === current) text.textContent = res.d.error && res.d.error.message || 'Something went wrong.';
+      }).catch(function() { wanSave.disabled = false; text.textContent = 'Could not check Wan2GP.'; });
+  };
 
   button.onclick = function() {
     button.hidden = true;

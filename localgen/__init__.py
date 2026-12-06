@@ -28,6 +28,8 @@ import hosted
 from providers import ProviderError
 from providers.base import Output
 
+from . import wan2gp
+
 ROOT = Path(__file__).parent.parent
 MODELS_DIR = Path(os.environ.get("MODELS_DIR") or ROOT / "models").resolve()
 PROVIDER_ID = "local"
@@ -243,6 +245,8 @@ MODELS = {
     },
 }
 
+MODELS.update(wan2gp.MODELS)          # run by the user's own Wan2GP, not by the engine below
+
 # ── the engine ───────────────────────────────────────────────────────────────────────────
 # Mac (Apple silicon) and Windows can install the engine with one click: the stable-diffusion.cpp release this app was
 # tested with (the same commit as scripts/build_video_engine.sh). Linux builds it from source.
@@ -351,7 +355,13 @@ def video_engine() -> Optional[str]:
             or shutil.which("sd-cli"))
 
 
+def _wan2gp(slug: str) -> bool:
+    return MODELS[slug].get("engine") == "wan2gp"
+
+
 def installed(slug: str) -> bool:
+    if _wan2gp(slug):
+        return wan2gp.is_set()
     if MODELS[slug]["kind"] == "video":
         return bool(video_engine() and shutil.which("ffmpeg"))
     return importlib.util.find_spec("stable_diffusion_cpp") is not None or bool(video_engine())
@@ -367,6 +377,18 @@ def _host(slug: str) -> dict:
     ready_to_use = installed(slug)
     video = MODELS[slug]["kind"] == "video"
     model = MODELS[slug]
+    if _wan2gp(slug):
+        sizes = model["sizes"]
+        return {
+            "slug": slug, "provider": "Wan2GP",
+            "modes": model.get("modes", ["text_to_video", "image_to_video"]) if video else ["text_to_image"],
+            "price": "Free" if ready_to_use else "Free, needs setup", "price_value": 0 if ready_to_use else None,
+            "end_image": False, "ratios": list(sizes), "img_tiers": [], "img_qualities": [], "custom_size": "",
+            "durations": [5.0] if video else None, "ref_max_total_secs": None,
+            "resolutions": ["480p" if model["model_type"] != "ltx2_22B_distilled" else "720p"] if video else [],
+            "res_prices": None, "ref_video_billed": False,
+            "default_resolution": ("480p" if model["model_type"] != "ltx2_22B_distilled" else "720p") if video else None,
+            "img_formats": [], "img_backgrounds": [], "img_format_text_only": False}
     return {
         "slug": slug, "provider": "This computer",
         "modes": model.get("modes", ["text_to_video", "image_to_video"]) if video else ["text_to_image"],
@@ -431,6 +453,12 @@ def status(slug: str) -> dict:
         part = path.with_name(path.name + ".part")
         done += file["size"] if _have(slug, file) else part.stat().st_size if part.is_file() else 0
     job = _downloads.get(slug) or {}
+    if _wan2gp(slug):
+        return {"slug": slug, "label": MODELS[slug]["label"], "license": MODELS[slug]["license"], "ready": True,
+                "installed": wan2gp.is_set(), "kind": MODELS[slug]["kind"], "downloading": False, "error": None,
+                "done_bytes": 0, "total_bytes": 0, "wan2gp": {"target": wan2gp.target()},
+                "engine": {"installed": True, "installable": False, "installing": False, "error": None,
+                           "done_bytes": 0, "total_bytes": 0, "ffmpeg": True}}
     return {"slug": slug, "label": MODELS[slug]["label"], "license": MODELS[slug]["license"], "ready": ready(slug),
             "installed": installed(slug), "kind": MODELS[slug]["kind"],
             "downloading": bool(job.get("running")), "error": job.get("error"), "done_bytes": done,
@@ -508,6 +536,10 @@ def _usable(body: dict, kind: str) -> str:
     slug = str(body.get("model") or "")
     if slug not in MODELS or MODELS[slug]["kind"] != kind:
         raise ProviderError("That local model is not available.", 400)
+    if _wan2gp(slug):
+        if not wan2gp.is_set():
+            raise ProviderError("Tell the app where Wan2GP is first: use the box under the prompt.", 400)
+        return slug
     if not installed(slug):
         raise ProviderError("Install the local engine first: see Local models in the README.", 400)
     if not ready(slug):
@@ -521,6 +553,12 @@ async def generate_image(body: dict) -> list[Output]:
     if body.get("input_references"):
         raise ProviderError("This local model makes pictures from text only.", 400)
     model = MODELS[slug]
+    if _wan2gp(slug):
+        seed = body.get("seed")
+        job = {"prompt": str(body.get("prompt") or ""), "ratio": str(body.get("aspect_ratio")),
+               "seed": seed if isinstance(seed, int) else random.randrange(2**31)}
+        async with _generating:
+            return [await wan2gp.run(slug, job)]
     sizes = model.get("sizes", SIZES)
     width, height = sizes.get(str(body.get("aspect_ratio")), sizes["1:1"])
     try:
@@ -594,6 +632,20 @@ def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
     if body.get("input_references") or body.get("input_video_references") or body.get("input_audio_references"):
         raise ProviderError("This local model takes text, or a first and last frame, not reference files.", 400)
     model = MODELS[slug]
+    if _wan2gp(slug):
+        if model.get("modes") == ["image_to_video"] and not body.get("start_image_url"):
+            raise ProviderError("This model makes a video from a picture: add a start frame.", 400)
+        if body.get("end_image_url"):
+            raise ProviderError("This local model takes a first frame, not a last frame.", 400)
+        image = None
+        if body.get("start_image_url"):
+            image = local_file(str(body["start_image_url"]))
+            if not image:
+                raise ProviderError("That picture is not in your library. Add it again.", 400)
+        seed = body.get("seed")
+        return {"slug": slug, "engine": "wan2gp", "prompt": str(body.get("prompt") or ""),
+                "ratio": str(body.get("aspect_ratio")), "image": str(image) if image else None,
+                "seed": seed if isinstance(seed, int) else random.randrange(2**31)}
     if model.get("modes") == ["image_to_video"] and not body.get("start_image_url"):
         raise ProviderError("This model makes a video from a picture: add a start frame.", 400)
     if body.get("end_image_url") and not model.get("end_image", True):
@@ -652,6 +704,9 @@ async def _run(command: list[str], log_file: Path) -> None:
 
 async def generate_video(job: dict) -> Output:
     """One video with sound, as an MP4. Takes minutes, and waits for the generation before it."""
+    if job.get("engine") == "wan2gp":
+        async with _generating:
+            return await wan2gp.run(job["slug"], job)
     async with _generating:
         with tempfile.TemporaryDirectory() as folder:
             raw, mp4 = Path(folder) / "video.avi", Path(folder) / "video.mp4"

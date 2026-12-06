@@ -170,6 +170,15 @@ async def local_model(name: str):
     return localgen.status(f"local/{name}")
 
 
+@app.post("/studio/api/local/wan2gp")
+async def set_wan2gp(request: Request):
+    if hosted.HOSTED:
+        return error(404, "Wan2GP runs on your own computer: use the desktop app.")
+    where = str((await json_body(request)).get("target") or "")
+    await localgen.wan2gp.save(where)
+    return {"target": localgen.wan2gp.target()}
+
+
 @app.post("/studio/api/local/engine/install")
 async def install_local_engine():
     localgen.start_engine_install()
