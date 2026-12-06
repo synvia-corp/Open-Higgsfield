@@ -181,6 +181,7 @@
 "Bunny": "うさぎ",
 "Business casual": "ビジネスカジュアル",
 "Buzz cut": "坊主",
+"CLI & MCP": "CLI と MCP",
 "Cafe": "カフェ",
 "Cafe window": "カフェの窓辺",
 "Calico": "三毛猫",

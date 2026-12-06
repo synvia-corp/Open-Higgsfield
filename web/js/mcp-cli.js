@@ -1,4 +1,4 @@
-/* MCP & CLI page: copy-ready commands that use this page's own address. */
+/* CLI & MCP page: copy-ready commands that use this page's own address. */
 (function() {
   // the app's address: where the site is, plus the prefix when hosted at a sub-path (/open-higgsfield)
   var base = location.pathname.replace(/\/studio\/mcp-cli\/?$/, "");

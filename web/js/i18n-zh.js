@@ -185,6 +185,7 @@
 "Bunny": "兔子",
 "Business casual": "商务休闲",
 "Buzz cut": "寸头",
+"CLI & MCP": "命令行与 MCP",
 "Cafe": "咖啡馆",
 "Cafe window": "咖啡馆窗边",
 "Calico": "三花猫",

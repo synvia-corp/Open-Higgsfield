@@ -163,6 +163,7 @@
 "Bunny": "Häschen",
 "Business casual": "Business Casual",
 "Buzz cut": "Buzzcut",
+"CLI & MCP": "CLI und MCP",
 "Cafe": "Café",
 "Cafe window": "Am Café-Fenster",
 "Calico": "Kalikokatze",

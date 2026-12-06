@@ -178,6 +178,7 @@
 "Bunny": "토끼",
 "Business casual": "비즈니스 캐주얼",
 "Buzz cut": "버즈컷",
+"CLI & MCP": "CLI 및 MCP",
 "Cafe": "카페",
 "Cafe window": "카페 창가",
 "Calico": "삼색 고양이",

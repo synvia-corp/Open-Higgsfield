@@ -182,6 +182,7 @@
 "Bunny": "Кролик",
 "Business casual": "Деловой кэжуал",
 "Buzz cut": "Бритая голова",
+"CLI & MCP": "CLI и MCP",
 "Cafe": "Кафе",
 "Cafe window": "У окна кафе",
 "Calico": "Трёхцветная кошка",

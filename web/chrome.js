@@ -159,6 +159,6 @@ function ohNeedKeyIfNone() { window.ohAskKey(); }
 (function() {
   var page = document.body.getAttribute('data-page');
   if (!page || page === 'settings') return;
-  var link = page === 'agent' ? document.querySelector('.vn-item[data-page="agent"]') : document.getElementById('nav-studios');
+  var link = page === 'agent' ? document.querySelector('.vn-item[data-page="agent"]') : page === 'mcp-cli' ? document.getElementById('nav-cli') : document.getElementById('nav-studios');
   if (link) link.classList.add('active');
 })();

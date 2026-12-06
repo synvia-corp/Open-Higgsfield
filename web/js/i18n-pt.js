@@ -166,6 +166,7 @@
 "Build a character from a few choices, make their picture, then put the same person in new scenes.": "Crie um personagem com algumas escolhas, gere a imagem dele e depois coloque a mesma pessoa em novas cenas.",
 "Bunny": "Coelho",
 "Buzz cut": "Corte rente",
+"CLI & MCP": "CLI e MCP",
 "Cafe": "Café",
 "Cafe window": "Janela de café",
 "Calico": "Gato tricolor",
