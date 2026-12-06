@@ -133,6 +133,10 @@ run with a real key yet.
   short clips (optionally cropped to vertical 9:16). You can change titles and times before cutting. Listening and
   picking are billed to your API key (speech to text is a fraction of a cent a minute); cutting needs
   [ffmpeg](https://ffmpeg.org) on your computer (already in the hosted version), and videos up to 200 MB and 2 hours.
+- **AI Influencer:** build a character from choices (gender, age, look, face, eyes, hair, build, outfit, setting, shot,
+  photo look), or shuffle, add your own details, and make their picture. Then describe a new scene and the same person
+  is put in it, using the character picture as a reference. Each picture is billed to your API key like the same
+  picture on the Image page (you see the estimate first); characters and scenes are listed on the page and in Assets.
 - **Vibe Motion:** describe an animated graphic (kinetic typography, a chart, a logo reveal, a title card) and a chat model
   writes it as a small canvas animation. It plays at once in a sandboxed frame (no network, no access to the page);
   ask for changes with Remix, then **Make the video**: your browser draws it frame by frame (1280x720 at 30 fps for 16:9)
