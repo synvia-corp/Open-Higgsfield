@@ -36,7 +36,10 @@ jobs:
         run: |
           name="Open-Higgsfield-${{ matrix.name }}"
           case "${{ matrix.name }}" in
-            mac-apple-silicon) ditto -c -k --keepParent "dist/Open Higgsfield.app" "$name.zip" ;;
+            mac-apple-silicon)
+              # a disk image with the app and a shortcut to Applications: drag one onto the other
+              mkdir stage && cp -R "dist/Open Higgsfield.app" stage/ && ln -s /Applications stage/Applications
+              hdiutil create -volname "Open Higgsfield" -srcfolder stage -ov -format UDZO "$name.dmg" ;;
             windows) 7z a -tzip "$name.zip" "./dist/Open Higgsfield" ;;
             linux) tar -czf "$name.tar.gz" -C dist "Open Higgsfield" ;;
           esac
