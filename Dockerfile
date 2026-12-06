@@ -9,6 +9,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
+RUN mkdir /data && chown oh /data
 
 USER oh
 ENV HOST=0.0.0.0 PORT=8787 DATA_DIR=/data \
