@@ -97,6 +97,16 @@ python app.py
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
 **Settings** for your API key ([VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel AI Gateway); generations are billed to it.
 
+### Languages
+
+The interface is in English and also in 简体中文, 日本語, 한국어, Español, Português, Français, Deutsch and Русский. Pick one from the
+menu (the round button at the bottom left); it is remembered in your browser. Model names, prices and the text of your own
+prompts are not translated. Text with no translation yet stays in English.
+
+To add a language: add it to `NAMES` in `web/js/i18n.js`, put the English-to-translated table in `web/js/i18n-<code>.js` (copy
+any other one), and translate its entries. `python scripts/i18n_strings.py` lists the English text the app shows, and
+`python scripts/i18n_build.py <code> <folder>` turns translated chunks into that file.
+
 ### Pick your API provider
 
 You do not have to use VideoRouter. In **Settings**, choose where your key is from; each key is kept in your browser and
