@@ -2,7 +2,8 @@
 
 An open-source AI creative studio (image, video, audio, agent and production studios) that runs on your own computer. Your creations and files stay with you,
 and models are called with your own API key — [VideoRouter](https://videorouter.sh) by default, with Seedance,
-Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more.
+Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your own GPU, with no API key:** pick
+**This computer** as the host of a model that supports it (see [Run models on your own GPU](#run-models-on-your-own-gpu)).
 
 ## Showcase
 
