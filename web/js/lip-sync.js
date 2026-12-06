@@ -170,7 +170,38 @@ function plsToggleGeneric(g) {
   if (PLS.surface !== (g ? "avatar" : "lipsync")) plsSetSurface(g ? "avatar" : "lipsync");
   document.getElementById("plsToggleHuman").className = g ? "active" : "";
   document.getElementById("plsTogglePet").className = g ? "" : "active";
+  document.getElementById("plsToggleVideo").className = "";
   plsInit();
+}
+
+function plsToggleVideo() {
+  PLS.generic = true;
+  if (PLS.surface !== "video") plsSetSurface("video");
+  document.getElementById("plsToggleHuman").className = "";
+  document.getElementById("plsTogglePet").className = "";
+  document.getElementById("plsToggleVideo").className = "active";
+  plsInit();
+}
+
+function plsPickFile() {
+  document.getElementById(PLS.surface === "video" ? "plsVideoFile" : "plsPhotoFile").click();
+}
+
+function plsUploadVideo(input) {
+  var file = input.files[0];
+  if (!file) return;
+  stToolUpload(file, document.querySelector(".pls-photo-add")).then(function(res) {
+    input.value = "";
+    if (!res.ok) {
+      plsShowErr(res.d.error && res.d.error.message || "Upload failed.");
+      return;
+    }
+    PLS.videoUrl = res.d.url;
+    plsRenderSelection();
+    plsLoadPhotos();
+  }).catch(function() {
+    plsShowErr("Network error — try again.");
+  });
 }
 
 var PLS_MODELS_LIPSYNC = [ {
@@ -263,11 +294,45 @@ var PLS_MODELS_AVATAR = [ {
   res: null
 } ];
 
+var PLS_MODELS_VIDEO = [ {
+  v: "fal/sync-lipsync-v3",
+  l: "Sync Lipsync v3 (default)",
+  res: null
+}, {
+  v: "fal/sync-lipsync-react-1",
+  l: "Sync Lipsync React-1",
+  res: null
+}, {
+  v: "fal/sync-lipsync-v2-pro",
+  l: "Sync Lipsync v2 Pro",
+  res: null
+}, {
+  v: "fal/sync-lipsync-v2",
+  l: "Sync Lipsync v2",
+  res: null
+}, {
+  v: "fal/sync-lipsync",
+  l: "Sync Lipsync (lowest price)",
+  res: null
+}, {
+  v: "fal/veed-lipsync-v2",
+  l: "VEED Lipsync v2",
+  res: null
+}, {
+  v: "fal/heygen-v3-lipsync-precision",
+  l: "HeyGen Lipsync Precision",
+  res: null
+}, {
+  v: "fal/heygen-v3-lipsync-speed",
+  l: "HeyGen Lipsync Speed",
+  res: null
+} ];
+
 var PLS_MODELS = PLS_MODELS_LIPSYNC;
 
 function plsSetSurface(surface) {
   PLS.surface = surface;
-  PLS_MODELS = surface === "avatar" ? PLS_MODELS_AVATAR : PLS_MODELS_LIPSYNC;
+  PLS_MODELS = surface === "avatar" ? PLS_MODELS_AVATAR : surface === "video" ? PLS_MODELS_VIDEO : PLS_MODELS_LIPSYNC;
   var sel = document.getElementById("plsModel");
   sel.innerHTML = "";
   PLS_MODELS.forEach(function(m) {
@@ -277,6 +342,9 @@ function plsSetSurface(surface) {
     sel.appendChild(o);
   });
   document.getElementById("plsPhotoFile").multiple = surface === "avatar";
+  var vid = surface === "video";
+  document.getElementById("plsAddLbl").textContent = vid ? "Video" : "Photo";
+  document.querySelector(".pls-photo-tabs").style.display = vid ? "none" : "";
   if (PLS.photoUrls.length > 1 && surface !== "avatar") PLS.photoUrls = PLS.photoUrls.slice(-1);
   plsRenderSelection();
   plsModelChanged();
@@ -297,7 +365,7 @@ function plsModel() {
 }
 
 function plsRenderEst() {
-  var m = plsModel(), n = Math.max(1, PLS.photoUrls.length), el = document.getElementById("plsEstPrice");
+  var m = plsModel(), n = PLS.surface === "video" ? 1 : Math.max(1, PLS.photoUrls.length), el = document.getElementById("plsEstPrice");
   if (m.total == null) {
     el.textContent = "";
     return;
@@ -330,9 +398,11 @@ function plsRefreshPrices() {
 
 function plsInit() {
   plsRefreshPrices();
-  document.getElementById("plsHeading").textContent = PLS.surface === "avatar" ? "Avatar Video: image + audio" : PLS.generic ? "Want Avatar to Say" : "Want Pet to Sing or Say";
-  document.getElementById("plsSectionTitle").textContent = PLS.generic ? "Your avatar videos" : "Your pet videos";
-  document.getElementById("plsEmptyHint").textContent = PLS.generic ? "Pick a photo and hit Generate — it will show up here." : "Pick a pet photo and hit Generate — it will show up here.";
+  var dub = PLS.surface === "video";
+  document.getElementById("plsHeading").textContent = dub ? "Dub a video: new speech, same footage" : PLS.surface === "avatar" ? "Avatar Video: image + audio" : PLS.generic ? "Want Avatar to Say" : "Want Pet to Sing or Say";
+  document.getElementById("plsSectionTitle").textContent = dub ? "Your dubbed videos" : PLS.generic ? "Your avatar videos" : "Your pet videos";
+  document.getElementById("plsEmptyHint").textContent = dub ? "Pick a video and hit Generate — it will show up here." : PLS.generic ? "Pick a photo and hit Generate — it will show up here." : "Pick a pet photo and hit Generate — it will show up here.";
+  document.getElementById("plsPreviewEmpty").textContent = dub ? "Choose a video to get started" : "Choose a photo to get started";
   document.getElementById("plsTabSong").style.display = PLS.generic ? "none" : "";
   if (PLS.generic && PLS.tab === "song") {
     plsSetTab("text");
@@ -366,6 +436,9 @@ function plsLoadPhotos() {
     PLS.myPhotos = (d.items || []).filter(function(it) {
       return it.media_type === "image";
     });
+    PLS.myVideos = (d.items || []).filter(function(it) {
+      return it.media_type === "video";
+    });
     plsRenderPhotoStrip();
   }).catch(function() {});
 }
@@ -377,8 +450,22 @@ function plsSetPhotoTab(tab) {
   plsRenderPhotoStrip();
 }
 
+function plsRenderVideoStrip(strip) {
+  var items = PLS.myVideos || [];
+  strip.innerHTML = items.length ? items.map(function(v, i) {
+    return '<div class="pls-photo-thumb' + (v.url === PLS.videoUrl ? " sel" : "") + '" data-i="' + i + '"><video src="' + v.url + '#t=0.1" preload="metadata" muted></video></div>';
+  }).join("") : '<div class="pls-photo-empty">No uploads yet.</div>';
+  Array.prototype.forEach.call(strip.querySelectorAll(".pls-photo-thumb"), function(el) {
+    el.onclick = function() {
+      PLS.videoUrl = items[Number(el.getAttribute("data-i"))].url;
+      plsRenderSelection();
+    };
+  });
+}
+
 function plsRenderPhotoStrip() {
   var strip = document.getElementById("plsPhotoStrip");
+  if (PLS.surface === "video") return plsRenderVideoStrip(strip);
   var items = PLS.photoTab === "mine" ? (PLS.myPhotos || []).map(function(p) {
     return {
       url: p.url,
@@ -426,6 +513,18 @@ function plsSelectPhoto(url) {
 }
 
 function plsRenderSelection() {
+  if (PLS.surface === "video") {
+    var vid = document.getElementById("plsPreviewVid");
+    document.getElementById("plsPreviewImg").style.display = "none";
+    document.getElementById("plsSelBadge").style.display = "none";
+    document.getElementById("plsPreviewEmpty").style.display = PLS.videoUrl ? "none" : "";
+    vid.style.display = PLS.videoUrl ? "" : "none";
+    if (PLS.videoUrl && vid.getAttribute("src") !== PLS.videoUrl) vid.src = PLS.videoUrl;
+    plsRenderEst();
+    plsRenderPhotoStrip();
+    return;
+  }
+  document.getElementById("plsPreviewVid").style.display = "none";
   PLS.photoUrl = PLS.photoUrls.length ? PLS.photoUrls[PLS.photoUrls.length - 1] : null;
   var img = document.getElementById("plsPreviewImg"), badge = document.getElementById("plsSelBadge");
   document.getElementById("plsPreviewEmpty").style.display = PLS.photoUrl ? "none" : "";
@@ -980,10 +1079,10 @@ function plsPollLipsync(lipsyncId) {
 
 function plsLipsyncBody(audioUrl, imageUrl) {
   var m = plsModel(), b = {
-    image_url: imageUrl,
     audio_url: audioUrl,
     model: m.v
   };
+  b[PLS.surface === "video" ? "video_url" : "image_url"] = imageUrl;
   if (m.res) b.resolution = m.res;
   var prompt = m.prompt ? document.getElementById("plsPrompt").value.trim() : "";
   if (prompt) b.prompt = prompt;
@@ -996,8 +1095,9 @@ function plsLipsyncBodyPrompt() {
 
 function plsGenerate() {
   plsClearErr();
-  if (!PLS.photoUrls.length) {
-    plsShowErr("Choose a photo first.");
+  var dub = PLS.surface === "video";
+  if (dub ? !PLS.videoUrl : !PLS.photoUrls.length) {
+    plsShowErr(dub ? "Choose a video first." : "Choose a photo first.");
     return;
   }
   var btn = document.getElementById("plsGenBtn");
@@ -1041,7 +1141,7 @@ function plsGenerate() {
     } else if (PLS.tab === "text") {
       var text = document.getElementById("plsText").value.trim();
       if (!text) {
-        fail("Type something for your pet to say.");
+        fail(PLS.surface === "video" ? "Type what should be said." : "Type something for your pet to say.");
         return;
       }
       fetch("/studio/api/pet-lipsync/tts", {
@@ -1079,7 +1179,7 @@ function plsGenerate() {
     }
   }
   withAudioUrl(function(audioUrl) {
-    var urls = PLS.photoUrls.slice(), pending = urls.length, firstErr = null;
+    var urls = dub ? [ PLS.videoUrl ] : PLS.photoUrls.slice(), pending = urls.length, firstErr = null;
     urls.forEach(function(imageUrl) {
       fetch("/studio/api/generate/lipsync", {
         method: "POST",
@@ -1101,7 +1201,7 @@ function plsGenerate() {
         }
         plsPrependGalleryItem({
           mode: "video",
-          prompt: PLS.surface === "avatar" ? plsLipsyncBodyPrompt() || "Avatar Video" : "Pet Lip Sync",
+          prompt: dub ? "Dubbed video" : PLS.surface === "avatar" ? plsLipsyncBodyPrompt() || "Avatar Video" : "Pet Lip Sync",
           status: 200,
           ts: (new Date).toISOString(),
           media_urls: [],

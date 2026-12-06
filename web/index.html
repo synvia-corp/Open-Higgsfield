@@ -310,12 +310,14 @@
   <div class="studio-seg" id="plsGenericToggle" style="margin-bottom:16px">
     <button id="plsToggleHuman" onclick="plsToggleGeneric(true)">Human</button>
     <button id="plsTogglePet" onclick="plsToggleGeneric(false)">Pet</button>
+    <button id="plsToggleVideo" onclick="plsToggleVideo()">Video</button>
   </div>
   <div class="pls-layout">
     <div class="pls-photo-col">
-      <div class="pls-photo-add" onclick="document.getElementById('plsPhotoFile').click()">
-        <span class="plus">+</span><span>Photo</span>
+      <div class="pls-photo-add" onclick="plsPickFile()">
+        <span class="plus">+</span><span id="plsAddLbl">Photo</span>
       </div>
+      <input type="file" id="plsVideoFile" accept="video/*" style="display:none" onchange="plsUploadVideo(this)"/>
       <input type="file" id="plsPhotoFile" accept="image/*" style="display:none" onchange="plsUploadPhoto(this)"/>
       <div class="pls-photo-tabs">
         <button id="plsPhotoTabAll" class="active" onclick="plsSetPhotoTab('all')">All</button>
@@ -326,6 +328,7 @@
     <div class="pls-preview-col" id="plsPreviewCol">
       <div class="pls-preview-empty" id="plsPreviewEmpty">Choose a photo to get started</div>
       <img id="plsPreviewImg" style="display:none"/>
+      <video id="plsPreviewVid" controls playsinline style="display:none"></video>
       <div class="pls-sel-badge" id="plsSelBadge" style="display:none"></div>
     </div>
     <div class="pls-panel-col">
