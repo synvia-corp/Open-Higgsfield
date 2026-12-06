@@ -480,11 +480,23 @@ extra packages.
 ```bash
 python oh.py models --kind video --search kling      # models and prices, cheapest first
 python oh.py image "a red panda in a teacup" --aspect-ratio 1:1 -n 2 --out ./pictures
+python oh.py image "put it on a beach" --ref photo.png            # edit with a reference picture
+python oh.py upscale-image photo.png
 python oh.py video "a red panda surfing" --model fal/kling-v4.0 --duration 5 --out ./clips
-python oh.py video "the panda waves" --image panda.png        # image to video
-python oh.py video status <id>                       # a job that was still running (exit code 3)
+python oh.py video "the panda waves" --image panda.png            # image to video
+python oh.py edit-video clip.mp4 "make it rain"                   # --photo person.png to bring someone in
+python oh.py extend-video clip.mp4 "the panda waves" --duration 5
+python oh.py upscale-video clip.mp4 --resolution 4k
+python oh.py motion-control dance.mp4 person.png                  # the photo performs the video's moves
+python oh.py remix clip.mp4 new-person.png [--mode swap]
+python oh.py lip-sync --image face.png --text "Hello"             # or --audio speech.mp3, or --video clip.mp4 to dub
+python oh.py face-swap clip.mp4 face.png --i-have-the-rights
+python oh.py models --kind edit-video                             # also extend-video, upscale-video, motion-control, remix, lip-sync
+python oh.py status <id>                                          # a job that was still running (exit code 3)
 python oh.py history --limit 5
 ```
+
+Files are paths on your computer (they are uploaded to your library) or links.
 
 Add `--json` to any command for output a script can read. A video asks `Make this video ... for up to $X? [y/N]`
 before it starts (`-y` skips the question); a video quoted above `OH_MAX_COST_USD` (default 5) is refused.
@@ -510,9 +522,10 @@ args = ["/path/to/Open-Higgsfield/oh.py", "mcp"]
 { "mcpServers": { "open-higgsfield": { "command": "python3", "args": ["/path/to/Open-Higgsfield/oh.py", "mcp"] } } }
 ```
 
-Tools: `generate_image` (returns the pictures inline), `generate_video` (waits about 50 seconds, then hands back an id),
-`check_video`, `list_models` and `recent_creations`. Both tools that take a picture read it from a path on your
-computer and send it to your API provider, like the Add button in the app.
+Tools: `generate_image` (returns the pictures inline), `upscale_image`, `generate_video`, `edit_video`, `extend_video`,
+`upscale_video`, `motion_control`, `remix_video`, `lip_sync`, `face_swap` (each waits about 50 seconds, then hands back an id),
+`check_video`, `list_models` and `recent_creations`. Pictures, videos and audio you pass are read from paths on your
+computer and sent to your API provider, like the Add button in the app. `face_swap` needs `i_have_the_rights`: only use a face you may use.
 
 | Setting | Meaning |
 |---|---|
