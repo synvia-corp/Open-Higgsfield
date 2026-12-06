@@ -1121,5 +1121,6 @@
 "✳ Launch ad campaign": "✳ Lancer une campagne publicitaire",
 "🎙 Record": "🎙 Enregistrer",
 "🎙 Record a new voice": "🎙 Enregistrer une nouvelle voix",
-"🎙 Record again": "🎙 Enregistrer à nouveau"
+"🎙 Record again": "🎙 Enregistrer à nouveau",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "Lit un texte à voix haute, crée une chanson, change une voix enregistrée en une autre et clone une voix que vous avez le droit d'utiliser."
 };

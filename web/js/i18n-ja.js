@@ -1262,5 +1262,6 @@
 "✳ Launch ad campaign": "✳ 広告キャンペーンを開始",
 "🎙 Record": "🎙 録音",
 "🎙 Record a new voice": "🎙 新しいボイスを録音",
-"🎙 Record again": "🎙 もう一度録音"
+"🎙 Record again": "🎙 もう一度録音",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "文章を読み上げる、歌を作る、録音を別の声に変える、使う権利のある声をクローンする。"
 };

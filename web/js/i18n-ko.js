@@ -1190,5 +1190,6 @@
 "✳ Launch ad campaign": "✳ 광고 캠페인 시작",
 "🎙 Record": "🎙 녹음",
 "🎙 Record a new voice": "🎙 새 음성 녹음",
-"🎙 Record again": "🎙 다시 녹음"
+"🎙 Record again": "🎙 다시 녹음",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "텍스트를 읽어 주고, 노래를 만들고, 녹음을 다른 목소리로 바꾸고, 사용할 권리가 있는 목소리를 복제합니다."
 };

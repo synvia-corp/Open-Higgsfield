@@ -1258,5 +1258,6 @@
 "✳ Launch ad campaign": "✳ Запустить рекламную кампанию",
 "🎙 Record": "🎙 Записать",
 "🎙 Record a new voice": "🎙 Записать новый голос",
-"🎙 Record again": "🎙 Записать снова"
+"🎙 Record again": "🎙 Записать снова",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "Озвучивает текст, создаёт песню, меняет голос в записи и клонирует голос, который вы вправе использовать."
 };

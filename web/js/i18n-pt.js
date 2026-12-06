@@ -1159,5 +1159,6 @@
 "✳ Launch ad campaign": "✳ Lançar campanha de anúncios",
 "🎙 Record": "🎙 Gravar",
 "🎙 Record a new voice": "🎙 Gravar uma nova voz",
-"🎙 Record again": "🎙 Gravar de novo"
+"🎙 Record again": "🎙 Gravar de novo",
+"Read a script aloud, make a song, say a recording in another voice, clone a voice you have the right to use.": "Lê um texto em voz alta, cria uma música, muda uma gravação para outra voz e clona uma voz que você tenha o direito de usar."
 };
