@@ -106,11 +106,11 @@ sent only to that provider.
 |---|---|---|---|---|
 | [VideoRouter](https://videorouter.sh/api-keys) | yes | yes | yes | yes |
 | [OpenRouter](https://openrouter.ai/keys) | yes, with reference pictures | yes: text, first frame, references | yes | no |
-| [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) | yes (edits with the 5 models Vercel lists for it) | no: Vercel publishes video only for its JavaScript SDK | no | no |
+| [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) | yes (edits with the 5 models Vercel lists for it) | yes: text, first and last frame, references (37 models, Seedance, Veo, Kling, Wan...). Vercel needs $10 of gateway credit for video, and some models take pictures only as web links | no | no |
 
 The model lists for OpenRouter and Vercel are read from their public model endpoints (cached for six hours), so new models
 appear without an update. Prices show where the provider gives a plain per-picture or per-second price; otherwise
-the real cost is whatever your provider bills. Vercel support is written from Vercel's documentation and has not been
+the real cost is whatever your provider bills. Vercel support is written from Vercel's documentation and its open-source SDK (video has no REST page) and has not been
 run with a real key yet.
 
 ## What you can do
