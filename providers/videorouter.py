@@ -89,6 +89,8 @@ class VideoRouter(Provider):
     key_env = "VIDEOROUTER_API_KEY"
     key_url = "https://videorouter.sh/api-keys"
     key_placeholder = "llmr_sk_..."
+    transcribe_models = ["openai/whisper-large-v3-turbo", "whisper-1"]
+    chat_models = ["google/gemini-3.8-flash", "zhipu-ai/GLM-5.3-Flash"]
 
     def __init__(self) -> None:
         self._models = json.loads(MODELS.read_text())
