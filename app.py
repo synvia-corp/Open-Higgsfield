@@ -269,6 +269,8 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
     """Which tool tab's list a creation belongs to ("" = only the main gallery)."""
     model = str(body.get("model") or "")
     if mode == "images":
+        if body.get("studio_tool") == "ai_influencer":
+            return "ai_influencer"
         return "upscale_image" if model == "fal/clarity-upscaler" else ""
 
     def listed(tool: str) -> bool:
@@ -301,6 +303,7 @@ async def generate_image(request: Request):
     creation = library.add_creation(provider=localgen.PROVIDER_ID if local else provider.id, mode="images", body=body,
                                     running=True, params=reuse_params("images", body),
                                     tool="" if local else tool_of(provider, "images", body))
+    body.pop("studio_tool", None)           # the page's own label, not for the provider
     try:
         if local:
             outputs = await localgen.generate_image(body)
@@ -547,6 +550,11 @@ async def settings_page():
 @app.get("/studio/apps")
 async def apps_page():
     return page("pages/apps.html")
+
+
+@app.get("/studio/influencer")
+async def influencer_page():
+    return page("pages/influencer.html")
 
 
 @app.get("/studio/vibe-motion")
