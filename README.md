@@ -7,6 +7,17 @@ Kling, Veo, MiniMax, Wan, FLUX, Seedream and many more. **Or run models on your 
 
 Join the community on [Discord](https://discord.gg/wQ69enqVuq) for questions, feedback and what you make.
 
+## Try it online: no install
+
+**Hosted version: [https://videorouter.sh/open-higgsfield/](https://videorouter.sh/open-higgsfield/)**
+
+The whole app (Image, Video, Audio, AI Agent and the studios) in your browser. There is nothing to install and no
+account to create: paste your own [VideoRouter API key](https://videorouter.sh/api-keys) when it asks for one, and
+generations are billed to it. Your library is kept apart from everyone else's and is found again by the same key (see
+[Hosted version](#hosted-version)). Models that run on your own GPU need the app on your own computer.
+
+Developer docs: [videorouter.sh/open-higgsfield/docs](https://videorouter.sh/open-higgsfield/docs).
+
 ## Showcase
 
 **Create images** with GPT Image, FLUX, Seedream and more:
