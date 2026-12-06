@@ -14,6 +14,9 @@
       "python3 oh.py models --kind video --search kling",
       "python3 oh.py image \"a red panda in a teacup\" --aspect-ratio 1:1",
       "python3 oh.py video \"a red panda surfing\" --duration 5",
+      "python3 oh.py edit-video clip.mp4 \"make it rain\"",
+      "python3 oh.py motion-control dance.mp4 person.png",
+      "python3 oh.py lip-sync --image face.png --text \"Hello\"",
       "python3 oh.py history"
     ].map(function(l) { return line + l; }).join("\n"),
     mcClaude: "claude mcp add open-higgsfield" + Object.keys(vars).map(function(k) { return " -e " + k + "=" + vars[k]; }).join("") +
