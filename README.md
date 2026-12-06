@@ -469,6 +469,15 @@ cannot pick it in the model list. Adding one is a row in the model table: see [A
 | [SeedVR2 (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/seedvr2.md) | Engine only |
 | [RelayVSR (video)](https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/relay_vsr.md) | Engine only |
 
+## Turn this into your own product
+
+Open Higgsfield is MIT licensed: you can rebrand it and run it as your own AI studio.
+
+- **Your branding.** Change the name, logo (`web/assets/logo.png`), colors (the CSS variables in `web/base.css`) and page titles, and serve it on your own domain or path (see [Hosted version](#hosted-version)).
+- **Your customers' keys, nothing to bill.** In the hosted version each visitor pastes their own [VideoRouter](https://videorouter.sh/api-keys) key (or an OpenRouter or Vercel one): their library stays theirs and the generations are billed to them. You run one small server and carry no model costs.
+- **Charging your own customers.** The app has no accounts or billing, so put your own sign-in and payments in front of it. VideoRouter's [management API](https://videorouter.sh/docs/api-key-management) handles the rest: mint a key per customer with a daily, weekly or monthly spend cap, send each customer's id as `user` so their usage is attributed, and read usage per key or end user to bill them. You set the price and keep the margin; VideoRouter runs the models, the queue and the metering underneath.
+- **All the studios are included**: Image, Video, Audio, lip sync, Workflows, AI Clipping, Vibe Motion, AI Influencer and more, in 9 interface languages.
+
 ## Hosted version
 
 You can also run one copy for many people. Each visitor pastes their own API key; nothing is shared between visitors.
