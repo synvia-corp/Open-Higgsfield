@@ -1,7 +1,5 @@
-function stOpenHistoryPicker(mode) {
-  stCloseRefMenu();
-  ST.historyPickerMode = mode || "ref";
-  document.getElementById("stHistoryPickerTitle").textContent = mode === "angle" ? "Select an image from History" : "Select from History";
+function stOpenHistoryPicker() {
+  document.getElementById("stHistoryPickerTitle").textContent = "Select an image from History";
   fetch("/studio/api/history?limit=60&offset=0").then(function(r) {
     return r.json();
   }).then(function(d) {
@@ -16,11 +14,7 @@ function stOpenHistoryPicker(mode) {
       card.className = "el-card";
       card.innerHTML = '<div class="thumb"><img src="' + url + '" loading="lazy"/></div>';
       card.onclick = function() {
-        if (ST.historyPickerMode === "angle") {
-          elAddHistoryImage(url);
-        } else {
-          stAddRefEntry(url, "image");
-        }
+        elAddHistoryImage(url);
         stCloseHistoryPicker();
       };
       box.appendChild(card);
@@ -34,7 +28,7 @@ function stCloseHistoryPicker() {
 }
 
 function stMentionAllowed() {
-  return ST.mode === "reference_to_video" || ST.mode === "reference_to_image";
+  return ST.kind === "image" || ST.mode === "reference_to_video";
 }
 
 function stPromptInput(ta) {
@@ -74,7 +68,7 @@ function stPromptInput(ta) {
       return '<div class="row" onclick="stPickRefTag(\'' + t.tag + "')\">" + thumb + "<span>@" + t.tag + (t.ref.label ? ' <span style="color:var(--text-faint)">· ' + escapeHtml(t.ref.label) + "</span>" : "") + "</span></div>";
     }).join("");
   }
-  html += '<div class="hd" onclick="stOpenElementPicker()">Add from Element Library…</div>';
+  html += '<div class="hd" onclick="mpOpen(\'elements\')">Add from Element Library…</div>';
   if (!ST.elements.length) {
     if (!tags.length) html += '<div class="empty">No saved elements yet.</div>';
   } else if (!matches.length) {

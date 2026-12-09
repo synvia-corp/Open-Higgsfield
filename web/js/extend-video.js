@@ -54,7 +54,7 @@ function xvLoadModels() {
 document.addEventListener("DOMContentLoaded", xvLoadModels);
 
 function xvIsSeedance(m) {
-  return /seedance-2[.-]5/i.test(m);
+  return /seedance-2[.-]5|happywan/i.test(m);
 }
 
 function xvUpload(input) {

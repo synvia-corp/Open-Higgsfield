@@ -249,6 +249,10 @@ var PLS_MODELS_AVATAR = [ {
   l: "Sync Lipsync v3 (premium)",
   res: null
 }, {
+  v: "vidu/s3-avatar-offline",
+  l: "Vidu S3 Avatar",
+  res: [ "720p", "1080p", "2k" ]
+}, {
   v: "vidu/s1-avatar-offline",
   l: "Vidu S1 Avatar",
   res: null

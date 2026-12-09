@@ -59,16 +59,46 @@ function stWantModel(modelKey, tab) {
 
 window.stWantModel = stWantModel;
 
+var ST_TOOL_SELECT = {
+  edit_video: "evModel",
+  extend_video: "xvModel",
+  upscale_video: "vdeModel",
+  motion_control: "actModel",
+  lip_sync: "plsModel"
+};
+
+function stPickInTool(tab, ids) {
+  var selId = ST_TOOL_SELECT[tab], tries = 0;
+  if (!selId) return;
+  var timer = setInterval(function() {
+    var sel = document.getElementById(selId);
+    var have = sel ? Array.prototype.map.call(sel.options, function(o) {
+      return o.value;
+    }) : [];
+    var id = ids.find(function(x) {
+      return have.indexOf(x) >= 0;
+    });
+    if (id) {
+      clearInterval(timer);
+      sel.value = id;
+      sel.dispatchEvent(new Event("change"));
+      stMiniPickerRefresh(selId);
+      return;
+    }
+    if (tab === "motion_control" && have.length && typeof actSetOrientation === "function") actSetOrientation("video");
+    if (++tries > 50) clearInterval(timer);
+  }, 200);
+}
+
 function _applyTabParam() {
   if (location.pathname !== "/studio" && location.pathname !== "/studio/nsfw") return;
   var m = location.search.match(/[?&]tab=([a-z_]+)(?:&|$)/);
   if (!m) return;
   var k = _kindForPathname(location.pathname);
-  var mm = location.search.match(/[?&]model=([^&]+)/);
-  if (mm) {
-    stWantModel(decodeURIComponent(mm[1]), m[1]);
-    history.replaceState(history.state, "", location.pathname + location.search.replace(/&model=[^&]*/, ""));
-  }
+  if (m[1] === "edit_image") m[1] = "text_to_image";
+  var mm = location.search.match(/[?&]model=([^&]+)/), pm = location.search.match(/[?&]pick=([^&]+)/);
+  if (pm) stPickInTool(m[1], decodeURIComponent(pm[1]).split(",")); else if (mm) stWantModel(decodeURIComponent(mm[1]), m[1]);
+  if (mm) history.replaceState(history.state, "", location.pathname + location.search.replace(/&(model|pick)=[^&]*/g, ""));
   try {
     if (k === "voicestudio") {
       if (typeof vstSetSubtab === "function") vstSetSubtab(m[1]);
@@ -77,6 +107,16 @@ function _applyTabParam() {
     })) stSetSubtab(k, m[1]);
   } catch (e) {}
 }
+
+(function() {
+  try {
+    var want = JSON.parse(localStorage.getItem("llmr_create") || "null");
+    localStorage.removeItem("llmr_create");
+    if (want && location.pathname === "/studio" && !location.search && Date.now() - want.t < 24 * 3600 * 1e3) {
+      history.replaceState(history.state, "", want.url);
+    }
+  } catch (e) {}
+})();
 
 stSetKind(_kindForPathname(location.pathname));
 

@@ -192,6 +192,13 @@ def creation_by_job(provider: str, job_id: str) -> Optional[dict]:
     return _creation(row) if row else None
 
 
+def creation_by_id(ref: str) -> Optional[dict]:
+    """A creation by its own id or by its job id."""
+    with _db() as conn:
+        row = conn.execute("SELECT * FROM creations WHERE id = ? OR job_id = ? LIMIT 1", (ref, ref)).fetchone()
+    return _creation(row) if row else None
+
+
 def pending_jobs() -> list[dict]:
     with _db() as conn:
         rows = conn.execute("SELECT * FROM creations WHERE job_id IS NOT NULL AND status < 400 AND media = '[]'").fetchall()
