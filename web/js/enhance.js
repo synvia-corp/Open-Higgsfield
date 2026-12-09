@@ -95,6 +95,7 @@ function _mkEnhanceTool(cfg) {
       if (cfg.mediaType === "video") {
         var item = {
           mode: "video",
+          model: body.model,
           status: 200,
           ts: (new Date).toISOString(),
           media_urls: [],

@@ -12,7 +12,6 @@ var ST = {
   elements: [],
   elementsLoaded: false,
   voices: [],
-  historyPickerMode: "ref",
   mentionFrom: -1,
   mentionTo: -1,
   flyoutHideTimer: null,
@@ -228,14 +227,19 @@ var SUBTABS = {
   } ],
   image: [ {
     id: "text_to_image",
-    label: "Text to Image",
+    label: "Create Image",
     type: "create",
     modes: [ "text_to_image" ]
   }, {
-    id: "edit_image",
-    label: "Edit Image",
-    type: "create",
-    modes: [ "reference_to_image" ]
+    id: "ai_influencer",
+    label: "AI Influencer",
+    type: "tool",
+    tool: "influencer"
+  }, {
+    id: "face_swap",
+    label: "Face Swap",
+    type: "tool",
+    tool: "faceswapphoto"
   }, {
     id: "upscale_image",
     label: "Upscale Image",
@@ -243,6 +247,10 @@ var SUBTABS = {
     tool: "photoenhance"
   } ]
 };
+
+if (location.pathname.indexOf("/studio/nsfw") === 0) SUBTABS.image = SUBTABS.image.filter(function(s) {
+  return s.id !== "face_swap" && s.id !== "ai_influencer";
+});
 
 var DEFAULT_MODEL = {
   video: {
@@ -322,7 +330,7 @@ function stSubmitName(e) {
   });
 }
 
-var _EXTRA_VIEWS = [ "stElementsView", "stPetLipSyncView", "stPhotoEnhanceView", "stVideoEnhanceView", "stVoiceStudioView", "stActView", "stEditVideoView", "stExtendVideoView", "stRemixView" ];
+var _EXTRA_VIEWS = [ "stElementsView", "stPetLipSyncView", "stPhotoEnhanceView", "stFaceSwapPhotoView", "stInfluencerView", "stVideoEnhanceView", "stVoiceStudioView", "stActView", "stEditVideoView", "stExtendVideoView", "stRemixView" ];
 
 function _hideExtraViews() {
   _EXTRA_VIEWS.forEach(function(id) {
@@ -341,7 +349,9 @@ var _TOOL_VIEW_ID = {
   extendvideo: "stExtendVideoView",
   voicestudio: "stVoiceStudioView",
   act: "stActView",
-  remix: "stRemixView"
+  remix: "stRemixView",
+  faceswapphoto: "stFaceSwapPhotoView",
+  influencer: "stInfluencerView"
 };
 
 var _TOOL_INIT = {
@@ -366,6 +376,12 @@ var _TOOL_INIT = {
   },
   remix: function() {
     rmInit();
+  },
+  faceswapphoto: function() {
+    fspInit();
+  },
+  influencer: function() {
+    aiiInit();
   }
 };
 
@@ -416,6 +432,7 @@ var _TOOL_TO_SUBTAB = {
 
 function _setKindNavActive(kind) {
   document.documentElement.setAttribute("data-st-kind", kind);
+  document.documentElement.removeAttribute("data-st-sub");
   if (window.llmrNavKind) llmrNavKind(kind);
   var active = kind === "image" ? "kindImage" : kind === "video" ? "kindVideo" : kind === "voicestudio" ? "kindAudio" : null;
   document.getElementById("studioKindNav").style.display = active ? "" : "none";
@@ -477,6 +494,10 @@ function renderSubtabRow(kind) {
     groupRow.innerHTML = "";
     groupRow.style.display = "none";
   }
+  if (kind === "image") {
+    var card = document.querySelector("#stGenView .studio-card");
+    if (cur && cur.type === "create") card.insertBefore(row, card.firstChild); else groupRow.parentNode.insertBefore(row, groupRow.nextSibling);
+  }
   var tabs = SUBTABS[kind].map(function(s, i) {
     return {
       s: s,
@@ -498,6 +519,7 @@ function stSetSubtab(kind, subtabId, hub) {
   ST.subtab = subtabId;
   ST.hub = !!hub;
   _setKindNavActive(kind);
+  document.documentElement.setAttribute("data-st-sub", subtabId);
   stRenderVTabs();
   document.getElementById("studioSubtabRow").style.display = "";
   renderSubtabRow(kind);
@@ -1083,6 +1105,7 @@ function modelsForMode() {
     return providers.length ? {
       key: g.key,
       label: g.label,
+      search_alias: g.search_alias,
       creator: g.creator,
       nsfw: g.nsfw,
       providers: providers
@@ -1091,13 +1114,31 @@ function modelsForMode() {
 }
 
 function stApplyMode() {
+  if (typeof mpClose === "function") mpClose();
   if (!stMentionAllowed()) stCloseMentionPop();
-  var refCapable = ST.mode.indexOf("reference") === 0 || ST.mode === "image_to_video";
+  var refCapable = ST.kind === "image" || ST.mode.indexOf("reference") === 0 || ST.mode === "image_to_video";
   document.getElementById("stRefs").style.display = refCapable && ST.kind !== "video" ? "flex" : "none";
   document.getElementById("stElementsBtn").style.display = refCapable ? "" : "none";
   var isV = ST.kind === "video";
   document.getElementById("stTextOnly").style.display = "none";
   stSyncTiles();
+  document.getElementById(ST.kind === "image" ? "stPlusAt" : "stStartSlot").prepend(document.getElementById("stAddRefWrap"));
+  stSelectModeModel();
+  clearRefs();
+  clearEndRef();
+  if (ST.pendingReuse) {
+    var rp = ST.pendingReuse;
+    ST.pendingReuse = null;
+    stApplyReuse(rp);
+  }
+  if (ST.afterApply) {
+    var af = ST.afterApply;
+    ST.afterApply = null;
+    af();
+  }
+}
+
+function stSelectModeModel() {
   var models = modelsForMode();
   var def = DEFAULT_MODEL[ST.kind];
   var prefs = ST_PREFS[ST.kind] || {};
@@ -1122,18 +1163,17 @@ function stApplyMode() {
     return p.provider === hostName;
   }) || def;
   stSelectModel(chosen, preferredProvider);
-  clearRefs();
-  clearEndRef();
-  if (ST.pendingReuse) {
-    var rp = ST.pendingReuse;
-    ST.pendingReuse = null;
-    stApplyReuse(rp);
-  }
-  if (ST.afterApply) {
-    var af = ST.afterApply;
-    ST.afterApply = null;
-    af();
-  }
+}
+
+function stSetImageRefMode(mode) {
+  if (ST.mode === mode) return;
+  var was = ST.model;
+  ST.mode = mode;
+  stClearErr();
+  stSelectModeModel();
+  if (was && ST.model && !modelsForMode().some(function(m) {
+    return m.key === was.key;
+  })) stShowErr("{from} can't use reference images, so {to} was selected.".replace("{from}", was.label).replace("{to}", ST.model.label));
 }
 
 function stSelectModel(group, preferredProvider) {
@@ -1312,10 +1352,7 @@ document.addEventListener("click", function(e) {
     document.getElementById("stModelDD").classList.remove("open");
     stHideFlyout();
   }
-  if (!e.target.closest("#stAddRef")) {
-    stCloseRefMenu();
-  }
-  if (!e.target.closest("#stPrompt, #stPromptRich") && !e.target.closest("#stMentionPop")) {
+  if (!e.target.closest("#stPrompt, #stPromptRich, #stAtBtn") && !e.target.closest("#stMentionPop")) {
     stCloseMentionPop();
   }
 });
@@ -1375,7 +1412,7 @@ function stRenderDDList(q) {
   var listEl = document.getElementById("stModelList");
   var items = modelsForMode();
   var filtered = items.filter(function(it) {
-    return it.label.toLowerCase().indexOf(q) !== -1 || q === "local" && stHasLocalHost(it);
+    return (it.label + " " + (it.search_alias || "")).toLowerCase().indexOf(q) !== -1 || q === "local" && stHasLocalHost(it);
   });
   stHideFlyout();
   if (!filtered.length) {
@@ -1587,6 +1624,7 @@ function clearRefs() {
 }
 
 function stAddRefEntry(url, kind, label, filename) {
+  if (ST.kind === "image") stSetImageRefMode("reference_to_image");
   var single = ST.mode === "image_to_video";
   if (single) clearRefs();
   var ref = {
@@ -2068,7 +2106,8 @@ function stUploadPlaceholder(file, beforeEl) {
 function stUpload(input) {
   var f = input.files[0];
   if (!f) return;
-  stUploadRefFile(f);
+  mpUploadStarted();
+  stUploadRefFile(f, mpUploadEnded);
   input.value = "";
 }
 
@@ -2172,7 +2211,9 @@ function stDropPlan(files) {
   var endSlot = document.getElementById("stEndRefWrap").style.display !== "none";
   function uploadAll(fs) {
     return function() {
-      fs.forEach(stUploadRefFile);
+      fs.forEach(function(f) {
+        stUploadRefFile(f);
+      });
     };
   }
   function asRef() {
@@ -2197,16 +2238,8 @@ function stDropPlan(files) {
     if (!allImg) return {
       error: "Image generation only takes image references."
     };
-    if (m === "reference_to_image") return {
-      run: uploadAll(files)
-    };
     return {
-      choices: [ {
-        label: "Edit Image",
-        run: function() {
-          stSwitchSubtabThen("edit_image", uploadAll(files));
-        }
-      } ]
+      run: uploadAll(files)
     };
   }
   if (m === "reference_to_video") return {
@@ -2381,16 +2414,14 @@ function stUpdateFrameSlots() {
   }
 }
 
-function stToggleRefMenu() {
-  var m = document.getElementById("stRefMenu");
-  m.classList.toggle("open");
-}
-
-function stCloseRefMenu() {
-  document.getElementById("stRefMenu").classList.remove("open");
-}
-
 function stAddElementRef(el) {
+  if (ST.kind === "image") {
+    if (!(el.ref_image_urls || []).length) stShowErr("Image generation only takes image references.");
+    (el.ref_image_urls || []).forEach(function(u) {
+      stAddRefEntry(u, "image", el.name);
+    });
+    return;
+  }
   if (el.ref_video_url) {
     stAddRefEntry(el.ref_video_url, "video", el.name);
   } else (el.ref_image_urls || []).forEach(function(u) {
@@ -2493,6 +2524,17 @@ var ST_REF_TAGS = [ {
   },
   vid: function(n) {
     return "Video " + n;
+  }
+}, {
+  re: /happywan/i,
+  img: function(n) {
+    return "Image " + n;
+  },
+  vid: function(n) {
+    return "Video " + n;
+  },
+  aud: function(n) {
+    return "Audio " + n;
   }
 }, {
   re: /seedance-2/i,
@@ -2610,7 +2652,7 @@ function stReuseParamsFromBody(b) {
 }
 
 function stReuseSubtab(kind, p) {
-  if (kind === "image") return (p.image_refs || []).length ? "edit_image" : "text_to_image";
+  if (kind === "image") return "text_to_image";
   if (p.start_image) return "image_to_video";
   if ((p.image_refs || []).length || (p.video_refs || []).length || (p.audio_refs || []).length) return "reference_to_video";
   return "text_to_video";
@@ -2632,6 +2674,10 @@ function stReuse(item) {
 }
 
 function stApplyReuse(p) {
+  if (ST.kind === "image" && (p.image_refs || []).length) {
+    stSetImageRefMode("reference_to_image");
+    stClearErr();
+  }
   var notes = [];
   var catalog = ST.catalogs[ST.kind] || [], wantKey = null, wantHost = null;
   catalog.forEach(function(g) {
@@ -2959,7 +3005,9 @@ var ST_TOOL_GALLERY = {
   stExtendVideoView: [ "xvGallery", "extend_video" ],
   stVideoEnhanceView: [ "vdeGallery", "upscale_video" ],
   stPhotoEnhanceView: [ "pheGallery", "upscale_image" ],
-  stPetLipSyncView: [ "plsGallery", "lip_sync" ]
+  stPetLipSyncView: [ "plsGallery", "lip_sync" ],
+  stFaceSwapPhotoView: [ "fspGallery", "face_swap_image" ],
+  stInfluencerView: [ "aiiGallery", "ai_influencer" ]
 };
 
 function stListPager(list, page, hasNext, go) {
@@ -3007,6 +3055,15 @@ function stLoadToolGallery(viewId) {
       return;
     }
     var g = document.getElementById(cfg[0]);
+    var cards = Array.prototype.filter.call(g.children, function(el) {
+      return el.getAttribute("data-video-id");
+    });
+    items.forEach(function(item) {
+      var own = cards.filter(function(el) {
+        return (item.job_ids || []).indexOf(el.getAttribute("data-video-id")) >= 0 || item.request_id && el.getAttribute("data-request") === item.request_id;
+      })[0];
+      if (own) item.video_id = own.getAttribute("data-video-id");
+    });
     var listed = items.map(function(x) {
       return x.video_id;
     });
@@ -3023,7 +3080,9 @@ function stLoadToolGallery(viewId) {
       el.setAttribute("data-saved", "1");
       g.appendChild(el);
       stWatchIfRunning(item);
+      if (viewId === "stInfluencerView") aiiCard(el, item);
     });
+    if (viewId === "stInfluencerView") aiiListed(g.children.length);
     var empty = viewId === "stPetLipSyncView" && document.getElementById("plsEmpty");
     if (empty && g.children.length) empty.style.display = "none";
     stListPager(g, page, d.items.length > HISTORY_PAGE_SIZE, function(to) {
@@ -3067,9 +3126,19 @@ function stSetFilter(v) {
   } catch (e) {}
 }
 
+function stSetOutcomeFilter(galleryId, v) {
+  document.getElementById(galleryId).setAttribute("data-filter", v);
+  _stPick(galleryId + "FilterPop", v);
+  document.getElementById(galleryId + "FilterBtn").classList.toggle("on", v !== "all");
+}
+
 function stSetView(v) {
-  document.getElementById("stGallery").setAttribute("data-view", v);
-  _stPick("stViewPop", v);
+  Array.prototype.forEach.call(document.querySelectorAll(".studio-gallery[data-view]"), function(g) {
+    g.setAttribute("data-view", v);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".st-view-pop"), function(p) {
+    _stPick(p.id, v);
+  });
   try {
     localStorage.setItem("st-gallery-view", v);
   } catch (e) {}
@@ -3200,17 +3269,7 @@ function stSyncTiles() {
   rf.title = hasStart || hasEnd ? "Remove the start/end frame (×) before adding reference media." : "";
   st.title = en.title = hasRefs ? "Remove the reference media (×) before adding a start or end frame." : "";
   if (isV) document.getElementById("stRefs").style.display = hasRefs ? "flex" : "none";
-  if (!hasStart && !hasEnd && !hasRefs) stCloseTileMenu();
 }
-
-function stCloseTileMenu() {
-  var m = document.getElementById("stTileMenu");
-  if (m) m.classList.remove("open");
-}
-
-document.addEventListener("click", function(e) {
-  if (!e.target.closest || !e.target.closest("#stChoose")) stCloseTileMenu();
-});
 
 function stEnsureMode(mode, fn) {
   if (ST.mode === mode) {
@@ -3241,19 +3300,8 @@ function stTileClick(which, btn) {
   }
   var mode = which === "start" ? "image_to_video" : "reference_to_video";
   stEnsureMode(mode, function() {
-    var m = document.getElementById("stTileMenu"), c = document.getElementById("stChoose");
-    m.style.left = Math.max(0, Math.min(btn.offsetLeft, c.clientWidth - 200)) + "px";
-    m.style.top = btn.offsetTop + btn.offsetHeight + 4 + "px";
-    m.classList.add("open");
+    mpOpen("uploads", btn);
   });
-}
-
-function stTileMenuPick(what) {
-  stCloseTileMenu();
-  if (what === "upload") {
-    var f = document.getElementById("stFile");
-    if (f) f.click();
-  } else if (what === "history") stOpenHistoryPicker(); else stOpenElementPicker();
 }
 
 function stTileRemove(which, ev) {
@@ -3264,6 +3312,7 @@ function stTileRemove(which, ev) {
 
 function stAfterRefRemoved() {
   stSyncTiles();
+  if (ST.kind === "image" && !ST.refs.length) stSetImageRefMode("text_to_image");
   if (ST.kind === "video" && ST.mode !== "text_to_video" && !ST.refs.length && !ST.endRef) stSetSubtab("video", "text_to_video");
 }
 

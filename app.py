@@ -23,6 +23,7 @@ import vibe
 import hosted
 import library
 import localgen
+import portrait
 from common import cookie_key, current, error, json_body, need_key, seen_keys, seen_name
 from providers import DEFAULT, PROVIDERS, Provider, ProviderError
 import studios_app
@@ -39,7 +40,7 @@ log = logging.getLogger("open-higgsfield")
 
 # what calls a model (and costs money): without a key the page is sent to Settings
 NEEDS_KEY = re.compile(
-    r"^POST /studio/api/(generate/(lipsync|face-swap)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")
@@ -269,8 +270,8 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
     """Which tool tab's list a creation belongs to ("" = only the main gallery)."""
     model = str(body.get("model") or "")
     if mode == "images":
-        if body.get("studio_tool") == "ai_influencer":
-            return "ai_influencer"
+        if body.get("studio_tool") in portrait.TOOLS.values():
+            return body["studio_tool"]
         return "upscale_image" if model == "fal/clarity-upscaler" else ""
 
     def listed(tool: str) -> bool:
@@ -296,7 +297,10 @@ def tool_of(provider: Provider, mode: str, body: dict) -> str:
 @app.post("/studio/api/generate/image")
 async def generate_image(request: Request):
     provider, key = current(request)
-    body = await json_body(request)
+    return await make_image(provider, key, await json_body(request))
+
+
+async def make_image(provider: Provider, key: str, body: dict):
     local = localgen.is_local(body.get("model"))
     if not local and not key:
         return key_required()
@@ -318,6 +322,47 @@ async def generate_image(request: Request):
         raise
     library.finish_creation(creation, media=urls)
     return {"data": [{"url": u} for u in urls]}
+
+
+def portrait_error(provider: Provider, key: str, built):
+    """AI Influencer and photo Face Swap send only option ids and photo links; `built` is the request or a refusal."""
+    if not key:
+        return key_required()
+    if provider.id != "videorouter":
+        return error(400, "AI Influencer and Face Swap run on VideoRouter. Pick it in Settings.")
+    return error(400, built) if isinstance(built, str) else None
+
+
+@app.post("/studio/api/generate/ai-influencer")
+async def generate_ai_influencer(request: Request):
+    provider, key = current(request)
+    sent = await json_body(request)
+    built = portrait.influencer_request(sent if isinstance(sent, dict) else {})
+    return portrait_error(provider, key, built) or await make_image(provider, key, built)
+
+
+@app.post("/studio/api/generate/face-swap-photo")
+async def generate_face_swap_photo(request: Request):
+    provider, key = current(request)
+    sent = await json_body(request)
+    built = portrait.face_swap_request(sent if isinstance(sent, dict) else {})
+    return portrait_error(provider, key, built) or await make_image(provider, key, built)
+
+
+@app.get("/studio/api/face-swap-photo/price")
+async def face_swap_photo_price(request: Request, model: str = ""):
+    provider, key = current(request)
+    if not key or model not in portrait.PORTRAIT_MODELS or provider.id != "videorouter":
+        return {"available": False}
+    try:
+        return await provider.estimate(key, {"kind": "image", "model": model, "n": "1", **portrait.swap_shape(model, None, None)})
+    except ProviderError:
+        return {"available": False}
+
+
+@app.get("/studio/api/video-eta")
+async def video_eta():
+    return {"seconds": None}
 
 
 _local_videos: set[asyncio.Task] = set()       # keeps the running tasks from being garbage collected
@@ -450,13 +495,20 @@ async def workflows_delete(workflow_id: int):
     return {"ok": True}
 
 
+PAGE_TITLES = {"face_swap_image": "Face Swap", "ai_influencer": "AI Influencer"}   # the card says what the tool is, not its fixed prompt
+
+
 @app.get("/studio/api/history")
-async def history(limit: int = 60, offset: int = 0, tool: str = "", kind: str = "", q: str = ""):
-    rows = library.list_creations(limit=max(1, min(limit, 200)), offset=max(0, offset), tool=tool, kind=kind, query=q)
+async def history(limit: int = 60, offset: int = 0, tool: str = "", kind: str = "", q: str = "", job: str = ""):
+    if job:    # one creation, by its id or its job id: a card that just finished asks for its saved row
+        one = library.creation_by_id(job)
+        rows = [one] if one else []
+    else:
+        rows = library.list_creations(limit=max(1, min(limit, 200)), offset=max(0, offset), tool=tool, kind=kind, query=q)
     return {"items": [{
         "trace_id": r["id"], "request_id": None, "ts": r["ts"], "mode": r["mode"], "model": r["model"],
         "status": r["status"], "media_urls": r["media"], "video_id": r["job_id"], "running": bool(r["running"]),
-        "prompt": r["prompt"], "error": r["error"], "params": r["params"], "from_studio": True, "sensitive": False,
+        "prompt": PAGE_TITLES.get(r["tool"]) or r["prompt"], "error": r["error"], "params": r["params"], "from_studio": True, "sensitive": False,
     } for r in rows]}
 
 
@@ -565,7 +617,7 @@ async def oh_script():
 
 @app.get("/studio/influencer")
 async def influencer_page():
-    return page("pages/influencer.html")
+    return RedirectResponse("/studio?kind=image&tab=ai_influencer")
 
 
 @app.get("/studio/vibe-motion")

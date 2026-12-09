@@ -276,14 +276,49 @@ function evUpload(input) {
       errEl.classList.add("show");
       return;
     }
-    EV.videoUrl = res.d.url;
-    document.getElementById("evEmpty").style.display = "none";
-    var prev = document.getElementById("evPreview");
-    prev.src = res.d.url;
-    prev.style.display = "";
-    document.getElementById("evDrop").classList.add("filled");
-    evMaybeEnable();
+    evSetClip(res.d.url);
   }).catch(function() {});
+}
+
+function evSetClip(url) {
+  EV.videoUrl = url;
+  document.getElementById("evEmpty").style.display = "none";
+  var prev = document.getElementById("evPreview");
+  prev.src = url;
+  prev.style.display = "";
+  document.getElementById("evDrop").classList.add("filled");
+  evMaybeEnable();
+}
+
+function evReuse(item) {
+  var p = item.edit, sel = document.getElementById("evModel");
+  if (ST.subtab !== "edit_video" || ST.hub) stSetSubtab("video", "edit_video");
+  var at = Array.prototype.map.call(sel.options, function(o) {
+    return o.value;
+  }).indexOf(p.model);
+  if (at >= 0) {
+    sel.selectedIndex = at;
+    stMiniPickerRefresh("evModel");
+  }
+  EV.photos.splice.apply(EV.photos, [ 0, EV.photos.length ].concat(p.images || []));
+  EV.videos.splice.apply(EV.videos, [ 0, EV.videos.length ].concat(p.videos || []));
+  evModelChanged();
+  evSetClip(p.clip);
+  var prompt = document.getElementById("evPrompt");
+  prompt.value = item.prompt || "";
+  prompt.dispatchEvent(new Event("input", {
+    bubbles: true
+  }));
+  var res = document.getElementById("evResolution");
+  if (p.resolution && Array.prototype.some.call(res.options, function(o) {
+    return o.value === p.resolution;
+  })) res.value = p.resolution;
+  if (typeof p.generate_audio === "boolean") stSetAudio(document.getElementById("evAudio"), p.generate_audio);
+  evShowErr(at >= 0 ? "" : "The original model is no longer available here, so {model} was selected.".replace("{model}", sel.options.length ? sel.options[sel.selectedIndex].textContent : "another model"));
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 function evGenerate() {
@@ -310,6 +345,7 @@ function evGenerate() {
   }
   var btn = document.getElementById("evGenBtn");
   btn.disabled = true;
+  var clip = EV.videoUrl, photos = EV.photos.slice(), videos = EV.videos.slice();
   var model = document.getElementById("evModel").value;
   var body = {
     model: model,
@@ -375,7 +411,16 @@ function evGenerate() {
       status: 200,
       ts: (new Date).toISOString(),
       media_urls: [],
-      video_id: res.d.id
+      video_id: res.d.id,
+      prompt: body.prompt || "",
+      edit: {
+        model: body.model,
+        resolution: body.resolution,
+        generate_audio: body.generate_audio,
+        clip: clip,
+        images: photos,
+        videos: videos
+      }
     };
     gallery.insertBefore(buildItemEl(item), gallery.firstChild);
     if (res.d.id) pollVideo(res.d.id);

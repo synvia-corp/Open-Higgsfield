@@ -280,7 +280,7 @@ function pollVideo(videoId) {
   var delay = 4e3;
   var BACKOFF_START_MS = 10 * 60 * 1e3;
   var MAX_DELAY_MS = 3e4;
-  var GIVE_UP_MS = 20 * 60 * 1e3;
+  var GIVE_UP_MS = 3 * 60 * 60 * 1e3;
   function tick() {
     fetch("/studio/api/generate/video/" + encodeURIComponent(videoId)).then(function(r) {
       return r.json().then(function(d) {
@@ -390,29 +390,8 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") closeLightbox();
 });
 
-function stFilenameFor(url, mode) {
-  var ext = mode === "video" ? "mp4" : "png";
-  try {
-    var last = new URL(url, location.href).pathname.split("/").pop();
-    var m = last && last.match(/\.([a-zA-Z0-9]{2,4})$/);
-    if (m) ext = m[1];
-  } catch (e) {}
-  return "llmrouter-" + mode + "-" + Date.now() + "." + ext;
-}
-
-function stDownload(url, mode) {
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = stFilenameFor(url, mode);
-  a.target = "_blank";
-  a.rel = "noopener";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
 function stDownloadCurrent() {
-  if (ST.lightboxUrl) stDownload(ST.lightboxUrl, ST.lightboxMode);
+  if (ST.lightboxUrl) studioDownload(ST.lightboxUrl, ST.lightboxMode);
 }
 
 function isDurableUrl(url) {
@@ -421,6 +400,51 @@ function isDurableUrl(url) {
     return u.hostname.indexOf("r2.cloudflarestorage.com") !== -1 || u.pathname.indexOf("/media/") === 0;
   } catch (e) {
     return false;
+  }
+}
+
+function stClock(secs) {
+  var s = Math.max(0, Math.floor(secs)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+}
+
+var ST_ETA = {};
+
+function stEta(model, secs) {
+  var key = model + "|" + secs;
+  if (!ST_ETA[key]) {
+    ST_ETA[key] = fetch("/studio/api/video-eta?model=" + encodeURIComponent(model) + (secs ? "&secs=" + encodeURIComponent(secs) : "")).then(function(r) {
+      return r.ok ? r.json() : {};
+    }).then(function(d) {
+      return d.seconds || null;
+    }).catch(function() {
+      return null;
+    });
+  }
+  return ST_ETA[key];
+}
+
+function stStartTimer(box, item) {
+  var since = item.ts ? new Date(item.ts).getTime() : NaN;
+  if (!since) return;
+  var out = document.createElement("span");
+  out.className = "elapsed";
+  box.appendChild(out);
+  var usual = "", shown = false;
+  function tick() {
+    if (out.isConnected) shown = true; else if (shown) return clearInterval(timer);
+    out.textContent = stClock((Date.now() - since) / 1e3) + usual;
+  }
+  var timer = setInterval(tick, 1e3);
+  tick();
+  var secs = item.params && item.params.duration_secs;
+  if (item.mode === "video" && item.model) {
+    stEta(item.model, secs).then(function(eta) {
+      if (eta) {
+        usual = " · " + "usually about {t}".replace("{t}", stClock(eta));
+        tick();
+      }
+    });
   }
 }
 
@@ -459,6 +483,7 @@ function buildThumb(item) {
     } else {
       var pendingLabel = item.mode === "video" ? "Rendering…" : "Generating…";
       thumb.innerHTML = '<div class="pending"><span class="spin"></span> ' + pendingLabel + "</div>";
+      stStartTimer(thumb.firstChild, item);
       if (item.mode === "video" && item.video_id) {
         var refreshBtn = document.createElement("div");
         refreshBtn.className = "refresh";
@@ -488,7 +513,7 @@ function buildThumb(item) {
   dl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0 0-4.5-4.5M12 16l4.5-4.5M4 20h16"/></svg>';
   dl.onclick = function(e) {
     e.stopPropagation();
-    stDownload(url, item.mode);
+    studioDownload(url, item.mode);
   };
   if (item.mode !== "video") {
     var img = document.createElement("img");
@@ -540,17 +565,61 @@ function stWhen(ts) {
   }
 }
 
+function stCloseCardMenus() {
+  Array.prototype.forEach.call(document.querySelectorAll(".card-pop.open"), function(x) {
+    x.classList.remove("open");
+  });
+}
+
+document.addEventListener("click", stCloseCardMenus);
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") stCloseCardMenus();
+});
+
+function stCardMenu(links) {
+  var wrap = document.createElement("span");
+  wrap.className = "more-wrap";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "reuse more";
+  btn.title = "More";
+  btn.setAttribute("aria-label", btn.title);
+  btn.setAttribute("aria-haspopup", "true");
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  var pop = document.createElement("div");
+  pop.className = "st-pop card-pop";
+  links.forEach(function(a) {
+    pop.appendChild(a);
+  });
+  btn.onclick = function(e) {
+    e.stopPropagation();
+    var open = !pop.classList.contains("open");
+    stCloseCardMenus();
+    if (open) pop.classList.add("open");
+  };
+  wrap.appendChild(btn);
+  wrap.appendChild(pop);
+  return wrap;
+}
+
 function buildItemEl(item) {
   var el = document.createElement("div");
   el.className = "studio-item";
   if (item.mode) el.setAttribute("data-mode", item.mode);
   if (item.video_id) el.setAttribute("data-video-id", item.video_id);
+  if (item.request_id) el.setAttribute("data-request", item.request_id);
   if (item.gen_id) el.setAttribute("data-gen-id", item.gen_id);
   el.appendChild(buildThumb(item));
   var meta = document.createElement("div");
   meta.className = "meta";
   meta.innerHTML = '<div class="prompt">' + (item.prompt ? escapeHtml(item.prompt) : "") + "</div>" + '<div class="ts">' + stWhen(item.ts) + "</div>";
-  if (item.params && typeof stReuse === "function") {
+  if (item.prompt) meta.querySelector(".prompt").title = item.prompt;
+  var acts = document.createElement("div");
+  acts.className = "acts";
+  var more = [];
+  var refill = item.edit ? typeof evReuse === "function" && evReuse : item.params && typeof stReuse === "function" && stReuse;
+  if (refill) {
     var reuse = document.createElement("button");
     reuse.type = "button";
     reuse.className = "reuse";
@@ -558,38 +627,30 @@ function buildItemEl(item) {
     reuse.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg> Reuse';
     reuse.onclick = function(e) {
       e.stopPropagation();
-      stReuse(item);
+      refill(item);
     };
-    meta.appendChild(reuse);
+    acts.appendChild(reuse);
   }
   if (item.trace_id && item.media_urls && item.media_urls.length && (item.mode === "images" || item.mode === "video")) {
     var share = document.createElement("a");
-    share.className = "reuse";
-    share.style.marginLeft = "6px";
     share.href = "/community/new?trace=" + encodeURIComponent(item.trace_id);
     share.target = "_blank";
     share.rel = "noopener";
     share.title = "Share this generation, with its prompt and settings, to the Creator Community";
     share.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg> Share';
-    share.onclick = function(e) {
-      e.stopPropagation();
-    };
-    meta.appendChild(share);
+    more.push(share);
   }
   if (item.trace_id && item.media_urls && item.media_urls.length) {
     var logLink = document.createElement("a");
-    logLink.className = "reuse";
-    logLink.style.marginLeft = "6px";
     logLink.href = "/logs?trace=" + encodeURIComponent(item.trace_id);
     logLink.target = "_blank";
     logLink.rel = "noopener";
     logLink.title = "Open this generation’s request log (request id, hosts tried, cost)";
     logLink.textContent = "Log";
-    logLink.onclick = function(e) {
-      e.stopPropagation();
-    };
-    meta.appendChild(logLink);
+    more.push(logLink);
   }
+  if (more.length) acts.appendChild(stCardMenu(more));
+  if (acts.firstChild) meta.appendChild(acts);
   el.appendChild(meta);
   if (item.video_id && item.params && item.params.draft) stAddFinalizeBtn(el, item.video_id);
   return el;
@@ -660,7 +721,29 @@ function _updateGalleryItemBy(attr, val, mode, urls, failed, errorMsg) {
       error: errorMsg
     }));
   });
+  var key = attr === "video-id" ? val : els[0] && els[0].getAttribute("data-trace");
+  if (key) stRefreshCards(attr, val, key, failed, errorMsg, 0);
   return els[0] || null;
+}
+
+function stRefreshCards(attr, val, key, failed, errorMsg, tries) {
+  fetch("/studio/api/history?job=" + encodeURIComponent(key)).then(function(r) {
+    return r.json();
+  }).then(function(d) {
+    var item = (d.items || [])[0];
+    if (!item || !(failed ? item.status >= 400 : (item.media_urls || []).length)) throw new Error("not saved yet");
+    if (attr === "video-id") item.video_id = val; else item.gen_id = val;
+    if (failed && errorMsg) item.error = errorMsg;
+    Array.prototype.forEach.call(document.querySelectorAll(".studio-item[data-" + attr + '="' + val + '"]'), function(el) {
+      var fresh = buildItemEl(item);
+      if (el.hasAttribute("data-saved")) fresh.setAttribute("data-saved", "1");
+      el.replaceWith(fresh);
+    });
+  }).catch(function() {
+    if (tries < 5) setTimeout(function() {
+      stRefreshCards(attr, val, key, failed, errorMsg, tries + 1);
+    }, 2e3);
+  });
 }
 
 function stCardNote(videoId, text) {
