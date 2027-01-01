@@ -1597,6 +1597,20 @@ var AG_AGENT_MODELS = [ {
   label: "Gemini 3.1 Pro Preview"
 } ];
 
+fetch("/studio/api/providers").then(function(r) {
+  return r.json();
+}).then(function(d) {
+  var own = d.agent || {};
+  if (!own.models) return;
+  AG_AGENT_MODELS = AG_AGENT_MODELS.filter(function(m) {
+    return own.models.indexOf(m.slug) !== -1;
+  });
+  if (AG.imageModel === AG_DEFAULT_IMAGE_MODEL) AG.imageModel = own.image;
+  if (AG.videoModel === AG_DEFAULT_VIDEO_MODEL) AG.videoModel = own.video;
+  AG_DEFAULT_IMAGE_MODEL = own.image;
+  AG_DEFAULT_VIDEO_MODEL = own.video;
+}).catch(function() {});
+
 function agEsc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

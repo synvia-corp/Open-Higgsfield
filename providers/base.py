@@ -41,6 +41,9 @@ class Provider:
     key_placeholder: str = ""
     transcribe_models: list = []                 # speech-to-text models AI Clipping tries, cheapest first
     chat_models: list = []                       # chat models AI Clipping tries to pick the moments
+    # For a provider whose model names differ from VideoRouter's, what the AI Agent uses instead:
+    # {"models": [chat models of the agent page it can run], "image": slug, "video": slug, "reference_video": slug}
+    agent: dict = {}
 
     # ── models ───────────────────────────────────────────────────────────────────────────
     def catalog(self, kind: str) -> list[dict]:

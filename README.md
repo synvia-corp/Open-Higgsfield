@@ -35,7 +35,7 @@
 | **One line** (macOS, Linux) | Installs into `~/Open-Higgsfield` with its own Python environment. | `curl -fsSL https://raw.githubusercontent.com/synvia-corp/Open-Higgsfield/main/install.sh \| sh` |
 | **Docker** | One command, your library in `./data`. | `docker compose up -d` ([details](#run-it-with-docker)) |
 
-Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel key in Settings, and make something. No key? [Run a model on your own GPU](#run-models-on-your-own-gpu) instead.
+Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys), [DeepInfra](https://deepinfra.com/dash/api_keys) or Vercel key in Settings, and make something. No key? [Run a model on your own GPU](#run-models-on-your-own-gpu) instead.
 
 ## Supported models, APIs and local inference
 
@@ -45,7 +45,7 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 | **Video** | Text, image (start and end frame) and reference to video (Seedance 2.6, Kling 4.5 Preview, Muse Video 2, Veo 3.1, Wan 3.0, HappyWan, MiniMax H3, Hailuo, Vidu, PixVerse V7 and more); edit, extend, upscale, motion control, remix, lip sync, face swap |
 | **Audio** | Text to speech (82 voices), voice cloning, voice changer (a recording or live), music |
 | **Apps** | AI Agent, Ads, Marketing, Shorts and Faceless studios, Workflows, AI Clipping, AI Influencer, Vibe Motion |
-| **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
+| **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [DeepInfra](https://deepinfra.com/dash/api_keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
 | **On your own GPU (no key)** | 19 models: Z-Image, SDXL, Stable Diffusion 1.5, FLUX, Qwen-Image (pictures); MiniMax H3, Wan 2.1 and 2.2, LTX, HunyuanVideo (video), through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) or [Wan2GP](https://github.com/deepbeepmeep/Wan2GP). One-click engine on a Mac with Apple silicon and on Windows; build it yourself on Linux. [Details](#run-models-on-your-own-gpu) |
 | **For developers** | A [CLI and an MCP server](#command-line-and-mcp-for-developers-and-ai-assistants) (Claude Code, Cursor, Codex), an HTTP API, and a code base where a new provider or local model is a few lines |
 
@@ -142,7 +142,7 @@ python app.py
 ```
 
 Open http://localhost:8787 and look around. There is no sign-in. The first time you generate with a cloud model, the app opens
-**Settings** for your API key ([VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys) or Vercel AI Gateway); generations are billed to it.
+**Settings** for your API key ([VideoRouter](https://videorouter.sh/api-keys), [OpenRouter](https://openrouter.ai/keys), [DeepInfra](https://deepinfra.com/dash/api_keys) or Vercel AI Gateway); generations are billed to it.
 
 ### Run it with Docker
 
@@ -179,12 +179,13 @@ sent only to that provider.
 |---|---|---|---|---|
 | [VideoRouter](https://videorouter.sh/api-keys) | yes | yes | yes | yes |
 | [OpenRouter](https://openrouter.ai/keys) | yes, with reference pictures | yes: text, first frame, references | yes | no |
+| [DeepInfra](https://deepinfra.com/dash/api_keys) | yes, with reference pictures | yes: text, first and last frame, references (Seedance, Veo, Wan, LTX, Pixverse...) | yes | no |
 | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) | yes (edits with the 5 models Vercel lists for it) | yes: text, first and last frame, references (37 models, Seedance, Veo, Kling, Wan...). Vercel needs $10 of gateway credit for video, and some models take pictures only as web links | no | no |
 
-The model lists for OpenRouter and Vercel are read from their public model endpoints (cached for six hours), so new models
+The model lists for OpenRouter, DeepInfra and Vercel are read from their public model endpoints (cached for six hours), so new models
 appear without an update. Prices show where the provider gives a plain per-picture or per-second price; otherwise
 the real cost is whatever your provider bills. Vercel support is written from Vercel's documentation and its open-source SDK (video has no REST page) and has not been
-run with a real key yet.
+run with a real key yet. With DeepInfra, pictures, video, the AI Agent and AI Clipping have been run with a real key.
 
 ## What you can do
 
@@ -217,7 +218,7 @@ run with a real key yet.
   writes it as a small canvas animation. It plays at once in a sandboxed frame (no network, no access to the page);
   ask for changes with Remix, then **Make the video**: your browser draws it frame by frame (1280x720 at 30 fps for 16:9)
   and [ffmpeg](https://ffmpeg.org) makes the MP4. Only the writing is billed to your API key (about a cent); the result
-  has no sound. Needs a provider with a chat model (VideoRouter or OpenRouter).
+  has no sound. Needs a provider with a chat model (VideoRouter, OpenRouter or DeepInfra).
 - **Explore Apps:** ten ready-made workflows (product photo to ad, logo reveal, storyboard, album cover that moves, and
   more). Pick one, fill in a few words, and run it in Workflows; change any step first if you like.
 - **Assets:** every picture and video, searchable; **My Drive** for your own files and folders; your cloned **Voices**
@@ -620,7 +621,7 @@ computer and sent to your API provider, like the Add button in the app. `face_sw
 | Setting | Meaning |
 |---|---|
 | `OH_URL` | Where the app runs (default `http://127.0.0.1:8787`) |
-| `OH_API_KEY`, `OH_PROVIDER` | Send a key and provider with each request (`videorouter`, `openrouter`, `vercel`); by default the app uses its own |
+| `OH_API_KEY`, `OH_PROVIDER` | Send a key and provider with each request (`videorouter`, `openrouter`, `deepinfra`, `vercel`); by default the app uses its own |
 | `OH_MAX_COST_USD` | Refuse a video quoted above this price (default 5) |
 
 ## Turn this into your own product
@@ -628,7 +629,7 @@ computer and sent to your API provider, like the Add button in the app. `face_sw
 Open Higgsfield is MIT licensed: you can rebrand it and run it as your own AI studio.
 
 - **Your branding.** Change the name, logo (`web/assets/logo.png`), colors (the CSS variables in `web/base.css`) and page titles, and serve it on your own domain or path (see [Hosted version](#hosted-version)).
-- **Your customers' keys, nothing to bill.** In the hosted version each visitor pastes their own [VideoRouter](https://videorouter.sh/api-keys) key (or an OpenRouter or Vercel one): their library stays theirs and the generations are billed to them. You run one small server and carry no model costs.
+- **Your customers' keys, nothing to bill.** In the hosted version each visitor pastes their own [VideoRouter](https://videorouter.sh/api-keys) key (or an OpenRouter, DeepInfra or Vercel one): their library stays theirs and the generations are billed to them. You run one small server and carry no model costs.
 - **Charging your own customers.** The app has no accounts or billing, so put your own sign-in and payments in front of it. VideoRouter's [management API](https://videorouter.sh/docs/api-key-management) handles the rest: mint a key per customer with a daily, weekly or monthly spend cap, send each customer's id as `user` so their usage is attributed, and read usage per key or end user to bill them. You set the price and keep the margin; VideoRouter runs the models, the queue and the metering underneath.
 - **All the studios are included**: Image, Video, Audio, lip sync, Workflows, AI Clipping, Vibe Motion, AI Influencer and more, in 9 interface languages.
 
@@ -666,7 +667,11 @@ pictures). The Agent asks before it generates; the studios show an estimate wher
 
 Add one module to `providers/` that defines `provider = YourProvider()`. `providers/base.py` lists what it has to
 do, and `providers/videorouter.py` is a complete example. With more than one provider, the key screen shows a
-picker.
+picker. If the provider's model names differ from VideoRouter's, set `agent` (see `providers/deepinfra.py`) so the AI
+Agent knows which models to use.
+
+The app starts with the provider named in the `OH_PROVIDER` environment variable. Without it, it uses the first provider
+whose API key is in the environment (such as `DEEPINFRA_API_KEY`), then VideoRouter.
 
 ## Adding a local model
 

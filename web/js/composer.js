@@ -1187,9 +1187,17 @@ function stSelectModeModel() {
   var sameModel = ST.model && models.find(function(m) {
     return m.key === ST.model.key;
   });
-  var chosen = saved || sameModel || def && models.find(function(m) {
+  var defModel = def && models.find(function(m) {
     return m.key === def.key;
-  }) || models[0];
+  });
+  var localOnly = function(m) {
+    return m.providers.every(function(p) {
+      return (p.slug || "").indexOf("local/") === 0;
+    });
+  };
+  var chosen = saved || sameModel || (defModel && !localOnly(defModel) ? defModel : null) || models.find(function(m) {
+    return !localOnly(m);
+  }) || defModel || models[0];
   var hostName = pick && pick.provider || chosen === sameModel && ST.provider && ST.provider.provider;
   var preferredProvider = hostName && chosen && chosen.providers.find(function(p) {
     return p.provider === hostName;

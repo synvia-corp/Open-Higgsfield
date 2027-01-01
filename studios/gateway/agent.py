@@ -15,6 +15,7 @@ from gateway.server.chat import chat_completions
 from gateway.server.images import images_unified
 from gateway.server.lipsync import lipsync_create
 from gateway.server.video import videos_create, videos_status
+from providers import Provider
 
 log = logging.getLogger(__name__)
 
@@ -69,7 +70,7 @@ def list_skills() -> list[dict]:
             continue
         out.append({
             "id": d.name,
-            "name": _display_title(skill_md.read_text(), d.name),
+            "name": _display_title(skill_md.read_text(encoding="utf-8"), d.name),
             "has_tile": (d / "tile.svg").is_file(),
             "cover": _SKILL_COVERS.get(d.name),
         })
@@ -151,9 +152,9 @@ def load_skill_context(skill_id: str) -> str:
     if not skill_id:
         return _GENERIC_SYSTEM_PROMPT
     d = _skill_dir(skill_id)
-    skill_text = (d / "SKILL.md").read_text()
+    skill_text = (d / "SKILL.md").read_text(encoding="utf-8")
     shared_path = _SKILLS_DIR / "_shared" / "videorouter-production-pipeline.md"
-    shared_text = shared_path.read_text() if shared_path.is_file() else ""
+    shared_text = shared_path.read_text(encoding="utf-8") if shared_path.is_file() else ""
     return (
         "You are the videorouter.sh Creator Studio Agent, running the Skill below for a "
         "Studio user in a real, live conversation. Follow its stages, pause points, and "
@@ -367,12 +368,52 @@ async def _poll_video(video_id: str, api_user: dict, bg: BackgroundTasks,
     return None
 
 
+def _slugs(provider: Provider, kind: str) -> dict[str, dict]:
+    return {p["slug"]: p for g in provider.catalog(kind) for p in g["providers"]}
+
+
+def _tools_for(provider: Provider) -> list[dict]:
+    """The tools this provider can run (the model names written in them are VideoRouter's, see _provider_note)."""
+    if not provider.agent:
+        return _TOOLS
+    missing = {tool for tool, method in (("generate_speech", "speech"), ("generate_lipsync", "lipsync"))
+               if getattr(type(provider), method) is getattr(Provider, method)}
+    return [t for t in _TOOLS if t["function"]["name"] not in missing]
+
+
+def _provider_note(provider: Provider) -> str:
+    """Tells the agent which models exist when the provider's names are not VideoRouter's."""
+    if not provider.agent:
+        return ""
+    lines = [f"- {kind}: {slug} ({', '.join(p['modes'])}; {p.get('price') or 'price not listed'})"
+             for kind in ("image", "video") for slug, p in _slugs(provider, kind).items()]
+    return (f"\n\n--- available models ---\nThis app is connected to {provider.name}, not videorouter.sh. ONLY the "
+            "models below exist. Every other model name in these instructions, the Skill or a tool's description is "
+            "unavailable: use the closest model below, and say so if none can do the job. Tools missing from your tool "
+            "list (e.g. speech, lip sync) are not available either. The app shows every finished file under your "
+            "message by itself: never write a link to it.\n" + "\n".join(lines) +
+            f"\nDefaults when the user has no preference: image {provider.agent['image']}, video "
+            f"{provider.agent['video']}, video with reference inputs {provider.agent['reference_video']}.")
+
+
+def _unknown_model(provider: Provider, kind: str, model: str) -> Optional[str]:
+    if provider.agent and model not in _slugs(provider, kind):
+        return f"{provider.name} has no {kind} model '{model}'. Use one from the available models list."
+    return None
+
+
 async def _dispatch_tool(name: str, args: dict, api_user: dict,
                           bg: BackgroundTasks) -> tuple[dict, list[dict]]:
+    provider = api_user["provider"]
+    defaults = provider.agent
     if name == "generate_image":
         if not args.get("prompt"):
             return {"error": "prompt is required"}, []
-        model = args.get("model") or ("fal/nano-banana-2-edit" if args.get("input_image_urls") else "fal/nano-banana-2")
+        model = args.get("model") or defaults.get("image") or (
+            "fal/nano-banana-2-edit" if args.get("input_image_urls") else "fal/nano-banana-2")
+        problem = await asyncio.to_thread(_unknown_model, provider, "image", model)
+        if problem:
+            return {"error": problem}, []
         body: dict[str, Any] = {"model": model, "prompt": args["prompt"]}
         if args.get("input_image_urls"):
             body["input_references"] = [{"type": "image_url", "image_url": {"url": u}}
@@ -394,7 +435,11 @@ async def _dispatch_tool(name: str, args: dict, api_user: dict,
         if not args.get("prompt"):
             return {"error": "prompt is required"}, []
         has_refs = any(args.get(k) for k in ("input_image_urls", "input_video_urls", "input_audio_urls"))
-        model = args.get("model") or ("fal/seedance-2.5-reference" if has_refs else "machgen/seedance-2.5")
+        model = args.get("model") or defaults.get("reference_video" if has_refs else "video") or (
+            "fal/seedance-2.5-reference" if has_refs else "machgen/seedance-2.5")
+        problem = await asyncio.to_thread(_unknown_model, provider, "video", model)
+        if problem:
+            return {"error": problem}, []
         body = {"model": model, "prompt": args["prompt"]}
         if args.get("start_image_url"):
             body["start_image_url"] = args["start_image_url"]
@@ -541,7 +586,12 @@ async def _run_turn(session_id: int, api_user: dict, user_text: str,
     if not session:
         raise ValueError("session not found")
 
-    system_prompt = load_skill_context(session["skill_id"])
+    provider = api_user["provider"]
+    system_prompt = load_skill_context(session["skill_id"]) + await asyncio.to_thread(_provider_note, provider)
+    if image_model and await asyncio.to_thread(_unknown_model, provider, "image", image_model):
+        image_model = None
+    if video_model and await asyncio.to_thread(_unknown_model, provider, "video", video_model):
+        video_model = None
     if image_model or video_model:
         prefs = []
         if image_model:
@@ -568,7 +618,7 @@ async def _run_turn(session_id: int, api_user: dict, user_text: str,
 
     new_messages: list[dict] = []
     for _ in range(_MAX_TOOL_TURNS):
-        chat_body = {"model": agent_model or AGENT_MODEL, "messages": llm_messages, "tools": _TOOLS,
+        chat_body = {"model": agent_model or AGENT_MODEL, "messages": llm_messages, "tools": _tools_for(provider),
                     "tool_choice": "auto", "stream": False}
         resp = await chat_completions(_AgentShimRequest(chat_body, api_user), bg)
         data = json.loads(resp.body)
