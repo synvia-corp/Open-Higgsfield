@@ -489,7 +489,8 @@ def _pick_provider(kind: str, prefs: tuple[str, ...], mode: str) -> Optional[dic
     catalog = _catalog(kind)
     by_key = {g["key"]: g for g in catalog}
     for key in prefs:
-        for p in (by_key.get(key) or {}).get("providers", []):
+        # some providers list one model for both making and editing pictures, without an "...edit" twin
+        for p in (by_key.get(key) or by_key.get(key.removesuffix("edit")) or {}).get("providers", []):
             if mode in p["modes"]:
                 return p
     best: Optional[dict] = None

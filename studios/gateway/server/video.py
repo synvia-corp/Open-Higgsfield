@@ -8,7 +8,7 @@ from context import current
 
 
 def _video_caps(slug: str) -> SimpleNamespace:
-    return SimpleNamespace(**current.get()[0].video_caps(slug))
+    return SimpleNamespace(**{"refs": {}, **current.get()[0].video_caps(slug)})
 
 
 def _supports_task_pin(slug: str, task: str) -> bool:

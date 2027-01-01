@@ -130,7 +130,7 @@ async def library_error(_: Request, exc: library.LibraryError):
 async def providers(request: Request):
     provider, key = current(request)
     return {"current": provider.id, "has_key": bool(key), "key_hint": key[-4:] if key else "",
-            "from_env": bool(key) and not request.cookies.get(f"oh_key_{provider.id}"), "providers": [
+            "from_env": bool(key) and not request.cookies.get(f"oh_key_{provider.id}"), "agent": provider.agent, "providers": [
         {"id": p.id, "name": p.name, "key_url": p.key_url, "placeholder": p.key_placeholder}
         for p in sorted(PROVIDERS.values(), key=lambda p: (p.id != DEFAULT, p.name))]}
 
