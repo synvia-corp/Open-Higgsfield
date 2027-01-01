@@ -185,7 +185,7 @@ sent only to that provider.
 The model lists for OpenRouter, DeepInfra and Vercel are read from their public model endpoints (cached for six hours), so new models
 appear without an update. Prices show where the provider gives a plain per-picture or per-second price; otherwise
 the real cost is whatever your provider bills. Vercel support is written from Vercel's documentation and its open-source SDK (video has no REST page) and has not been
-run with a real key yet. With DeepInfra, pictures, video and the AI Agent have been run with a real key; AI Clipping has not.
+run with a real key yet. With DeepInfra, pictures, video, the AI Agent and AI Clipping have been run with a real key.
 
 ## What you can do
 
